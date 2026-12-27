@@ -1,6 +1,8 @@
 package com.biosprint.app.ui.screens.home
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -29,6 +32,7 @@ import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -70,7 +74,8 @@ fun HomeScreen(
     onStartDailyChallenge: () -> Unit,
     onOpenPractice: () -> Unit,
     onOpenExamBooster: () -> Unit,
-    onOpenProfile: () -> Unit
+    onOpenProfile: () -> Unit,
+    onOpenSettings: () -> Unit
 ) {
     val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
@@ -131,7 +136,28 @@ fun HomeScreen(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                OfflineReadyPill(modifier = Modifier.padding(top = 4.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OfflineReadyPill()
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .tactileClickable(onClick = onOpenSettings)
+                            .clip(CircleShape)
+                            .background(t.card)
+                            .border(BorderStroke(1.dp, t.border), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Settings,
+                            contentDescription = "Settings",
+                            tint = t.textPrimary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
             }
         }
 

@@ -2,7 +2,9 @@ package com.biosprint.app.ui.screens.profile
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BookmarkBorder
@@ -31,6 +34,7 @@ import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -65,7 +69,8 @@ import com.biosprint.app.ui.viewmodel.MainViewModel
 fun ProfileScreen(
     viewModel: MainViewModel,
     onOpenTopic: (String) -> Unit,
-    onStartMistakeReview: () -> Unit
+    onStartMistakeReview: () -> Unit,
+    onOpenSettings: () -> Unit
 ) {
     val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
@@ -92,13 +97,35 @@ fun ProfileScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        // Screen Title
+        // Screen Title + Settings gear button
         item {
-            Text(
-                text = "Profile",
-                style = MaterialTheme.typography.headlineMedium,
-                color = t.textPrimary
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Profile",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = t.textPrimary
+                )
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .tactileClickable(onClick = onOpenSettings)
+                        .clip(CircleShape)
+                        .background(t.card)
+                        .border(BorderStroke(1.dp, t.border), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Settings,
+                        contentDescription = "Settings",
+                        tint = t.textPrimary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
         }
 
         // Profile Header Card
@@ -448,7 +475,7 @@ fun ProfileScreen(
 
         item {
             Text(
-                text = "BioSprint · Understand Biology. Remember Faster.",
+                text = "BioSprint · Developed by Abdus Samad · BootScreenCircleLabs",
                 style = MaterialTheme.typography.labelSmall,
                 color = t.textTertiary,
                 modifier = Modifier.padding(top = 4.dp)

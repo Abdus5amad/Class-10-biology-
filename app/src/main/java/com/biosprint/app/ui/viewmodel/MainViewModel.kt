@@ -140,6 +140,37 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         startQuiz("Mistake Notebook Review", qs, timedMinutes = 0)
     }
 
+    fun startRandomPracticeQuiz(count: Int = 15) {
+        val qs = allQuestions.filter { it.options.isNotEmpty() }.shuffled().take(count)
+        startQuiz("Random Practice", qs, timedMinutes = 0)
+    }
+
+    fun startTopicQuiz(topicId: String) {
+        val topic = getTopic(topicId) ?: return
+        val qs = topic.questions.filter { it.options.isNotEmpty() }.ifEmpty { topic.questions }
+        startQuiz(topic.title, qs, timedMinutes = 0)
+    }
+
+    fun buildProgressExportText(): String {
+        val s = _stats.value
+        val st = _settings.value
+        val mins = s.totalStudySeconds / 60L
+        return buildString {
+            appendLine("BioSprint Study Progress Report")
+            appendLine("Student: ${st.studentName} (${st.selectedBoard})")
+            appendLine("Topics Completed: ${s.completedTopicIds.size}/${allTopics.size}")
+            appendLine("Questions Attempted: ${s.totalQuestionsAttempted} (Accuracy: ${s.overallAccuracy}%)")
+            appendLine("Flashcards Mastered: ${s.masteredFlashcardCount}/${allFlashcards.size}")
+            appendLine("Current Streak: ${s.currentStreakDays} ${if (s.currentStreakDays == 1) "day" else "days"}")
+            appendLine("Total Study Time: ${mins} min")
+            appendLine("Tests Taken: ${s.testResults.size}")
+            appendLine("Bookmarks: ${s.bookmarkedTopicIds.size} topics, ${s.savedQuestionIds.size} questions")
+            appendLine("Mistake Notebook: ${s.mistakeQuestionIds.size} questions")
+            appendLine()
+            appendLine("Developed by Abdus Samad · BootScreenCircleLabs")
+        }
+    }
+
     fun startFlashcardDeck(title: String, cards: List<Flashcard>) {
         _activeFlashcardDeck.value = title to cards
     }

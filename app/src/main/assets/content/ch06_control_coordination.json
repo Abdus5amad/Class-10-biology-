@@ -19,10 +19,24 @@
     "diagramTitle": "Structure of a Neuron",
     "diagramCaption": "Impulse flows from dendrites → cell body → axon → nerve ending → synapse to next neuron.",
     "definitions": [
-      {"term": "Neuron", "definition": "The structural and functional unit of the nervous system specialized to conduct nerve impulses."},
-      {"term": "Synapse", "definition": "The microscopic gap between the axon terminal of one neuron and the dendrite of the next neuron."}
+      {
+        "term": "Neuron",
+        "definition": "The structural and functional unit of the nervous system specialized to conduct nerve impulses."
+      },
+      {
+        "term": "Synapse",
+        "definition": "The microscopic gap between the axon terminal of one neuron and the dendrite of the next neuron."
+      }
     ],
-    "terminology": ["Dendrite", "Cell body", "Axon", "Nerve ending", "Synapse", "Receptor", "Neurotransmitter"],
+    "terminology": [
+      "Dendrite",
+      "Cell body",
+      "Axon",
+      "Nerve ending",
+      "Synapse",
+      "Receptor",
+      "Neurotransmitter"
+    ],
     "dailyExamples": [
       "You instantly detect the smell of freshly cooked food through olfactory receptors in your nose.",
       "Touching an ice cube activates thermoreceptors in your skin."
@@ -42,7 +56,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "The microscopic gap between two neurons is called a:",
-        "options": ["Dendrite", "Synapse", "Axon", "Impulse"],
+        "options": [
+          "Dendrite",
+          "Synapse",
+          "Axon",
+          "Impulse"
+        ],
         "answer": "Synapse",
         "explanation": "Signals cross the synapse chemically before continuing as electrical impulses in the next neuron."
       },
@@ -51,7 +70,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "Which receptors detect taste?",
-        "options": ["Olfactory receptors", "Photoreceptors", "Gustatory receptors", "Phonoreceptors"],
+        "options": [
+          "Olfactory receptors",
+          "Photoreceptors",
+          "Gustatory receptors",
+          "Phonoreceptors"
+        ],
         "answer": "Gustatory receptors",
         "explanation": "Gustatory receptors are located on the tongue; olfactory receptors detect smell in the nose."
       },
@@ -72,6 +96,20 @@
         "options": [],
         "answer": "It triggers the release of chemical substances (neurotransmitters) that cross the synapse and generate a new electrical impulse in the next neuron's dendrite.",
         "explanation": "This converts the signal from electrical to chemical and back to electrical."
+      },
+      {
+        "id": "ch06_t01_q5",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which gap separates the axon terminal of one neuron from the dendrite of the next neuron?",
+        "options": [
+          "Cyton",
+          "Synapse",
+          "Myelin sheath",
+          "Cell body"
+        ],
+        "answer": "Synapse",
+        "explanation": "A synapse is the microscopic gap where electrical impulses trigger neurotransmitter release to carry the signal to the next neuron."
       }
     ]
   },
@@ -94,10 +132,23 @@
     "diagramTitle": "Reflex Arc Pathway",
     "diagramCaption": "Fast loop: Receptor → Sensory neuron → Spinal cord (relay neuron) → Motor neuron → Effector muscle.",
     "definitions": [
-      {"term": "Reflex Action", "definition": "A quick, automatic, involuntary response to a stimulus without conscious thought."},
-      {"term": "Reflex Arc", "definition": "The shortest nerve pathway through which a reflex impulse travels from receptor to effector."}
+      {
+        "term": "Reflex Action",
+        "definition": "A quick, automatic, involuntary response to a stimulus without conscious thought."
+      },
+      {
+        "term": "Reflex Arc",
+        "definition": "The shortest nerve pathway through which a reflex impulse travels from receptor to effector."
+      }
     ],
-    "terminology": ["Sensory neuron", "Relay neuron", "Motor neuron", "Spinal cord", "Effector", "Stimulus"],
+    "terminology": [
+      "Sensory neuron",
+      "Relay neuron",
+      "Motor neuron",
+      "Spinal cord",
+      "Effector",
+      "Stimulus"
+    ],
     "dailyExamples": [
       "Pulling your hand away instantly after touching a hot iron.",
       "Blinking your eyes when a dust particle suddenly flies near them."
@@ -116,7 +167,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "Which part of the central nervous system primarily controls reflex actions?",
-        "options": ["Cerebellum", "Spinal cord", "Cerebrum", "Pituitary gland"],
+        "options": [
+          "Cerebellum",
+          "Spinal cord",
+          "Cerebrum",
+          "Pituitary gland"
+        ],
         "answer": "Spinal cord",
         "explanation": "Routing emergency signals through the spinal cord minimizes response time."
       },
@@ -125,7 +181,12 @@
         "type": "MCQ",
         "difficulty": "Medium",
         "prompt": "Which neuron carries signals from the spinal cord to the effector muscle?",
-        "options": ["Sensory neuron", "Motor neuron", "Relay neuron", "Olfactory neuron"],
+        "options": [
+          "Sensory neuron",
+          "Motor neuron",
+          "Relay neuron",
+          "Olfactory neuron"
+        ],
         "answer": "Motor neuron",
         "explanation": "Sensory carries input to the CNS; relay connects inside spinal cord; motor carries commands to effectors."
       },
@@ -146,6 +207,20 @@
         "options": [],
         "answer": "Reflex action is involuntary, automatic, and controlled by the spinal cord; walking is voluntary and controlled by the brain.",
         "explanation": "You consciously decide when to walk, whereas reflexes happen automatically for protection."
+      },
+      {
+        "id": "ch06_t02_q5",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which part of the central nervous system primarily controls simple reflex actions?",
+        "options": [
+          "Cerebrum",
+          "Cerebellum",
+          "Spinal cord",
+          "Pituitary gland"
+        ],
+        "answer": "Spinal cord",
+        "explanation": "Reflex arcs are formed in the spinal cord to enable quick, involuntary responses before the signal even reaches the brain."
       }
     ]
   },
@@ -167,11 +242,28 @@
     "diagramTitle": "Human Brain",
     "diagramCaption": "Forebrain (thinking/senses), Midbrain (reflex relay), and Hindbrain (cerebellum, pons, medulla).",
     "definitions": [
-      {"term": "Cerebrum", "definition": "The largest part of the forebrain responsible for thinking, memory, learning, and voluntary control."},
-      {"term": "Cerebellum", "definition": "The hindbrain region that maintains body posture, balance, and precision of voluntary movements."},
-      {"term": "Medulla", "definition": "The hindbrain stem controlling involuntary actions such as blood pressure, salivation, and vomiting."}
+      {
+        "term": "Cerebrum",
+        "definition": "The largest part of the forebrain responsible for thinking, memory, learning, and voluntary control."
+      },
+      {
+        "term": "Cerebellum",
+        "definition": "The hindbrain region that maintains body posture, balance, and precision of voluntary movements."
+      },
+      {
+        "term": "Medulla",
+        "definition": "The hindbrain stem controlling involuntary actions such as blood pressure, salivation, and vomiting."
+      }
     ],
-    "terminology": ["Forebrain", "Cerebrum", "Midbrain", "Hindbrain", "Cerebellum", "Pons", "Medulla"],
+    "terminology": [
+      "Forebrain",
+      "Cerebrum",
+      "Midbrain",
+      "Hindbrain",
+      "Cerebellum",
+      "Pons",
+      "Medulla"
+    ],
     "dailyExamples": [
       "Riding a bicycle in a straight line relies heavily on your cerebellum.",
       "Salivating when you see tasty food is controlled by the medulla."
@@ -189,7 +281,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "Which part of the brain controls posture and balance of the body?",
-        "options": ["Cerebrum", "Cerebellum", "Medulla", "Pons"],
+        "options": [
+          "Cerebrum",
+          "Cerebellum",
+          "Medulla",
+          "Pons"
+        ],
         "answer": "Cerebellum",
         "explanation": "The cerebellum coordinates smooth, precise voluntary movements and balance."
       },
@@ -198,7 +295,12 @@
         "type": "MCQ",
         "difficulty": "Medium",
         "prompt": "Involuntary actions like blood pressure, salivation, and vomiting are controlled by the:",
-        "options": ["Cerebrum", "Cerebellum", "Medulla", "Spinal cord"],
+        "options": [
+          "Cerebrum",
+          "Cerebellum",
+          "Medulla",
+          "Spinal cord"
+        ],
         "answer": "Medulla",
         "explanation": "The medulla in the hindbrain regulates vital involuntary functions."
       },
@@ -219,6 +321,20 @@
         "options": [],
         "answer": "Cerebellum",
         "explanation": "Precision of voluntary movement and balance are controlled by the cerebellum."
+      },
+      {
+        "id": "ch06_t03_q5",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "Which part of the human brain maintains posture and balance during walking or riding a bicycle?",
+        "options": [
+          "Cerebrum",
+          "Medulla",
+          "Cerebellum",
+          "Pons"
+        ],
+        "answer": "Cerebellum",
+        "explanation": "Located in the hind-brain, the cerebellum coordinates voluntary muscle movements, posture, and equilibrium."
       }
     ]
   },
@@ -242,10 +358,22 @@
     "diagramTitle": "Protection & Movement Chain",
     "diagramCaption": "Cranium + CSF protect the brain; vertebral column protects the spinal cord; muscle proteins contract on nerve signal.",
     "definitions": [
-      {"term": "Cranium", "definition": "The hard bony skull box that encloses and protects the human brain."},
-      {"term": "Cerebrospinal Fluid", "definition": "The shock-absorbing fluid surrounding the brain and spinal cord."}
+      {
+        "term": "Cranium",
+        "definition": "The hard bony skull box that encloses and protects the human brain."
+      },
+      {
+        "term": "Cerebrospinal Fluid",
+        "definition": "The shock-absorbing fluid surrounding the brain and spinal cord."
+      }
     ],
-    "terminology": ["Cranium", "Cerebrospinal fluid", "Vertebral column", "Muscle proteins", "Contraction"],
+    "terminology": [
+      "Cranium",
+      "Cerebrospinal fluid",
+      "Vertebral column",
+      "Muscle proteins",
+      "Contraction"
+    ],
     "dailyExamples": [
       "A helmet acts like an extra artificial cranium to protect your brain during cycling."
     ],
@@ -262,7 +390,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "Which bony structure protects the spinal cord?",
-        "options": ["Cranium", "Rib cage", "Vertebral column", "Pelvis"],
+        "options": [
+          "Cranium",
+          "Rib cage",
+          "Vertebral column",
+          "Pelvis"
+        ],
         "answer": "Vertebral column",
         "explanation": "The backbone (vertebral column) encloses the delicate spinal cord."
       },
@@ -292,6 +425,15 @@
         "options": [],
         "answer": "The cranium (skull).",
         "explanation": "The hard cranium provides primary physical protection to the brain."
+      },
+      {
+        "id": "ch06_t04_q5",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "The brain is protected inside a bony box called the ______ and cushioned by fluid.",
+        "options": [],
+        "answer": "cranium (skull)",
+        "explanation": "The cranium (skull) and cerebrospinal fluid inside three membranes absorb mechanical shocks to protect the delicate brain."
       }
     ]
   },
@@ -313,10 +455,23 @@
     "diagramTitle": "Plant Tropic Movements",
     "diagramCaption": "Positive phototropism (shoots→light), positive geotropism (roots→gravity), hydrotropism (roots→water).",
     "definitions": [
-      {"term": "Tropism", "definition": "Directional growth movement of a plant part in response to an external stimulus."},
-      {"term": "Chemotropism", "definition": "Growth of a plant part in response to a chemical stimulus, such as pollen tube growth toward the ovule."}
+      {
+        "term": "Tropism",
+        "definition": "Directional growth movement of a plant part in response to an external stimulus."
+      },
+      {
+        "term": "Chemotropism",
+        "definition": "Growth of a plant part in response to a chemical stimulus, such as pollen tube growth toward the ovule."
+      }
     ],
-    "terminology": ["Phototropism", "Geotropism", "Hydrotropism", "Chemotropism", "Thigmotropism", "Mimosa pudica"],
+    "terminology": [
+      "Phototropism",
+      "Geotropism",
+      "Hydrotropism",
+      "Chemotropism",
+      "Thigmotropism",
+      "Mimosa pudica"
+    ],
     "dailyExamples": [
       "A houseplant placed on a windowsill bends toward the sunlight.",
       "Pea plant tendrils spiral around a wooden stick for support."
@@ -334,7 +489,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "Growth of a pollen tube toward the ovule is an example of:",
-        "options": ["Phototropism", "Geotropism", "Chemotropism", "Hydrotropism"],
+        "options": [
+          "Phototropism",
+          "Geotropism",
+          "Chemotropism",
+          "Hydrotropism"
+        ],
         "answer": "Chemotropism",
         "explanation": "Chemicals released by the ovule guide the pollen tube down the style."
       },
@@ -343,7 +503,12 @@
         "type": "MCQ",
         "difficulty": "Medium",
         "prompt": "Folding of Touch-me-not (Mimosa) leaves occurs due to:",
-        "options": ["Rapid growth", "Change in water content in cells", "Muscular tissue", "Gravity"],
+        "options": [
+          "Rapid growth",
+          "Change in water content in cells",
+          "Muscular tissue",
+          "Gravity"
+        ],
         "answer": "Change in water content in cells",
         "explanation": "Loss of turgor pressure (water) makes the leaves droop rapidly."
       },
@@ -364,6 +529,20 @@
         "options": [],
         "answer": "The side of the tendril touching the support grows slower while the opposite side has more auxin and grows faster, making it coil around.",
         "explanation": "Unequal cell elongation causes bending around the object."
+      },
+      {
+        "id": "ch06_t05_q5",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "The downward growth of plant roots in response to Earth's pull is known as:",
+        "options": [
+          "Phototropism",
+          "Positive geotropism",
+          "Hydrotropism",
+          "Chemotropism"
+        ],
+        "answer": "Positive geotropism",
+        "explanation": "Roots grow towards gravity (positive geotropism) while shoots grow away from gravity (negative geotropism)."
       }
     ]
   },
@@ -386,9 +565,19 @@
     "diagramTitle": "Four Major Plant Hormones",
     "diagramCaption": "Promoters: Auxin, Gibberellins, Cytokinins. Inhibitor: Abscisic Acid (ABA).",
     "definitions": [
-      {"term": "Phytohormone", "definition": "Chemical substances produced naturally by plants to regulate growth and responses."}
+      {
+        "term": "Phytohormone",
+        "definition": "Chemical substances produced naturally by plants to regulate growth and responses."
+      }
     ],
-    "terminology": ["Auxin", "Gibberellin", "Cytokinin", "Abscisic acid", "Cell elongation", "Wilting"],
+    "terminology": [
+      "Auxin",
+      "Gibberellin",
+      "Cytokinin",
+      "Abscisic acid",
+      "Cell elongation",
+      "Wilting"
+    ],
     "dailyExamples": [
       "Removing the tip of a stem stops upward elongation and encourages side branches."
     ],
@@ -405,7 +594,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "Which plant hormone inhibits growth and causes wilting of leaves?",
-        "options": ["Auxin", "Gibberellin", "Cytokinin", "Abscisic acid"],
+        "options": [
+          "Auxin",
+          "Gibberellin",
+          "Cytokinin",
+          "Abscisic acid"
+        ],
         "answer": "Abscisic acid",
         "explanation": "ABA acts as a growth inhibitor in plants."
       },
@@ -414,7 +608,12 @@
         "type": "MCQ",
         "difficulty": "Medium",
         "prompt": "When light shines on a shoot from one side, auxin accumulates on the:",
-        "options": ["Sunny side", "Shady side", "Root tip", "Leaf edge"],
+        "options": [
+          "Sunny side",
+          "Shady side",
+          "Root tip",
+          "Leaf edge"
+        ],
         "answer": "Shady side",
         "explanation": "Higher auxin on the shady side makes those cells grow longer, bending the shoot toward the light."
       },
@@ -435,6 +634,20 @@
         "options": [],
         "answer": "Auxin promotes cell elongation at shoot tips; Gibberellin helps in the growth of the stem.",
         "explanation": "Both are growth-promoting phytohormones."
+      },
+      {
+        "id": "ch06_t06_q5",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which plant hormone promotes wilting and inhibits growth during stress?",
+        "options": [
+          "Auxin",
+          "Gibberellin",
+          "Cytokinin",
+          "Abscisic acid"
+        ],
+        "answer": "Abscisic acid",
+        "explanation": "Abscisic acid is a growth inhibitor responsible for stomatal closure and wilting of leaves."
       }
     ]
   },
@@ -458,10 +671,25 @@
     "diagramTitle": "Major Endocrine Glands",
     "diagramCaption": "Pituitary, Thyroid, Adrenal, Pancreas, Testes, and Ovaries release hormones directly into the blood.",
     "definitions": [
-      {"term": "Hormone", "definition": "A chemical messenger secreted by an endocrine gland directly into the blood to act on target organs."},
-      {"term": "Goitre", "definition": "Swelling of the neck caused by deficiency of iodine needed to make thyroxin hormone."}
+      {
+        "term": "Hormone",
+        "definition": "A chemical messenger secreted by an endocrine gland directly into the blood to act on target organs."
+      },
+      {
+        "term": "Goitre",
+        "definition": "Swelling of the neck caused by deficiency of iodine needed to make thyroxin hormone."
+      }
     ],
-    "terminology": ["Adrenaline", "Thyroxin", "Iodine", "Goitre", "Insulin", "Diabetes", "Testosterone", "Oestrogen"],
+    "terminology": [
+      "Adrenaline",
+      "Thyroxin",
+      "Iodine",
+      "Goitre",
+      "Insulin",
+      "Diabetes",
+      "Testosterone",
+      "Oestrogen"
+    ],
     "dailyExamples": [
       "Iodised salt is promoted nationally to prevent goitre.",
       "Your heart races right before an exam or sports race because of adrenaline."
@@ -480,7 +708,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "Which hormone requires iodine for its synthesis?",
-        "options": ["Insulin", "Adrenaline", "Thyroxin", "Testosterone"],
+        "options": [
+          "Insulin",
+          "Adrenaline",
+          "Thyroxin",
+          "Testosterone"
+        ],
         "answer": "Thyroxin",
         "explanation": "Iodine is essential for the thyroid gland to make thyroxin."
       },
@@ -489,7 +722,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "Deficiency of which hormone causes diabetes?",
-        "options": ["Thyroxin", "Growth hormone", "Insulin", "Oestrogen"],
+        "options": [
+          "Thyroxin",
+          "Growth hormone",
+          "Insulin",
+          "Oestrogen"
+        ],
         "answer": "Insulin",
         "explanation": "Insulin from the pancreas regulates blood glucose levels."
       },
@@ -510,6 +748,20 @@
         "options": [],
         "answer": "Goitre",
         "explanation": "Goitre is prevented by consuming iodised salt."
+      },
+      {
+        "id": "ch06_t07_q5",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "Which mineral is essential for the thyroid gland to synthesize thyroxin hormone?",
+        "options": [
+          "Iron",
+          "Calcium",
+          "Iodine",
+          "Potassium"
+        ],
+        "answer": "Iodine",
+        "explanation": "Thyroxin regulates carbohydrate, protein, and fat metabolism. Deficiency of iodine causes goitre."
       }
     ]
   },
@@ -531,9 +783,18 @@
     "diagramTitle": "Insulin Feedback Loop",
     "diagramCaption": "High blood sugar → more insulin → sugar drops → pancreas reduces insulin.",
     "definitions": [
-      {"term": "Feedback Mechanism", "definition": "The self-regulating control system that adjusts the timing and amount of hormone secreted according to body needs."}
+      {
+        "term": "Feedback Mechanism",
+        "definition": "The self-regulating control system that adjusts the timing and amount of hormone secreted according to body needs."
+      }
     ],
-    "terminology": ["Feedback mechanism", "Blood sugar", "Insulin", "Pancreas", "Regulation"],
+    "terminology": [
+      "Feedback mechanism",
+      "Blood sugar",
+      "Insulin",
+      "Pancreas",
+      "Regulation"
+    ],
     "dailyExamples": [
       "After eating a sweet dessert, your pancreas releases extra insulin to bring blood glucose back to normal."
     ],
@@ -549,7 +810,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "What controls the timing and amount of hormone released in the human body?",
-        "options": ["Reflex arc", "Feedback mechanism", "Transpiration", "Peristalsis"],
+        "options": [
+          "Reflex arc",
+          "Feedback mechanism",
+          "Transpiration",
+          "Peristalsis"
+        ],
         "answer": "Feedback mechanism",
         "explanation": "Feedback loops prevent excess or insufficient hormone levels."
       },
@@ -579,6 +845,15 @@
         "options": [],
         "answer": "Because hormones must be secreted in precise amounts; both excess and deficiency can cause disorders.",
         "explanation": "Maintaining homeostasis requires dynamic regulation."
+      },
+      {
+        "id": "ch06_t08_q5",
+        "type": "CONCEPTUAL",
+        "difficulty": "Medium",
+        "prompt": "State one example of a feedback mechanism regulating hormone secretion in humans.",
+        "options": [],
+        "answer": "Insulin secretion regulated by blood sugar level",
+        "explanation": "When blood sugar rises, pancreas cells release more insulin; as blood sugar returns to normal, insulin secretion decreases automatically."
       }
     ]
   }

@@ -18,10 +18,22 @@
     "diagramTitle": "Accumulation of Variation",
     "diagramCaption": "Generation 1 → Generation 2 → Generation 3: minor DNA copying differences add up over time.",
     "definitions": [
-      {"term": "Heredity", "definition": "The transmission of physical and genetic traits from parents to offspring across generations."},
-      {"term": "Trait", "definition": "A recognizable characteristic of an organism such as height, eye colour, or seed shape."}
+      {
+        "term": "Heredity",
+        "definition": "The transmission of physical and genetic traits from parents to offspring across generations."
+      },
+      {
+        "term": "Trait",
+        "definition": "A recognizable characteristic of an organism such as height, eye colour, or seed shape."
+      }
     ],
-    "terminology": ["Heredity", "Variation", "Generation", "Trait", "DNA"],
+    "terminology": [
+      "Heredity",
+      "Variation",
+      "Generation",
+      "Trait",
+      "DNA"
+    ],
     "dailyExamples": [
       "Siblings from the same parents look similar yet have different fingerprints, heights, or voice tones."
     ],
@@ -37,7 +49,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "In which type of reproduction is the amount of variation maximum?",
-        "options": ["Binary fission", "Budding", "Sexual reproduction", "Fragmentation"],
+        "options": [
+          "Binary fission",
+          "Budding",
+          "Sexual reproduction",
+          "Fragmentation"
+        ],
         "answer": "Sexual reproduction",
         "explanation": "Mixing DNA from two distinct parents generates far greater genetic diversity."
       },
@@ -67,6 +84,20 @@
         "options": [],
         "answer": "Differences in traits observed among individuals of the same species.",
         "explanation": "Variations arise from DNA copying inaccuracies and sexual reproduction."
+      },
+      {
+        "id": "ch08_t01_q5",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which mode of reproduction generates greater genetic variation among offspring?",
+        "options": [
+          "Binary fission",
+          "Budding",
+          "Sexual reproduction",
+          "Vegetative propagation"
+        ],
+        "answer": "Sexual reproduction",
+        "explanation": "Sexual reproduction combines DNA from two parents and involves crossing-over, creating far more variation than asexual methods."
       }
     ]
   },
@@ -89,10 +120,24 @@
     "diagramTitle": "Mendel's 7 Contrasting Pea Traits",
     "diagramCaption": "Tall vs Dwarf, Round vs Wrinkled, Yellow vs Green, Purple vs White flowers.",
     "definitions": [
-      {"term": "Dominant Trait", "definition": "A trait that expresses itself in the F1 generation even in the presence of a contrasting allele."},
-      {"term": "Recessive Trait", "definition": "A trait that remains hidden in the F1 generation and appears only when homozygous (two copies present)."}
+      {
+        "term": "Dominant Trait",
+        "definition": "A trait that expresses itself in the F1 generation even in the presence of a contrasting allele."
+      },
+      {
+        "term": "Recessive Trait",
+        "definition": "A trait that remains hidden in the F1 generation and appears only when homozygous (two copies present)."
+      }
     ],
-    "terminology": ["Mendel", "Pisum sativum", "Dominant", "Recessive", "Allele", "Gene", "F1 generation"],
+    "terminology": [
+      "Mendel",
+      "Pisum sativum",
+      "Dominant",
+      "Recessive",
+      "Allele",
+      "Gene",
+      "F1 generation"
+    ],
     "dailyExamples": [
       "If one parent has free earlobes (dominant) and the other has attached earlobes (recessive), children often inherit free earlobes."
     ],
@@ -109,7 +154,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "Which plant did Gregor Mendel use for his inheritance experiments?",
-        "options": ["Mustard", "Garden pea (Pisum sativum)", "Hibiscus", "Maize"],
+        "options": [
+          "Mustard",
+          "Garden pea (Pisum sativum)",
+          "Hibiscus",
+          "Maize"
+        ],
         "answer": "Garden pea (Pisum sativum)",
         "explanation": "Garden pea had clear contrasting traits and a short life cycle."
       },
@@ -118,7 +168,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "A recessive trait is expressed only when the organism carries:",
-        "options": ["Two dominant alleles", "One dominant and one recessive allele", "Two recessive alleles", "No alleles"],
+        "options": [
+          "Two dominant alleles",
+          "One dominant and one recessive allele",
+          "Two recessive alleles",
+          "No alleles"
+        ],
         "answer": "Two recessive alleles",
         "explanation": "Only homozygous recessive (e.g., tt) shows the recessive phenotype."
       },
@@ -139,6 +194,20 @@
         "options": [],
         "answer": "1. Presence of easily recognizable contrasting traits. 2. Short life cycle and ease of self- or cross-pollination.",
         "explanation": "This allowed Mendel to collect large, reliable numerical data."
+      },
+      {
+        "id": "ch08_t02_q5",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which plant did Gregor Mendel choose for his landmark inheritance experiments?",
+        "options": [
+          "Garden pea (Pisum sativum)",
+          "Rose",
+          "Wheat",
+          "Mango"
+        ],
+        "answer": "Garden pea (Pisum sativum)",
+        "explanation": "Pea plants have distinct contrasting traits, a short life cycle, and can self-pollinate or be cross-pollinated easily."
       }
     ]
   },
@@ -162,11 +231,27 @@
     "diagramTitle": "Monohybrid Cross (Punnett Square)",
     "diagramCaption": "Tt × Tt → 1 TT : 2 Tt : 1 tt (Genotypic); 3 Tall : 1 Dwarf (Phenotypic).",
     "definitions": [
-      {"term": "Monohybrid Cross", "definition": "A genetic cross between two parents differing in only one pair of contrasting characters."},
-      {"term": "Phenotype", "definition": "The observable physical expression of a trait (e.g., tall or dwarf)."},
-      {"term": "Genotype", "definition": "The actual genetic makeup (allele combination) of an organism (e.g., TT, Tt, or tt)."}
+      {
+        "term": "Monohybrid Cross",
+        "definition": "A genetic cross between two parents differing in only one pair of contrasting characters."
+      },
+      {
+        "term": "Phenotype",
+        "definition": "The observable physical expression of a trait (e.g., tall or dwarf)."
+      },
+      {
+        "term": "Genotype",
+        "definition": "The actual genetic makeup (allele combination) of an organism (e.g., TT, Tt, or tt)."
+      }
     ],
-    "terminology": ["Monohybrid", "Punnett square", "Phenotype", "Genotype", "3:1 ratio", "1:2:1 ratio"],
+    "terminology": [
+      "Monohybrid",
+      "Punnett square",
+      "Phenotype",
+      "Genotype",
+      "3:1 ratio",
+      "1:2:1 ratio"
+    ],
     "dailyExamples": [
       "If two brown-eyed heterozygous parents (Bb × Bb) have children, there is a 25% chance of a blue-eyed child (bb)."
     ],
@@ -183,7 +268,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "What is the F2 phenotypic ratio of a Mendelian monohybrid cross?",
-        "options": ["1:1", "3:1", "9:3:3:1", "1:2:1"],
+        "options": [
+          "1:1",
+          "3:1",
+          "9:3:3:1",
+          "1:2:1"
+        ],
         "answer": "3:1",
         "explanation": "Three tall (TT, Tt, Tt) to one dwarf (tt) is the visible ratio."
       },
@@ -192,7 +282,12 @@
         "type": "MCQ",
         "difficulty": "Medium",
         "prompt": "What is the F2 genotypic ratio of Tt × Tt?",
-        "options": ["3:1", "1:2:1", "2:2", "9:3:3:1"],
+        "options": [
+          "3:1",
+          "1:2:1",
+          "2:2",
+          "9:3:3:1"
+        ],
         "answer": "1:2:1",
         "explanation": "1 TT : 2 Tt : 1 tt."
       },
@@ -213,6 +308,20 @@
         "options": [],
         "answer": "Phenotype",
         "explanation": "Genotype refers to the underlying genetic constitution."
+      },
+      {
+        "id": "ch08_t03_q5",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "In Mendel's monohybrid cross of pure tall (TT) and pure short (tt) peas, what is the phenotypic ratio in the F2 generation?",
+        "options": [
+          "1:1",
+          "3:1",
+          "1:2:1",
+          "9:3:3:1"
+        ],
+        "answer": "3:1",
+        "explanation": "F2 plants show genotypes TT, Tt, Tt, and tt — giving 3 tall plants for every 1 short plant (3:1)."
       }
     ]
   },
@@ -236,9 +345,18 @@
     "diagramTitle": "Independent Assortment (9:3:3:1)",
     "diagramCaption": "RrYy × RrYy produces 9 Round Yellow, 3 Round Green, 3 Wrinkled Yellow, 1 Wrinkled Green.",
     "definitions": [
-      {"term": "Dihybrid Cross", "definition": "A cross between two parents differing in two pairs of contrasting traits simultaneously."}
+      {
+        "term": "Dihybrid Cross",
+        "definition": "A cross between two parents differing in two pairs of contrasting traits simultaneously."
+      }
     ],
-    "terminology": ["Dihybrid", "Independent assortment", "RRYY", "rryy", "9:3:3:1"],
+    "terminology": [
+      "Dihybrid",
+      "Independent assortment",
+      "RRYY",
+      "rryy",
+      "9:3:3:1"
+    ],
     "dailyExamples": [
       "A child can inherit their mother's eye colour AND their father's hair texture independently."
     ],
@@ -255,7 +373,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "What is the F2 phenotypic ratio of a Mendelian dihybrid cross?",
-        "options": ["3:1", "1:2:1", "9:3:3:1", "2:1:1"],
+        "options": [
+          "3:1",
+          "1:2:1",
+          "9:3:3:1",
+          "2:1:1"
+        ],
         "answer": "9:3:3:1",
         "explanation": "9 Round Yellow : 3 Round Green : 3 Wrinkled Yellow : 1 Wrinkled Green."
       },
@@ -285,6 +408,20 @@
         "options": [],
         "answer": "10 seeds (1/16 × 160 = 10).",
         "explanation": "Wrinkled green (rryy) represents 1 out of every 16 combinations."
+      },
+      {
+        "id": "ch08_t04_q5",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "What is the phenotypic ratio observed in the F2 generation of a Mendelian dihybrid cross?",
+        "options": [
+          "3:1",
+          "1:2:1",
+          "9:3:3:1",
+          "2:1"
+        ],
+        "answer": "9:3:3:1",
+        "explanation": "Independent assortment of two traits produces 9 round-yellow, 3 round-green, 3 wrinkled-yellow, and 1 wrinkled-green."
       }
     ]
   },
@@ -307,9 +444,20 @@
     "diagramTitle": "Gene Expression Chain",
     "diagramCaption": "DNA segment (Gene) → Specific Enzyme/Protein → Hormone/Activity → Visible Trait.",
     "definitions": [
-      {"term": "Gene", "definition": "A functional segment of DNA that provides instructions to synthesize a specific protein."}
+      {
+        "term": "Gene",
+        "definition": "A functional segment of DNA that provides instructions to synthesize a specific protein."
+      }
     ],
-    "terminology": ["Gene", "Chromosome", "Enzyme", "Protein", "Meiosis", "Diploid", "Haploid"],
+    "terminology": [
+      "Gene",
+      "Chromosome",
+      "Enzyme",
+      "Protein",
+      "Meiosis",
+      "Diploid",
+      "Haploid"
+    ],
     "dailyExamples": [
       "Skin tone and hair colour depend on how efficiently genes produce the pigment protein melanin."
     ],
@@ -326,7 +474,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "A section of DNA that provides information for one protein is called a:",
-        "options": ["Hormone", "Gene", "Ribosome", "Gamete"],
+        "options": [
+          "Hormone",
+          "Gene",
+          "Ribosome",
+          "Gamete"
+        ],
         "answer": "Gene",
         "explanation": "Genes are the functional units of heredity located on chromosomes."
       },
@@ -335,7 +488,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "How many pairs of chromosomes are present in a normal human body cell?",
-        "options": ["22 pairs", "23 pairs", "46 pairs", "12 pairs"],
+        "options": [
+          "22 pairs",
+          "23 pairs",
+          "46 pairs",
+          "12 pairs"
+        ],
         "answer": "23 pairs",
         "explanation": "22 pairs are autosomes and 1 pair is the sex chromosomes (total 46)."
       },
@@ -356,6 +514,15 @@
         "options": [],
         "answer": "23",
         "explanation": "Fusion restores the full 46 chromosomes in the zygote."
+      },
+      {
+        "id": "ch08_t05_q5",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "A section of DNA that provides information for one protein is called a ______.",
+        "options": [],
+        "answer": "gene",
+        "explanation": "Genes are the functional units of heredity located on chromosomes that direct protein synthesis."
       }
     ]
   },
@@ -380,9 +547,18 @@
     "diagramTitle": "Sex Determination in Humans",
     "diagramCaption": "Mother (XX) always gives X. Father (XY) gives X (→ Girl XX) or Y (→ Boy XY) with equal 50% chance.",
     "definitions": [
-      {"term": "Sex Chromosomes", "definition": "The pair of chromosomes (XX in females, XY in males) that determine the biological sex of an individual."}
+      {
+        "term": "Sex Chromosomes",
+        "definition": "The pair of chromosomes (XX in females, XY in males) that determine the biological sex of an individual."
+      }
     ],
-    "terminology": ["XX", "XY", "Autosomes", "Sex chromosomes", "50% probability"],
+    "terminology": [
+      "XX",
+      "XY",
+      "Autosomes",
+      "Sex chromosomes",
+      "50% probability"
+    ],
     "dailyExamples": [
       "Even if a family already has three daughters, the chance of the fourth child being a boy is still 50%."
     ],
@@ -399,7 +575,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "Which sex chromosome combination represents a human male?",
-        "options": ["XX", "XY", "YY", "XO"],
+        "options": [
+          "XX",
+          "XY",
+          "YY",
+          "XO"
+        ],
         "answer": "XY",
         "explanation": "Males are heterogametic (XY), while females are homogametic (XX)."
       },
@@ -408,7 +589,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "What is the probability of a couple having a baby girl in any pregnancy?",
-        "options": ["25%", "50%", "75%", "100%"],
+        "options": [
+          "25%",
+          "50%",
+          "75%",
+          "100%"
+        ],
         "answer": "50%",
         "explanation": "Half of sperms carry X and half carry Y."
       },
@@ -429,6 +615,20 @@
         "options": [],
         "answer": "Because the mother always contributes an X chromosome; the sex of the child depends on whether the father's sperm carries an X or a Y chromosome.",
         "explanation": "XX results in a girl and XY results in a boy."
+      },
+      {
+        "id": "ch08_t06_q5",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "In humans, which parent determines the sex of the child?",
+        "options": [
+          "Mother",
+          "Father",
+          "Both equally",
+          "Grandparents"
+        ],
+        "answer": "Father",
+        "explanation": "Mothers always contribute an X chromosome, while fathers contribute either X (girl) or Y (boy)."
       }
     ]
   },
@@ -450,10 +650,21 @@
     "diagramTitle": "Inherited vs Acquired",
     "diagramCaption": "Inherited = DNA in germ cells (passed on). Acquired = non-reproductive body cells (not passed on).",
     "definitions": [
-      {"term": "Acquired Trait", "definition": "A characteristic gained during an organism's lifetime that does not change its germ-cell DNA and cannot be inherited."},
-      {"term": "Inherited Trait", "definition": "A characteristic encoded in DNA and transmitted from parents to offspring."}
+      {
+        "term": "Acquired Trait",
+        "definition": "A characteristic gained during an organism's lifetime that does not change its germ-cell DNA and cannot be inherited."
+      },
+      {
+        "term": "Inherited Trait",
+        "definition": "A characteristic encoded in DNA and transmitted from parents to offspring."
+      }
     ],
-    "terminology": ["Inherited trait", "Acquired trait", "Germ cells", "Somatic cells"],
+    "terminology": [
+      "Inherited trait",
+      "Acquired trait",
+      "Germ cells",
+      "Somatic cells"
+    ],
     "dailyExamples": [
       "A weightlifter's bulky muscles are acquired and are not automatically inherited by their child."
     ],
@@ -470,7 +681,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "Which of the following is an acquired trait?",
-        "options": ["Eye colour", "Blood group", "Playing guitar", "Attached earlobes"],
+        "options": [
+          "Eye colour",
+          "Blood group",
+          "Playing guitar",
+          "Attached earlobes"
+        ],
         "answer": "Playing guitar",
         "explanation": "Playing guitar is a learned skill during one's lifetime."
       },
@@ -500,6 +716,15 @@
         "options": [],
         "answer": "Inherited: blood group, eye colour. Acquired: swimming skill, body scar.",
         "explanation": "Simple clear distinction."
+      },
+      {
+        "id": "ch08_t07_q5",
+        "type": "CONCEPTUAL",
+        "difficulty": "Medium",
+        "prompt": "Why are acquired traits like learning to swim or muscle building not passed to offspring?",
+        "options": [],
+        "answer": "They do not change the DNA of germ cells",
+        "explanation": "Only changes in the DNA of reproductive (germ) cells are inherited; non-reproductive somatic tissue changes are not."
       }
     ]
   },
@@ -523,10 +748,23 @@
     "diagramTitle": "Genetics Quick Reference",
     "diagramCaption": "TT×tt → all Tt (100% Tall) | Tt×Tt → 3:1 | Tt×tt → 1:1.",
     "definitions": [
-      {"term": "Homozygous", "definition": "Having two identical alleles for a particular gene (e.g., TT or tt)."},
-      {"term": "Heterozygous", "definition": "Having two different alleles for a particular gene (e.g., Tt)."}
+      {
+        "term": "Homozygous",
+        "definition": "Having two identical alleles for a particular gene (e.g., TT or tt)."
+      },
+      {
+        "term": "Heterozygous",
+        "definition": "Having two different alleles for a particular gene (e.g., Tt)."
+      }
     ],
-    "terminology": ["Homozygous", "Heterozygous", "Allele", "F1", "F2", "Punnett square"],
+    "terminology": [
+      "Homozygous",
+      "Heterozygous",
+      "Allele",
+      "F1",
+      "F2",
+      "Punnett square"
+    ],
     "dailyExamples": [
       "Plant breeders use these exact ratios to predict crop traits like disease resistance."
     ],
@@ -542,7 +780,12 @@
         "type": "MCQ",
         "difficulty": "Medium",
         "prompt": "A cross between Tt and tt produces tall and dwarf plants in the ratio:",
-        "options": ["3:1", "1:1", "1:2:1", "9:3:3:1"],
+        "options": [
+          "3:1",
+          "1:1",
+          "1:2:1",
+          "9:3:3:1"
+        ],
         "answer": "1:1",
         "explanation": "Tt × tt gives 2 Tt (tall) and 2 tt (dwarf) → 1:1."
       },
@@ -572,6 +815,20 @@
         "options": [],
         "answer": "Homozygous has identical alleles (e.g., TT or tt). Heterozygous has contrasting alleles (e.g., Tt).",
         "explanation": "Both terms describe the genotype."
+      },
+      {
+        "id": "ch08_t08_q5",
+        "type": "APPLICATION",
+        "difficulty": "Medium",
+        "prompt": "If a tall pea plant (Tt) is crossed with a short pea plant (tt), what percentage of offspring will be short?",
+        "options": [
+          "0%",
+          "25%",
+          "50%",
+          "100%"
+        ],
+        "answer": "50%",
+        "explanation": "Crossing Tt × tt produces Tt, Tt, tt, tt — half (50%) are tall and half (50%) are short."
       }
     ]
   }

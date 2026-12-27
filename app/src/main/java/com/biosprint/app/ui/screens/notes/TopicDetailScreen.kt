@@ -102,8 +102,8 @@ fun TopicDetailScreen(
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    // Reading text size state: 0 = Small, 1 = Medium, 2 = Large
-    var fontScaleIndex by remember { mutableIntStateOf(1) }
+    // Reading text size synced with global Settings preference
+    var fontScaleIndex by remember(settings.readingTextSize) { mutableIntStateOf(settings.readingTextSize) }
     var showFontMenu by remember { mutableStateOf(false) }
     val bodySize: TextUnit = when (fontScaleIndex) {
         0 -> 15.sp

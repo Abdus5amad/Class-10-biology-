@@ -14,6 +14,8 @@ object Routes {
     const val FLASHCARD_STUDY = "flashcard_study"
     const val QUIZ_PLAYER = "quiz_player"
     const val EXAM_BOOSTER = "exam_booster"
+    const val SETTINGS = "settings"
+    const val ABOUT = "about"
 
     fun chapterDetail(chapterId: String) = "chapter/$chapterId"
     fun topicDetail(topicId: String) = "topic/$topicId"

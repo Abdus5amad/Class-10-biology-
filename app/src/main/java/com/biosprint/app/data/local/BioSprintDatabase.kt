@@ -74,7 +74,19 @@ class BioSprintDatabase(context: Context) :
         selectedBoard = prefs.getString("selected_board", "CBSE (NCERT)") ?: "CBSE (NCERT)",
         dailyGoalMinutes = prefs.getInt("daily_goal_minutes", 20),
         themeMode = prefs.getString("theme_mode", "DARK") ?: "DARK",
-        onboardingCompleted = prefs.getBoolean("onboarding_completed", false)
+        onboardingCompleted = prefs.getBoolean("onboarding_completed", false),
+        dailyFlashcardTarget = prefs.getInt("daily_flashcard_target", 10),
+        autoResumeLastTopic = prefs.getBoolean("auto_resume_last_topic", true),
+        readingTextSize = prefs.getInt("reading_text_size", 1),
+        diagramZoomHint = prefs.getBoolean("diagram_zoom_hint", true),
+        remindersEnabled = prefs.getBoolean("reminders_enabled", false),
+        flashcardRemindersEnabled = prefs.getBoolean("flashcard_reminders_enabled", false),
+        streakNotificationsEnabled = prefs.getBoolean("streak_notifications_enabled", true),
+        goalNotificationsEnabled = prefs.getBoolean("goal_notifications_enabled", true),
+        reminderHour = prefs.getInt("reminder_hour", 18),
+        reminderMinute = prefs.getInt("reminder_minute", 0),
+        defaultStartTab = prefs.getString("default_start_tab", "HOME") ?: "HOME",
+        language = prefs.getString("app_language", "English") ?: "English"
     )
 
     fun saveSettings(settings: UserSettings) {
@@ -84,6 +96,18 @@ class BioSprintDatabase(context: Context) :
             .putInt("daily_goal_minutes", settings.dailyGoalMinutes.coerceIn(5, 180))
             .putString("theme_mode", settings.themeMode)
             .putBoolean("onboarding_completed", settings.onboardingCompleted)
+            .putInt("daily_flashcard_target", settings.dailyFlashcardTarget.coerceIn(5, 100))
+            .putBoolean("auto_resume_last_topic", settings.autoResumeLastTopic)
+            .putInt("reading_text_size", settings.readingTextSize.coerceIn(0, 2))
+            .putBoolean("diagram_zoom_hint", settings.diagramZoomHint)
+            .putBoolean("reminders_enabled", settings.remindersEnabled)
+            .putBoolean("flashcard_reminders_enabled", settings.flashcardRemindersEnabled)
+            .putBoolean("streak_notifications_enabled", settings.streakNotificationsEnabled)
+            .putBoolean("goal_notifications_enabled", settings.goalNotificationsEnabled)
+            .putInt("reminder_hour", settings.reminderHour.coerceIn(0, 23))
+            .putInt("reminder_minute", settings.reminderMinute.coerceIn(0, 59))
+            .putString("default_start_tab", settings.defaultStartTab)
+            .putString("app_language", settings.language)
             .apply()
     }
 

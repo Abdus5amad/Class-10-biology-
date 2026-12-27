@@ -17,9 +17,18 @@
     "diagramTitle": "Components of an Ecosystem",
     "diagramCaption": "Biotic (living) + Abiotic (non-living) components interact continuously.",
     "definitions": [
-      {"term": "Ecosystem", "definition": "All interacting living organisms in an area together with the non-living constituents of the environment."}
+      {
+        "term": "Ecosystem",
+        "definition": "All interacting living organisms in an area together with the non-living constituents of the environment."
+      }
     ],
-    "terminology": ["Ecosystem", "Biotic", "Abiotic", "Natural ecosystem", "Artificial ecosystem"],
+    "terminology": [
+      "Ecosystem",
+      "Biotic",
+      "Abiotic",
+      "Natural ecosystem",
+      "Artificial ecosystem"
+    ],
     "dailyExamples": [
       "A home aquarium must be cleaned regularly because it lacks natural waste recycling."
     ],
@@ -36,7 +45,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "Which of the following is an artificial (man-made) ecosystem?",
-        "options": ["Forest", "Pond", "Aquarium", "Grassland"],
+        "options": [
+          "Forest",
+          "Pond",
+          "Aquarium",
+          "Grassland"
+        ],
         "answer": "Aquarium",
         "explanation": "Aquariums, gardens, and crop fields are created and maintained by humans."
       },
@@ -45,7 +59,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "Which of the following is an abiotic component of an ecosystem?",
-        "options": ["Bacteria", "Frog", "Temperature", "Grass"],
+        "options": [
+          "Bacteria",
+          "Frog",
+          "Temperature",
+          "Grass"
+        ],
         "answer": "Temperature",
         "explanation": "Temperature, rainfall, soil, and sunlight are non-living factors."
       },
@@ -66,6 +85,15 @@
         "options": [],
         "answer": "Biotic",
         "explanation": "Non-living factors form the abiotic component."
+      },
+      {
+        "id": "ch13_t01_q5",
+        "type": "CONCEPTUAL",
+        "difficulty": "Medium",
+        "prompt": "Why must an aquarium be cleaned regularly while a natural pond or lake does not need manual cleaning?",
+        "options": [],
+        "answer": "Ponds have natural decomposers (bacteria and fungi) that recycle waste; aquariums lack them",
+        "explanation": "An aquarium is an artificial, incomplete ecosystem without natural decomposers to break down fish waste and uneaten food."
       }
     ]
   },
@@ -87,9 +115,19 @@
     "diagramTitle": "Roles in an Ecosystem",
     "diagramCaption": "Producers capture solar energy; consumers eat organisms; decomposers recycle dead matter back to soil.",
     "definitions": [
-      {"term": "Decomposers", "definition": "Microorganisms (bacteria and fungi) that break down dead plants, animals, and wastes into simple inorganic nutrients."}
+      {
+        "term": "Decomposers",
+        "definition": "Microorganisms (bacteria and fungi) that break down dead plants, animals, and wastes into simple inorganic nutrients."
+      }
     ],
-    "terminology": ["Producer", "Consumer", "Herbivore", "Carnivore", "Omnivore", "Decomposer"],
+    "terminology": [
+      "Producer",
+      "Consumer",
+      "Herbivore",
+      "Carnivore",
+      "Omnivore",
+      "Decomposer"
+    ],
     "dailyExamples": [
       "Fallen autumn leaves disappear within weeks due to soil bacteria and fungi."
     ],
@@ -105,7 +143,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "Which organisms break down complex dead organic matter into simple inorganic substances?",
-        "options": ["Producers", "Herbivores", "Decomposers", "Parasites"],
+        "options": [
+          "Producers",
+          "Herbivores",
+          "Decomposers",
+          "Parasites"
+        ],
         "answer": "Decomposers",
         "explanation": "Bacteria and fungi recycle nutrients back into the ecosystem."
       },
@@ -135,6 +178,20 @@
         "options": [],
         "answer": "Dead bodies and garbage would pile up, and soil would lose essential nutrients needed by plants.",
         "explanation": "Both cleanliness and plant growth depend on decomposers."
+      },
+      {
+        "id": "ch13_t02_q5",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which group of organisms breaks down dead plants and animals to recycle nutrients?",
+        "options": [
+          "Producers",
+          "Herbivores",
+          "Decomposers",
+          "Carnivores"
+        ],
+        "answer": "Decomposers",
+        "explanation": "Bacteria and fungi act as decomposers, returning locked nutrients back to the soil for plants."
       }
     ]
   },
@@ -156,10 +213,22 @@
     "diagramTitle": "Food Chain & Trophic Pyramid",
     "diagramCaption": "Energy decreases sharply moving upward: Producers (10,000 J) → Herbivores (1,000 J) → Carnivores (100 J) → Top (10 J).",
     "definitions": [
-      {"term": "Food Chain", "definition": "A linear sequence showing the flow of energy and food from producers to successive consumers."},
-      {"term": "Trophic Level", "definition": "Each step or feeding level in a food chain."}
+      {
+        "term": "Food Chain",
+        "definition": "A linear sequence showing the flow of energy and food from producers to successive consumers."
+      },
+      {
+        "term": "Trophic Level",
+        "definition": "Each step or feeding level in a food chain."
+      }
     ],
-    "terminology": ["Food chain", "Trophic level", "Primary consumer", "Secondary consumer", "Tertiary consumer"],
+    "terminology": [
+      "Food chain",
+      "Trophic level",
+      "Primary consumer",
+      "Secondary consumer",
+      "Tertiary consumer"
+    ],
     "dailyExamples": [
       "Aquatic chain: Algae → Small insect larva → Small fish → Big fish."
     ],
@@ -176,7 +245,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "In the food chain Grass → Deer → Lion, which organism occupies the second trophic level?",
-        "options": ["Grass", "Deer", "Lion", "Decomposers"],
+        "options": [
+          "Grass",
+          "Deer",
+          "Lion",
+          "Decomposers"
+        ],
         "answer": "Deer",
         "explanation": "Producers (grass) = 1st; primary consumer (deer) = 2nd; lion = 3rd."
       },
@@ -206,6 +280,20 @@
         "options": [],
         "answer": "Algae → Zooplankton → Small fish → Big fish (or heron).",
         "explanation": "Starts with aquatic producers and climbs through consumers."
+      },
+      {
+        "id": "ch13_t03_q5",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "In a food chain, green plants occupy which trophic level?",
+        "options": [
+          "First trophic level",
+          "Second trophic level",
+          "Third trophic level",
+          "Fourth trophic level"
+        ],
+        "answer": "First trophic level",
+        "explanation": "Autotrophs (green plants) capture solar energy and form the base (first trophic level) of every food chain."
       }
     ]
   },
@@ -227,9 +315,17 @@
     "diagramTitle": "10% Energy Transfer Law",
     "diagramCaption": "90% lost as heat/life work at every step; only 10% passes upward unidirectionally.",
     "definitions": [
-      {"term": "10% Law", "definition": "Only about 10% of the energy entering a trophic level is transferred to the next higher trophic level."}
+      {
+        "term": "10% Law",
+        "definition": "Only about 10% of the energy entering a trophic level is transferred to the next higher trophic level."
+      }
     ],
-    "terminology": ["10% Law", "Unidirectional flow", "1% solar capture", "Energy pyramid"],
+    "terminology": [
+      "10% Law",
+      "Unidirectional flow",
+      "1% solar capture",
+      "Energy pyramid"
+    ],
     "dailyExamples": [
       "A vegetarian diet sits at the 2nd trophic level and receives far more available energy than eating meat from higher levels."
     ],
@@ -246,7 +342,12 @@
         "type": "MCQ",
         "difficulty": "Medium",
         "prompt": "If 20,000 J of energy is available to producers (plants), how much energy will be available to secondary consumers?",
-        "options": ["2,000 J", "200 J", "20 J", "2 J"],
+        "options": [
+          "2,000 J",
+          "200 J",
+          "20 J",
+          "2 J"
+        ],
         "answer": "200 J",
         "explanation": "Producers (20,000 J) → Primary (2,000 J) → Secondary (200 J)."
       },
@@ -255,7 +356,12 @@
         "type": "MCQ",
         "difficulty": "Medium",
         "prompt": "Approximately what percentage of sunlight energy falling on leaves is captured by green plants?",
-        "options": ["1%", "10%", "50%", "90%"],
+        "options": [
+          "1%",
+          "10%",
+          "50%",
+          "90%"
+        ],
         "answer": "1%",
         "explanation": "Plants capture ~1% of solar energy; then 10% transfers between trophic levels."
       },
@@ -276,6 +382,20 @@
         "options": [],
         "answer": "5,000 J (Goat = 500 J, Grass = 5,000 J).",
         "explanation": "Moving backward up two levels means multiplying by 10 twice (×100)."
+      },
+      {
+        "id": "ch13_t04_q5",
+        "type": "APPLICATION",
+        "difficulty": "Medium",
+        "prompt": "If 5000 J of energy is available at the producer level, how much energy reaches the tertiary consumer (4th level) by the 10% law?",
+        "options": [
+          "500 J",
+          "50 J",
+          "5 J",
+          "0.5 J"
+        ],
+        "answer": "5 J",
+        "explanation": "Producers: 5000 J → Primary consumer: 500 J → Secondary consumer: 50 J → Tertiary consumer: 5 J."
       }
     ]
   },
@@ -298,10 +418,22 @@
     "diagramTitle": "Biological Magnification",
     "diagramCaption": "Energy decreases moving up (10% law), while toxic pesticides like DDT multiply moving up!",
     "definitions": [
-      {"term": "Food Web", "definition": "A complex network of interconnected food chains operating in an ecosystem."},
-      {"term": "Biological Magnification", "definition": "The progressive accumulation of non-biodegradable toxic chemicals at each successive trophic level."}
+      {
+        "term": "Food Web",
+        "definition": "A complex network of interconnected food chains operating in an ecosystem."
+      },
+      {
+        "term": "Biological Magnification",
+        "definition": "The progressive accumulation of non-biodegradable toxic chemicals at each successive trophic level."
+      }
     ],
-    "terminology": ["Food web", "Biological magnification", "Biomagnification", "Pesticides", "DDT"],
+    "terminology": [
+      "Food web",
+      "Biological magnification",
+      "Biomagnification",
+      "Pesticides",
+      "DDT"
+    ],
     "dailyExamples": [
       "Washing fruits and vegetables reduces surface pesticide residue, though absorbed systemic chemicals cannot be washed away completely."
     ],
@@ -317,7 +449,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "Which trophic level suffers the maximum biological magnification of harmful pesticides?",
-        "options": ["Producers", "Herbivores", "Top carnivores (including humans)", "Decomposers"],
+        "options": [
+          "Producers",
+          "Herbivores",
+          "Top carnivores (including humans)",
+          "Decomposers"
+        ],
         "answer": "Top carnivores (including humans)",
         "explanation": "Non-biodegradable chemicals accumulate most at the highest trophic level."
       },
@@ -347,6 +484,20 @@
         "options": [],
         "answer": "No, because some chemicals are absorbed internally into plant tissues through soil and water.",
         "explanation": "Washing only removes surface residues."
+      },
+      {
+        "id": "ch13_t05_q5",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "The progressive increase in concentration of harmful non-biodegradable chemicals along a food chain is called:",
+        "options": [
+          "Eutrophication",
+          "Biological magnification",
+          "Degradation",
+          "Ozone depletion"
+        ],
+        "answer": "Biological magnification",
+        "explanation": "Persistent pesticides like DDT accumulate at the highest concentration in top-level consumers such as humans."
       }
     ]
   },
@@ -370,10 +521,25 @@
     "diagramTitle": "Ozone Layer Protection & Depletion",
     "diagramCaption": "O₃ shields Earth from UV rays; CFCs break down ozone molecules, letting harmful UV reach the surface.",
     "definitions": [
-      {"term": "Ozone (O₃)", "definition": "A molecule formed by three oxygen atoms that shields Earth from harmful UV radiation in the upper atmosphere."},
-      {"term": "CFCs", "definition": "Chlorofluorocarbons — man-made chemicals used in refrigerants that deplete the stratospheric ozone layer."}
+      {
+        "term": "Ozone (O₃)",
+        "definition": "A molecule formed by three oxygen atoms that shields Earth from harmful UV radiation in the upper atmosphere."
+      },
+      {
+        "term": "CFCs",
+        "definition": "Chlorofluorocarbons — man-made chemicals used in refrigerants that deplete the stratospheric ozone layer."
+      }
     ],
-    "terminology": ["Ozone", "O₃", "UV radiation", "CFCs", "Stratosphere", "Skin cancer", "UNEP", "1987"],
+    "terminology": [
+      "Ozone",
+      "O₃",
+      "UV radiation",
+      "CFCs",
+      "Stratosphere",
+      "Skin cancer",
+      "UNEP",
+      "1987"
+    ],
     "dailyExamples": [
       "Modern refrigerators now use CFC-free refrigerants to protect the ozone shield."
     ],
@@ -391,7 +557,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "Which synthetic chemicals are mainly responsible for depleting the ozone layer?",
-        "options": ["CO₂", "CFCs (Chlorofluorocarbons)", "Nitrogen", "Methane"],
+        "options": [
+          "CO₂",
+          "CFCs (Chlorofluorocarbons)",
+          "Nitrogen",
+          "Methane"
+        ],
         "answer": "CFCs (Chlorofluorocarbons)",
         "explanation": "CFCs were widely used in refrigerants and fire extinguishers."
       },
@@ -400,7 +571,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "Harmful UV rays reaching Earth's surface can cause:",
-        "options": ["Goitre", "Skin cancer", "Diabetes", "Malaria"],
+        "options": [
+          "Goitre",
+          "Skin cancer",
+          "Diabetes",
+          "Malaria"
+        ],
         "answer": "Skin cancer",
         "explanation": "UV radiation damages DNA in skin cells."
       },
@@ -421,6 +597,20 @@
         "options": [],
         "answer": "Higher energy UV radiation splits O₂ into free oxygen atoms (O + O), which then combine with molecular oxygen (O + O₂ → O₃).",
         "explanation": "Ozone protects Earth by absorbing harmful UV radiation."
+      },
+      {
+        "id": "ch13_t06_q5",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which synthetic chemicals are mainly responsible for depleting the Earth's ozone layer?",
+        "options": [
+          "Carbon dioxide",
+          "Chlorofluorocarbons (CFCs)",
+          "Methane",
+          "Nitrogen"
+        ],
+        "answer": "Chlorofluorocarbons (CFCs)",
+        "explanation": "CFCs used in older refrigerators and aerosols break down ozone (O3) molecules in the stratosphere."
       }
     ]
   },
@@ -442,10 +632,22 @@
     "diagramTitle": "Waste Classification",
     "diagramCaption": "Biodegradable (broken down by microbes) vs Non-biodegradable (persist for centuries).",
     "definitions": [
-      {"term": "Biodegradable", "definition": "Substances that can be broken down into simpler harmless forms by biological processes (decomposers)."},
-      {"term": "Non-biodegradable", "definition": "Substances that cannot be decomposed by microbes and persist in the environment for a long time."}
+      {
+        "term": "Biodegradable",
+        "definition": "Substances that can be broken down into simpler harmless forms by biological processes (decomposers)."
+      },
+      {
+        "term": "Non-biodegradable",
+        "definition": "Substances that cannot be decomposed by microbes and persist in the environment for a long time."
+      }
     ],
-    "terminology": ["Biodegradable", "Non-biodegradable", "Enzymes", "Plastic", "Pollution"],
+    "terminology": [
+      "Biodegradable",
+      "Non-biodegradable",
+      "Enzymes",
+      "Plastic",
+      "Pollution"
+    ],
     "dailyExamples": [
       "Separating wet kitchen waste (green bin) from dry plastic waste (blue bin) helps recycling."
     ],
@@ -461,7 +663,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "Which of the following groups contains ONLY biodegradable items?",
-        "options": ["Grass, flowers, and leather", "Glass, plastic, and grass", "Fruit peels, cake, and plastic", "Wood, iron nails, and paper"],
+        "options": [
+          "Grass, flowers, and leather",
+          "Glass, plastic, and grass",
+          "Fruit peels, cake, and plastic",
+          "Wood, iron nails, and paper"
+        ],
         "answer": "Grass, flowers, and leather",
         "explanation": "All three are natural organic materials decomposable by microbes."
       },
@@ -491,6 +698,20 @@
         "options": [],
         "answer": "1. Clogs drains and pollutes soil and water. 2. Harms animals if ingested and enters food chains (biomagnification).",
         "explanation": "Proper disposal and reduction are essential."
+      },
+      {
+        "id": "ch13_t07_q5",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which of the following items is biodegradable?",
+        "options": [
+          "Plastic bottle",
+          "Glass jar",
+          "Vegetable peels",
+          "Aluminium foil"
+        ],
+        "answer": "Vegetable peels",
+        "explanation": "Vegetable peels can be broken down naturally by microbial enzymes, whereas plastics and glass persist."
       }
     ]
   },
@@ -513,9 +734,18 @@
     "diagramTitle": "Smart Waste Management",
     "diagramCaption": "Segregate → Compost wet waste → Recycle dry waste → Reduce single-use plastics.",
     "definitions": [
-      {"term": "Composting", "definition": "Converting biodegradable organic waste into nutrient-rich natural manure using microorganisms."}
+      {
+        "term": "Composting",
+        "definition": "Converting biodegradable organic waste into nutrient-rich natural manure using microorganisms."
+      }
     ],
-    "terminology": ["Reduce", "Reuse", "Recycle", "Segregation", "Composting"],
+    "terminology": [
+      "Reduce",
+      "Reuse",
+      "Recycle",
+      "Segregation",
+      "Composting"
+    ],
     "dailyExamples": [
       "Carrying a cloth shopping bag prevents hundreds of plastic bags from reaching landfills each year."
     ],
@@ -532,7 +762,12 @@
         "type": "MCQ",
         "difficulty": "Easy",
         "prompt": "Which of the following is the best eco-friendly habit for grocery shopping?",
-        "options": ["Using single-use plastic bags", "Carrying reusable cloth bags", "Burning used bags", "Throwing bags in drains"],
+        "options": [
+          "Using single-use plastic bags",
+          "Carrying reusable cloth bags",
+          "Burning used bags",
+          "Throwing bags in drains"
+        ],
         "answer": "Carrying reusable cloth bags",
         "explanation": "Reusing cloth bags cuts plastic waste dramatically."
       },
@@ -541,7 +776,12 @@
         "type": "CONCEPTUAL",
         "difficulty": "Medium",
         "prompt": "Why were clay kulhads discouraged on a massive scale in Indian railways despite being biodegradable?",
-        "options": ["They melt in hot tea", "Making millions of kulhads removes valuable fertile topsoil", "They are non-biodegradable", "They release CFCs"],
+        "options": [
+          "They melt in hot tea",
+          "Making millions of kulhads removes valuable fertile topsoil",
+          "They are non-biodegradable",
+          "They release CFCs"
+        ],
         "answer": "Making millions of kulhads removes valuable fertile topsoil",
         "explanation": "Disposable paper cups replaced them as a better balance."
       },
@@ -562,6 +802,15 @@
         "options": [],
         "answer": "1. Separate biodegradable and non-biodegradable waste into separate bins. 2. Compost wet waste and recycle/reuse dry items.",
         "explanation": "Small daily habits prevent large environmental damage."
+      },
+      {
+        "id": "ch13_t08_q5",
+        "type": "SHORT_ANSWER",
+        "difficulty": "Easy",
+        "prompt": "Name one eco-friendly habit that reduces plastic waste in daily life.",
+        "options": [],
+        "answer": "Using reusable cloth or jute bags instead of single-use plastic bags",
+        "explanation": "Replacing disposable plastics with reusable bags reduces non-biodegradable waste in landfills and oceans."
       }
     ]
   }

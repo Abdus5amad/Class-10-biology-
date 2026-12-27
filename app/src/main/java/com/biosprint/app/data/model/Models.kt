@@ -118,7 +118,19 @@ data class UserSettings(
     val selectedBoard: String = "CBSE (NCERT)",
     val dailyGoalMinutes: Int = 20,
     val themeMode: String = "DARK", // LIGHT, DARK, SYSTEM
-    val onboardingCompleted: Boolean = false
+    val onboardingCompleted: Boolean = false,
+    val dailyFlashcardTarget: Int = 10,
+    val autoResumeLastTopic: Boolean = true,
+    val readingTextSize: Int = 1, // 0 = Small, 1 = Medium, 2 = Large
+    val diagramZoomHint: Boolean = true,
+    val remindersEnabled: Boolean = false,
+    val flashcardRemindersEnabled: Boolean = false,
+    val streakNotificationsEnabled: Boolean = true,
+    val goalNotificationsEnabled: Boolean = true,
+    val reminderHour: Int = 18,
+    val reminderMinute: Int = 0,
+    val defaultStartTab: String = "HOME",
+    val language: String = "English"
 )
 
 data class StudyStats(

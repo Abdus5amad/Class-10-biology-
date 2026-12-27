@@ -57,6 +57,8 @@ import com.biosprint.app.ui.screens.onboarding.OnboardingScreen
 import com.biosprint.app.ui.screens.practice.PracticeScreen
 import com.biosprint.app.ui.screens.practice.QuizScreen
 import com.biosprint.app.ui.screens.profile.ProfileScreen
+import com.biosprint.app.ui.screens.settings.AboutScreen
+import com.biosprint.app.ui.screens.settings.SettingsScreen
 import com.biosprint.app.ui.screens.splash.SplashScreen
 import com.biosprint.app.ui.theme.BioSprintTokens
 import com.biosprint.app.ui.viewmodel.MainViewModel
@@ -141,7 +143,8 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                     },
                     onOpenPractice = { navigateTab(Routes.PRACTICE) },
                     onOpenExamBooster = { navController.navigate(Routes.EXAM_BOOSTER) },
-                    onOpenProfile = { navigateTab(Routes.PROFILE) }
+                    onOpenProfile = { navigateTab(Routes.PROFILE) },
+                    onOpenSettings = { navController.navigate(Routes.SETTINGS) }
                 )
             }
 
@@ -252,7 +255,23 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                     onStartMistakeReview = {
                         viewModel.startMistakeReviewQuiz()
                         navController.navigate(Routes.QUIZ_PLAYER)
-                    }
+                    },
+                    onOpenSettings = { navController.navigate(Routes.SETTINGS) }
+                )
+            }
+
+            composable(Routes.SETTINGS) {
+                SettingsScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() },
+                    onOpenAbout = { navController.navigate(Routes.ABOUT) }
+                )
+            }
+
+            composable(Routes.ABOUT) {
+                AboutScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
                 )
             }
         }
