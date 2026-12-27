@@ -54,6 +54,7 @@ import com.biosprint.app.ui.components.ProgressBarLine
 import com.biosprint.app.ui.components.SubjectSelector
 import com.biosprint.app.ui.components.chapterAccentPair
 import com.biosprint.app.ui.components.tactileClickable
+import com.biosprint.app.ui.theme.BioSprintStrings
 import com.biosprint.app.ui.theme.BioSprintTokens
 import com.biosprint.app.ui.theme.TabularNumsFeature
 import com.biosprint.app.ui.viewmodel.MainViewModel
@@ -71,9 +72,17 @@ fun QuickNotesScreen(
     val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
     val t = BioSprintTokens.colors
+    val s = BioSprintStrings.current
     var query by remember { mutableStateOf("") }
 
     val subject = settings.selectedSubject.uppercase()
+    val bioHindiMap = mapOf(
+        "ch05" to "जैव प्रक्रम (Life Processes)",
+        "ch06" to "नियंत्रण एवं समन्वय (Control & Coordination)",
+        "ch07" to "जीव जनन कैसे करते हैं? (Reproduction)",
+        "ch08" to "आनुवंशिकता (Heredity)",
+        "ch13" to "हमारा पर्यावरण (Our Environment)"
+    )
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
@@ -95,7 +104,7 @@ fun QuickNotesScreen(
     ) {
         item {
             Column {
-                Text("Quick Notes", style = MaterialTheme.typography.headlineMedium, color = t.textPrimary)
+                Text(s.quickNotes, style = MaterialTheme.typography.headlineMedium, color = t.textPrimary)
                 Spacer(Modifier.height(4.dp))
                 Text(subtitleText, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = TabularNumsFeature), color = t.textSecondary)
             }
@@ -156,7 +165,7 @@ fun QuickNotesScreen(
                         val prog = if (chTopics.isEmpty()) 0f else done.toFloat() / chTopics.size.toFloat()
                         ChapterNoteCard(
                             badge = "${ch.number} · ${ch.badge}",
-                            title = ch.title,
+                            title = if (s.isHindi && ch.hindiTitle.isNotBlank()) "${ch.hindiTitle} (${ch.title})" else ch.title,
                             subtitle = ch.subtitle,
                             done = done,
                             total = chTopics.size,
@@ -188,7 +197,7 @@ fun QuickNotesScreen(
                         val prog = if (chTopics.isEmpty()) 0f else done.toFloat() / chTopics.size.toFloat()
                         ChapterNoteCard(
                             badge = "${ch.number} · Board Exam",
-                            title = ch.title,
+                            title = if (s.isHindi && ch.hindiTitle.isNotBlank()) "${ch.hindiTitle} (${ch.title})" else ch.title,
                             subtitle = ch.subtitle,
                             done = done,
                             total = chTopics.size,
@@ -222,7 +231,7 @@ fun QuickNotesScreen(
                         val prog = if (chTopics.isEmpty()) 0f else done.toFloat() / chTopics.size.toFloat()
                         ChapterNoteCard(
                             badge = "${ch.number} · ${ch.ncertUnit.substringBefore(":")}",
-                            title = ch.title,
+                            title = if (s.isHindi) bioHindiMap[ch.id] ?: ch.title else ch.title,
                             subtitle = ch.subtitle,
                             done = done,
                             total = chTopics.size,

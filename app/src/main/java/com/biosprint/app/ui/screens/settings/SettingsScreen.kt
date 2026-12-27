@@ -201,6 +201,18 @@ fun SettingsScreen(
                         HorizontalDivider(thickness = 1.dp, color = t.divider)
                         Spacer(Modifier.height(16.dp))
 
+                        Text("Board / बोर्ड", style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
+                        Spacer(Modifier.height(10.dp))
+                        SegmentedPillRow(
+                            options = listOf("CBSE (NCERT)" to "CBSE", "Bihar Board (BSEB)" to "Bihar (BSEB)"),
+                            selectedKey = if (settings.selectedBoard.contains("Bihar", ignoreCase = true)) "Bihar Board (BSEB)" else "CBSE (NCERT)",
+                            onSelect = { viewModel.updateSettings(settings.copy(selectedBoard = it)) }
+                        )
+
+                        Spacer(Modifier.height(16.dp))
+                        HorizontalDivider(thickness = 1.dp, color = t.divider)
+                        Spacer(Modifier.height(16.dp))
+
                         Text("Preparation Level", style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
                         Spacer(Modifier.height(10.dp))
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -271,10 +283,33 @@ fun SettingsScreen(
                         Text("Reading Text Size", style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
                         Spacer(Modifier.height(10.dp))
                         SegmentedPillRow(
-                            options = listOf("0" to "Small", "1" to "Medium", "2" to "Large"),
-                            selectedKey = settings.readingTextSize.toString(),
+                            options = listOf("0" to "Small", "1" to "Medium", "2" to "Large", "3" to "XL"),
+                            selectedKey = settings.readingTextSize.coerceIn(0, 3).toString(),
                             onSelect = { viewModel.updateSettings(settings.copy(readingTextSize = it.toInt())) }
                         )
+                        Spacer(Modifier.height(10.dp))
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(t.elevated)
+                                .border(BorderStroke(1.dp, t.border), RoundedCornerShape(14.dp))
+                                .padding(12.dp)
+                        ) {
+                            Column {
+                                Text(
+                                    text = "Live preview: Photosynthesis converts CO2 and water into glucose using sunlight.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = t.textPrimary
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = "प्रकाश संश्लेषण (Photosynthesis): हरे पौधे सूर्य के प्रकाश से भोजन बनाते हैं।",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = t.textSecondary
+                                )
+                            }
+                        }
 
                         Spacer(Modifier.height(14.dp))
                         HorizontalDivider(thickness = 1.dp, color = t.divider)

@@ -8,6 +8,8 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.biosprint.app.ui.navigation.BioSprintNavHost
 import com.biosprint.app.ui.theme.BioSprintTheme
@@ -33,7 +35,21 @@ class MainActivity : ComponentActivity() {
             } else {
                 EnglishStrings
             }
-            CompositionLocalProvider(LocalAppStrings provides strings) {
+            val scaleMultiplier = when (settings.readingTextSize) {
+                0 -> 0.88f // Small
+                2 -> 1.15f // Large
+                3 -> 1.30f // Extra Large
+                else -> 1.0f // Medium (Default)
+            }
+            val baseDensity = LocalDensity.current
+            val scaledDensity = Density(
+                density = baseDensity.density,
+                fontScale = baseDensity.fontScale * scaleMultiplier
+            )
+            CompositionLocalProvider(
+                LocalAppStrings provides strings,
+                LocalDensity provides scaledDensity
+            ) {
                 BioSprintTheme(darkTheme = darkTheme) {
                     BioSprintNavHost(viewModel = viewModel)
                 }

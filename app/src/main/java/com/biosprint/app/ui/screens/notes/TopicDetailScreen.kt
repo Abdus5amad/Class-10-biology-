@@ -102,19 +102,11 @@ fun TopicDetailScreen(
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    // Reading text size synced with global Settings preference
-    var fontScaleIndex by remember(settings.readingTextSize) { mutableIntStateOf(settings.readingTextSize) }
+    // Base reading size — scales automatically with global LocalDensity fontScale from Settings!
+    var fontScaleIndex by remember(settings.readingTextSize) { mutableIntStateOf(settings.readingTextSize.coerceIn(0, 3)) }
     var showFontMenu by remember { mutableStateOf(false) }
-    val bodySize: TextUnit = when (fontScaleIndex) {
-        0 -> 15.sp
-        2 -> 18.sp
-        else -> 16.5.sp
-    }
-    val bodyLineHeight: TextUnit = when (fontScaleIndex) {
-        0 -> 25.sp
-        2 -> 30.sp
-        else -> 28.sp
-    }
+    val bodySize: TextUnit = 16.sp
+    val bodyLineHeight: TextUnit = 26.sp
 
     val listState = rememberLazyListState()
     val readingProgress by remember {
@@ -584,7 +576,7 @@ fun TopicDetailScreen(
                             onDismissRequest = { showFontMenu = false },
                             containerColor = t.card
                         ) {
-                            listOf("Small" to 0, "Medium" to 1, "Large" to 2).forEach { (label, idx) ->
+                            listOf("Small" to 0, "Medium" to 1, "Large" to 2, "Extra Large" to 3).forEach { (label, idx) ->
                                 DropdownMenuItem(
                                     text = {
                                         Text(
@@ -595,6 +587,7 @@ fun TopicDetailScreen(
                                     },
                                     onClick = {
                                         fontScaleIndex = idx
+                                        viewModel.updateSettings(settings.copy(readingTextSize = idx))
                                         showFontMenu = false
                                     }
                                 )

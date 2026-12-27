@@ -101,7 +101,7 @@ class BioSprintDatabase(context: Context) :
             .putBoolean("onboarding_completed", settings.onboardingCompleted)
             .putInt("daily_flashcard_target", settings.dailyFlashcardTarget.coerceIn(5, 100))
             .putBoolean("auto_resume_last_topic", settings.autoResumeLastTopic)
-            .putInt("reading_text_size", settings.readingTextSize.coerceIn(0, 2))
+            .putInt("reading_text_size", settings.readingTextSize.coerceIn(0, 3))
             .putBoolean("diagram_zoom_hint", settings.diagramZoomHint)
             .putBoolean("reminders_enabled", settings.remindersEnabled)
             .putBoolean("flashcard_reminders_enabled", settings.flashcardRemindersEnabled)
