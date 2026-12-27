@@ -1,0 +1,1214 @@
+[
+  {
+    "id": "phys_c9_t1",
+    "chapterId": "phys_ch09",
+    "order": 1,
+    "title": "Laws of Reflection & Spherical Mirrors",
+    "readingTime": "4 min",
+    "intro": "Light bounces off smooth surfaces obeying two laws of reflection. Spherical mirrors (concave and convex) focus or diverge light rays.",
+    "notes": [
+      "Law 1: Angle of incidence (∠i) = Angle of reflection (∠r).",
+      "Law 2: Incident ray, normal, and reflected ray lie in the same plane.",
+      "Concave mirror converges parallel rays; used in shaving mirrors, torches, and dentists' mirrors.",
+      "Convex mirror diverges rays forming diminished erect images; used as rear-view mirrors for wider field of view."
+    ],
+    "formulas": [
+      "f = R / 2",
+      "∠i = ∠r"
+    ],
+    "memoryTrick": "Concave = Cave (curves inward, converging) | Convex = Outward (diverging, rear-view).",
+    "questions": [
+      {
+        "id": "pc9_t1_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which mirror is used as a rear-view mirror in vehicles?",
+        "options": [
+          "Concave",
+          "Convex",
+          "Plane",
+          "Cylindrical"
+        ],
+        "answer": "Convex",
+        "explanation": "Convex mirrors always form erect, diminished images with a wider field of view."
+      },
+      {
+        "id": "pc9_t1_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "If radius of curvature R = 30 cm, focal length f is:",
+        "options": [
+          "10 cm",
+          "15 cm",
+          "30 cm",
+          "60 cm"
+        ],
+        "answer": "15 cm",
+        "explanation": "f = R / 2 = 30 / 2 = 15 cm."
+      },
+      {
+        "id": "pc9_t1_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Angle of incidence is always equal to:",
+        "options": [
+          "Angle of refraction",
+          "Angle of reflection",
+          "90°",
+          "Critical angle"
+        ],
+        "answer": "Angle of reflection",
+        "explanation": "First law of reflection states ∠i = ∠r."
+      },
+      {
+        "id": "pc9_t1_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Dentists use which mirror to view enlarged teeth images?",
+        "options": [
+          "Convex",
+          "Concave",
+          "Plane",
+          "None"
+        ],
+        "answer": "Concave",
+        "explanation": "An object placed between pole and focus of a concave mirror produces an enlarged erect image."
+      }
+    ]
+  },
+  {
+    "id": "phys_c9_t2",
+    "chapterId": "phys_ch09",
+    "order": 2,
+    "title": "Mirror Formula & Magnification",
+    "readingTime": "5 min",
+    "intro": "The mirror formula connects object distance (u), image distance (v), and focal length (f) using the New Cartesian Sign Convention.",
+    "notes": [
+      "Object distance u is always negative.",
+      "Focal length f is negative for concave mirror and positive for convex mirror.",
+      "Magnification m < 0 means real & inverted image; m > 0 means virtual & erect image."
+    ],
+    "formulas": [
+      "1/f = 1/v + 1/u",
+      "m = h'/h = -v/u"
+    ],
+    "memoryTrick": "Mirror has PLUS (+) between 1/v and 1/u, and MINUS (-) in m = -v/u.",
+    "questions": [
+      {
+        "id": "pc9_t2_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Correct mirror formula is:",
+        "options": [
+          "1/f = 1/v - 1/u",
+          "1/f = 1/v + 1/u",
+          "f = v + u",
+          "1/f = v/u"
+        ],
+        "answer": "1/f = 1/v + 1/u",
+        "explanation": "Mirror formula relates 1/v + 1/u = 1/f."
+      },
+      {
+        "id": "pc9_t2_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Focal length of a concave mirror is always:",
+        "options": [
+          "Positive",
+          "Negative",
+          "Zero",
+          "Infinite"
+        ],
+        "answer": "Negative",
+        "explanation": "By New Cartesian sign convention, concave focus lies in front of the mirror (-)."
+      },
+      {
+        "id": "pc9_t2_q3",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "If magnification m = -2, the image is:",
+        "options": [
+          "Virtual, erect, magnified",
+          "Real, inverted, magnified",
+          "Real, diminished",
+          "Same size"
+        ],
+        "answer": "Real, inverted, magnified",
+        "explanation": "Negative sign means real & inverted; |m| = 2 means twice the size."
+      },
+      {
+        "id": "pc9_t2_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Object distance u is taken as:",
+        "options": [
+          "Always positive",
+          "Always negative",
+          "Zero",
+          "Depends on mirror"
+        ],
+        "answer": "Always negative",
+        "explanation": "Objects are placed to the left of the mirror/lens."
+      }
+    ]
+  },
+  {
+    "id": "phys_c9_t3",
+    "chapterId": "phys_ch09",
+    "order": 3,
+    "title": "Refraction & Refractive Index",
+    "readingTime": "4 min",
+    "intro": "Refraction is the bending of light when it passes obliquely from one transparent medium to another due to change in speed.",
+    "notes": [
+      "Snell's law: sin i / sin r = constant (n21).",
+      "Light bends towards normal entering denser medium; away from normal entering rarer medium.",
+      "Refractive index n = c / v (speed of light in vacuum divided by speed in medium)."
+    ],
+    "formulas": [
+      "n = c / v",
+      "sin i / sin r = n21"
+    ],
+    "memoryTrick": "Rarer → Denser = Towards Normal (R-D-T).",
+    "questions": [
+      {
+        "id": "pc9_t3_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "SI unit of refractive index is:",
+        "options": [
+          "metre",
+          "dioptre",
+          "No unit (dimensionless)",
+          "m/s"
+        ],
+        "answer": "No unit (dimensionless)",
+        "explanation": "It is a ratio of two speeds (c/v), so units cancel."
+      },
+      {
+        "id": "pc9_t3_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Speed of light in vacuum c is approximately:",
+        "options": [
+          "3×10⁸ m/s",
+          "3×10⁶ m/s",
+          "3×10⁵ m/s",
+          "3×10³ m/s"
+        ],
+        "answer": "3×10⁸ m/s",
+        "explanation": "Light travels at ~3 × 10⁸ m/s in vacuum."
+      },
+      {
+        "id": "pc9_t3_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Light enters glass from air. It bends:",
+        "options": [
+          "Away from normal",
+          "Towards normal",
+          "Straight back",
+          "Stops"
+        ],
+        "answer": "Towards normal",
+        "explanation": "Glass is optically denser than air, so light slows down and bends toward the normal."
+      },
+      {
+        "id": "pc9_t3_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which material has the highest refractive index?",
+        "options": [
+          "Air",
+          "Water",
+          "Glass",
+          "Diamond"
+        ],
+        "answer": "Diamond",
+        "explanation": "Diamond has n ≈ 2.42, the highest among common transparent materials."
+      }
+    ]
+  },
+  {
+    "id": "phys_c9_t4",
+    "chapterId": "phys_ch09",
+    "order": 4,
+    "title": "Lens Formula & Power of a Lens",
+    "readingTime": "5 min",
+    "intro": "Spherical lenses bend light by refraction. Power measures a lens's ability to converge or diverge rays, measured in dioptres (D).",
+    "notes": [
+      "Convex lens is converging (f positive, P positive).",
+      "Concave lens is diverging (f negative, P negative).",
+      "1 dioptre (1 D) is the power of a lens of focal length 1 metre."
+    ],
+    "formulas": [
+      "1/f = 1/v - 1/u",
+      "m = v / u",
+      "P = 1 / f (in metres)"
+    ],
+    "memoryTrick": "Lens has MINUS (-) in formula, PLUS (+) in m = v/u.",
+    "questions": [
+      {
+        "id": "pc9_t4_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "SI unit of power of a lens is:",
+        "options": [
+          "Watt",
+          "Dioptre (D)",
+          "Joule",
+          "Tesla"
+        ],
+        "answer": "Dioptre (D)",
+        "explanation": "Power P = 1/f(m) is expressed in dioptres."
+      },
+      {
+        "id": "pc9_t4_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Power of a convex lens of focal length 0.5 m is:",
+        "options": [
+          "+2 D",
+          "-2 D",
+          "+0.5 D",
+          "-0.5 D"
+        ],
+        "answer": "+2 D",
+        "explanation": "P = 1 / 0.5 = +2 D (positive for convex)."
+      },
+      {
+        "id": "pc9_t4_q3",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "A lens has power -4 D. Its focal length is:",
+        "options": [
+          "+25 cm",
+          "-25 cm",
+          "-40 cm",
+          "+4 cm"
+        ],
+        "answer": "-25 cm",
+        "explanation": "f = 1 / (-4) = -0.25 m = -25 cm (concave lens)."
+      },
+      {
+        "id": "pc9_t4_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Lens formula is:",
+        "options": [
+          "1/f = 1/v + 1/u",
+          "1/f = 1/v - 1/u",
+          "f = u - v",
+          "P = f"
+        ],
+        "answer": "1/f = 1/v - 1/u",
+        "explanation": "Notice the minus sign distinguishing lens formula from mirror formula."
+      }
+    ]
+  },
+  {
+    "id": "phys_c10_t1",
+    "chapterId": "phys_ch10",
+    "order": 1,
+    "title": "Human Eye & Power of Accommodation",
+    "readingTime": "4 min",
+    "intro": "The human eye forms real inverted images on the retina; ciliary muscles adjust the eye-lens curvature to focus near and distant objects.",
+    "notes": [
+      "Cornea performs most of the refraction; iris controls pupil size.",
+      "Accommodation: ability of eye lens to adjust focal length.",
+      "Near point of normal eye = 25 cm; Far point = infinity."
+    ],
+    "formulas": [
+      "Near point = 25 cm  |  Far point = ∞"
+    ],
+    "memoryTrick": "Normal eye sees clearly from 25 cm to Infinity.",
+    "questions": [
+      {
+        "id": "pc10_t1_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "The screen on which the human eye forms an image is:",
+        "options": [
+          "Cornea",
+          "Iris",
+          "Retina",
+          "Pupil"
+        ],
+        "answer": "Retina",
+        "explanation": "The light-sensitive retina converts images into nerve impulses."
+      },
+      {
+        "id": "pc10_t1_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Near point (least distance of distinct vision) for a normal adult eye is:",
+        "options": [
+          "10 cm",
+          "25 cm",
+          "50 cm",
+          "1 m"
+        ],
+        "answer": "25 cm",
+        "explanation": "Objects closer than 25 cm appear blurred without strain."
+      },
+      {
+        "id": "pc10_t1_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which part controls the amount of light entering the eye?",
+        "options": [
+          "Pupil (via iris)",
+          "Retina",
+          "Optic nerve",
+          "Lens"
+        ],
+        "answer": "Pupil (via iris)",
+        "explanation": "The iris expands or contracts the pupil depending on brightness."
+      },
+      {
+        "id": "pc10_t1_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Ability of eye lens to change focal length is called:",
+        "options": [
+          "Dispersion",
+          "Accommodation",
+          "Scattering",
+          "Refraction"
+        ],
+        "answer": "Accommodation",
+        "explanation": "Ciliary muscles contract/relax to adjust lens thickness."
+      }
+    ]
+  },
+  {
+    "id": "phys_c10_t2",
+    "chapterId": "phys_ch10",
+    "order": 2,
+    "title": "Defects of Vision & Corrections",
+    "readingTime": "4 min",
+    "intro": "Myopia (short-sightedness), hypermetropia (far-sightedness), and presbyopia occur when images fail to form sharply on the retina.",
+    "notes": [
+      "Myopia: distant objects blurred; image forms IN FRONT of retina; corrected with Concave lens.",
+      "Hypermetropia: nearby objects blurred; image forms BEHIND retina; corrected with Convex lens.",
+      "Presbyopia: ageing weakening of ciliary muscles; corrected with bifocal lenses."
+    ],
+    "formulas": [
+      "Myopia → Concave (-)  |  Hypermetropia → Convex (+)"
+    ],
+    "memoryTrick": "My-Con (Myopia → Concave) | Hy-Con (Hypermetropia → Convex).",
+    "questions": [
+      {
+        "id": "pc10_t2_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Myopia (near-sightedness) is corrected using a:",
+        "options": [
+          "Convex lens",
+          "Concave lens",
+          "Plane glass",
+          "Prism"
+        ],
+        "answer": "Concave lens",
+        "explanation": "A diverging concave lens shifts the image back onto the retina."
+      },
+      {
+        "id": "pc10_t2_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "In hypermetropia, the image of a nearby object forms:",
+        "options": [
+          "In front of retina",
+          "Behind the retina",
+          "On the cornea",
+          "On the iris"
+        ],
+        "answer": "Behind the retina",
+        "explanation": "A converging convex lens brings rays together onto the retina."
+      },
+      {
+        "id": "pc10_t2_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Presbyopia is usually corrected by:",
+        "options": [
+          "Concave lens only",
+          "Bifocal lenses",
+          "Prism",
+          "Plane mirror"
+        ],
+        "answer": "Bifocal lenses",
+        "explanation": "Upper part is concave for distance; lower part is convex for reading."
+      },
+      {
+        "id": "pc10_t2_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "A student cannot see the blackboard from the back bench. She likely has:",
+        "options": [
+          "Myopia",
+          "Hypermetropia",
+          "Cataract",
+          "Night blindness"
+        ],
+        "answer": "Myopia",
+        "explanation": "Difficulty seeing distant objects clearly indicates myopia."
+      }
+    ]
+  },
+  {
+    "id": "phys_c10_t3",
+    "chapterId": "phys_ch10",
+    "order": 3,
+    "title": "Prism, Dispersion & Rainbow",
+    "readingTime": "4 min",
+    "intro": "A triangular glass prism splits white light into seven colours (VIBGYOR) because each wavelength refracts at a different angle.",
+    "notes": [
+      "Violet bends the MOST (shortest wavelength); Red bends the LEAST (longest wavelength).",
+      "Rainbow forms due to dispersion, internal reflection, and refraction in water droplets.",
+      "Rainbow always appears opposite the Sun."
+    ],
+    "formulas": [
+      "Order: V > I > B > G > Y > O > R (bending)"
+    ],
+    "memoryTrick": "VIBGYOR — Violet bends violently (most), Red races straight (least).",
+    "questions": [
+      {
+        "id": "pc10_t3_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which colour bends the least through a glass prism?",
+        "options": [
+          "Violet",
+          "Blue",
+          "Green",
+          "Red"
+        ],
+        "answer": "Red",
+        "explanation": "Red light has the longest wavelength so it deviates the least."
+      },
+      {
+        "id": "pc10_t3_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Splitting of white light into seven colours is called:",
+        "options": [
+          "Reflection",
+          "Dispersion",
+          "Scattering",
+          "Accommodation"
+        ],
+        "answer": "Dispersion",
+        "explanation": "Different wavelengths travel at different speeds in glass."
+      },
+      {
+        "id": "pc10_t3_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "A rainbow is always formed in the direction:",
+        "options": [
+          "Towards the Sun",
+          "Opposite to the Sun",
+          "Directly overhead",
+          "West only"
+        ],
+        "answer": "Opposite to the Sun",
+        "explanation": "Sunlight enters raindrops opposite the observer."
+      },
+      {
+        "id": "pc10_t3_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which colour deviates the most in a spectrum?",
+        "options": [
+          "Red",
+          "Yellow",
+          "Orange",
+          "Violet"
+        ],
+        "answer": "Violet",
+        "explanation": "Violet has the shortest wavelength and highest refractive index in glass."
+      }
+    ]
+  },
+  {
+    "id": "phys_c10_t4",
+    "chapterId": "phys_ch10",
+    "order": 4,
+    "title": "Atmospheric Refraction & Scattering",
+    "readingTime": "4 min",
+    "intro": "Earth's shifting atmosphere bends starlight (twinkling) and tiny air molecules scatter short blue wavelengths (blue sky).",
+    "notes": [
+      "Stars twinkle due to atmospheric refraction; planets don't (extended source averages out).",
+      "Advance sunrise and delayed sunset (~2 min each = ~4 min longer day).",
+      "Tyndall effect: scattering of light by colloidal particles.",
+      "Sky appears blue because fine air molecules scatter shorter blue wavelengths most."
+    ],
+    "formulas": [
+      "Day extended ≈ 2 + 2 = 4 minutes"
+    ],
+    "memoryTrick": "Stars = Refract (Twinkle) | Sky = Scatter (Blue).",
+    "questions": [
+      {
+        "id": "pc10_t4_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Why does the clear daytime sky appear blue?",
+        "options": [
+          "Scattering of blue light",
+          "Reflection of ocean",
+          "Absorption of red",
+          "Dispersion only"
+        ],
+        "answer": "Scattering of blue light",
+        "explanation": "Fine atmospheric particles scatter shorter blue wavelengths strongly."
+      },
+      {
+        "id": "pc10_t4_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Twinkling of stars is caused by:",
+        "options": [
+          "Atmospheric refraction",
+          "Total reflection",
+          "Dispersion",
+          "Diffraction"
+        ],
+        "answer": "Atmospheric refraction",
+        "explanation": "Changing air density bends starlight continuously."
+      },
+      {
+        "id": "pc10_t4_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Scattering of a light beam by colloidal particles is called:",
+        "options": [
+          "Ohm's effect",
+          "Tyndall effect",
+          "Joule's effect",
+          "Dispersion"
+        ],
+        "answer": "Tyndall effect",
+        "explanation": "Visible beam in a dusty room or canopy demonstrates the Tyndall effect."
+      },
+      {
+        "id": "pc10_t4_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "How does the sky appear to an astronaut in space?",
+        "options": [
+          "Blue",
+          "White",
+          "Dark/Black",
+          "Red"
+        ],
+        "answer": "Dark/Black",
+        "explanation": "Space has no atmosphere to scatter sunlight."
+      }
+    ]
+  },
+  {
+    "id": "phys_c11_t1",
+    "chapterId": "phys_ch11",
+    "order": 1,
+    "title": "Electric Current, Potential & Ohm's Law",
+    "readingTime": "5 min",
+    "intro": "Electric current is the rate of flow of charge; potential difference drives charge through a conductor obeying Ohm's Law.",
+    "notes": [
+      "I = Q / t (SI unit: Ampere, A). Ammeter is connected in SERIES.",
+      "V = W / Q (SI unit: Volt, V). Voltmeter is connected in PARALLEL.",
+      "Ohm's Law: At constant temperature, V ∝ I ⇒ V = IR."
+    ],
+    "formulas": [
+      "I = Q / t",
+      "V = W / Q",
+      "V = I × R"
+    ],
+    "memoryTrick": "Ammeter = Series (A-S) | Voltmeter = Parallel (V-P).",
+    "questions": [
+      {
+        "id": "pc11_t1_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "SI unit of electric current is:",
+        "options": [
+          "Volt",
+          "Ohm",
+          "Ampere",
+          "Coulomb"
+        ],
+        "answer": "Ampere",
+        "explanation": "1 A = 1 Coulomb per second."
+      },
+      {
+        "id": "pc11_t1_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "How is a voltmeter connected in a circuit?",
+        "options": [
+          "In series",
+          "In parallel",
+          "Anywhere",
+          "Without wires"
+        ],
+        "answer": "In parallel",
+        "explanation": "Voltmeters measure potential difference across two points."
+      },
+      {
+        "id": "pc11_t1_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "If V = 12 V and R = 4 Ω, current I is:",
+        "options": [
+          "3 A",
+          "8 A",
+          "16 A",
+          "48 A"
+        ],
+        "answer": "3 A",
+        "explanation": "I = V / R = 12 / 4 = 3 A."
+      },
+      {
+        "id": "pc11_t1_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Shape of the V–I graph for an ohmic conductor is:",
+        "options": [
+          "Curved",
+          "Straight line through origin",
+          "Zig-zag",
+          "Circle"
+        ],
+        "answer": "Straight line through origin",
+        "explanation": "V is directly proportional to I at constant temperature."
+      }
+    ]
+  },
+  {
+    "id": "phys_c11_t2",
+    "chapterId": "phys_ch11",
+    "order": 2,
+    "title": "Resistance & Resistivity",
+    "readingTime": "4 min",
+    "intro": "Resistance opposes current flow and depends on length, cross-sectional area, material, and temperature.",
+    "notes": [
+      "R = ρ(L / A), where ρ (rho) is resistivity (SI unit: Ω·m).",
+      "Doubling length doubles resistance; doubling area halves resistance.",
+      "Alloys like nichrome have high resistivity and resist oxidation — used in heaters/toasters."
+    ],
+    "formulas": [
+      "R = ρ × L / A"
+    ],
+    "memoryTrick": "Longer wire = more resistance; Thicker wire = less resistance.",
+    "questions": [
+      {
+        "id": "pc11_t2_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "SI unit of resistivity (ρ) is:",
+        "options": [
+          "Ω",
+          "Ω·m",
+          "V/A",
+          "W"
+        ],
+        "answer": "Ω·m",
+        "explanation": "From R = ρL/A, ρ = RA/L ⇒ ohm-metre."
+      },
+      {
+        "id": "pc11_t2_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "If wire length is doubled keeping area constant, resistance:",
+        "options": [
+          "Halves",
+          "Doubles",
+          "Remains same",
+          "Becomes zero"
+        ],
+        "answer": "Doubles",
+        "explanation": "R is directly proportional to length L."
+      },
+      {
+        "id": "pc11_t2_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which material is used for heating elements in electric irons?",
+        "options": [
+          "Copper",
+          "Aluminium",
+          "Nichrome alloy",
+          "Silver"
+        ],
+        "answer": "Nichrome alloy",
+        "explanation": "Nichrome has high resistivity and does not burn easily at high temperatures."
+      },
+      {
+        "id": "pc11_t2_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Best conductor of electricity among metals is:",
+        "options": [
+          "Iron",
+          "Silver",
+          "Lead",
+          "Mercury"
+        ],
+        "answer": "Silver",
+        "explanation": "Silver has the lowest electrical resistivity."
+      }
+    ]
+  },
+  {
+    "id": "phys_c11_t3",
+    "chapterId": "phys_ch11",
+    "order": 3,
+    "title": "Series & Parallel Circuits",
+    "readingTime": "5 min",
+    "intro": "Resistors in series share the same current; resistors in parallel share the same voltage and lower total resistance.",
+    "notes": [
+      "Series: Rs = R1 + R2 + R3 (same I, voltage splits).",
+      "Parallel: 1/Rp = 1/R1 + 1/R2 + 1/R3 (same V, current splits).",
+      "Domestic circuits use parallel so every appliance gets full 220 V and works independently."
+    ],
+    "formulas": [
+      "Rs = R1 + R2 + R3",
+      "1/Rp = 1/R1 + 1/R2 + 1/R3"
+    ],
+    "memoryTrick": "Series = Same Current | Parallel = Same Potential (voltage).",
+    "questions": [
+      {
+        "id": "pc11_t3_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Two 6 Ω resistors in parallel give equivalent resistance:",
+        "options": [
+          "12 Ω",
+          "6 Ω",
+          "3 Ω",
+          "1 Ω"
+        ],
+        "answer": "3 Ω",
+        "explanation": "1/Rp = 1/6 + 1/6 = 2/6 ⇒ Rp = 3 Ω."
+      },
+      {
+        "id": "pc11_t3_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Two 4 Ω resistors in series give equivalent resistance:",
+        "options": [
+          "2 Ω",
+          "4 Ω",
+          "8 Ω",
+          "16 Ω"
+        ],
+        "answer": "8 Ω",
+        "explanation": "Rs = 4 + 4 = 8 Ω."
+      },
+      {
+        "id": "pc11_t3_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Household appliances are connected in:",
+        "options": [
+          "Series",
+          "Parallel",
+          "Diagonal",
+          "Mixed only"
+        ],
+        "answer": "Parallel",
+        "explanation": "Each gets full mains voltage and can be switched independently."
+      },
+      {
+        "id": "pc11_t3_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which quantity stays identical across parallel resistors?",
+        "options": [
+          "Current",
+          "Voltage",
+          "Resistance",
+          "Heat"
+        ],
+        "answer": "Voltage",
+        "explanation": "Both ends share the same two nodes, so V is identical."
+      }
+    ]
+  },
+  {
+    "id": "phys_c11_t4",
+    "chapterId": "phys_ch11",
+    "order": 4,
+    "title": "Joule's Heating & Electric Power",
+    "readingTime": "5 min",
+    "intro": "Current flowing through resistance produces heat (Joule's law). Electric power measures energy used per second.",
+    "notes": [
+      "Joule's Law: H = I²Rt.",
+      "Power: P = VI = I²R = V²/R (SI unit: Watt, W).",
+      "Commercial unit of electrical energy: 1 kWh = 1 unit = 3.6 × 10⁶ J."
+    ],
+    "formulas": [
+      "H = I²Rt",
+      "P = VI = I²R = V²/R",
+      "1 kWh = 3.6 × 10⁶ J"
+    ],
+    "memoryTrick": "1 Unit = 1 kWh = 3.6 × 10⁶ Joules.",
+    "questions": [
+      {
+        "id": "pc11_t4_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Commercial unit of electrical energy is:",
+        "options": [
+          "Watt",
+          "kWh",
+          "Volt",
+          "Ohm"
+        ],
+        "answer": "kWh",
+        "explanation": "Electricity bills measure energy in kilowatt-hour (kWh)."
+      },
+      {
+        "id": "pc11_t4_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "1 kWh is equal to how many Joules?",
+        "options": [
+          "3.6×10⁴ J",
+          "3.6×10⁶ J",
+          "1000 J",
+          "60 J"
+        ],
+        "answer": "3.6×10⁶ J",
+        "explanation": "1000 W × 3600 s = 3.6 × 10⁶ J."
+      },
+      {
+        "id": "pc11_t4_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "SI unit of electric power is:",
+        "options": [
+          "Joule",
+          "Watt",
+          "Ampere",
+          "Coulomb"
+        ],
+        "answer": "Watt",
+        "explanation": "1 Watt = 1 Joule per second."
+      },
+      {
+        "id": "pc11_t4_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Heat produced in a resistor is proportional to:",
+        "options": [
+          "I",
+          "I²",
+          "1/I",
+          "1/R"
+        ],
+        "answer": "I²",
+        "explanation": "By Joule's law H = I²Rt, doubling current quadruples heat."
+      }
+    ]
+  },
+  {
+    "id": "phys_c12_t1",
+    "chapterId": "phys_ch12",
+    "order": 1,
+    "title": "Magnetic Field & Field Lines",
+    "readingTime": "4 min",
+    "intro": "A magnetic field is the region around a magnet where magnetic force is felt, visualised using closed field lines.",
+    "notes": [
+      "Field lines emerge from North pole and merge at South pole outside the magnet (inside: S → N).",
+      "Two magnetic field lines NEVER intersect each other.",
+      "Right-Hand Thumb Rule gives field direction around a straight current-carrying wire."
+    ],
+    "formulas": [
+      "Outside magnet: N → S  |  Inside magnet: S → N"
+    ],
+    "memoryTrick": "Thumb = Current · Curled Fingers = Magnetic Field.",
+    "questions": [
+      {
+        "id": "pc12_t1_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Why do two magnetic field lines never intersect?",
+        "options": [
+          "Compass cannot point in two directions at once",
+          "They are invisible",
+          "They have no direction",
+          "Magnets repel"
+        ],
+        "answer": "Compass cannot point in two directions at once",
+        "explanation": "At intersection, there would be two conflicting field directions, which is impossible."
+      },
+      {
+        "id": "pc12_t1_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Outside a bar magnet, field lines travel from:",
+        "options": [
+          "South to North",
+          "North to South",
+          "East to West",
+          "Circular only"
+        ],
+        "answer": "North to South",
+        "explanation": "Field lines form closed loops: N→S outside, S→N inside."
+      },
+      {
+        "id": "pc12_t1_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Direction of field around a straight wire is found by:",
+        "options": [
+          "Right-hand thumb rule",
+          "Ohm's law",
+          "Snell's law",
+          "Fleming's left rule"
+        ],
+        "answer": "Right-hand thumb rule",
+        "explanation": "Thumb points along current; fingers curl along magnetic field."
+      },
+      {
+        "id": "pc12_t1_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Closely spaced field lines indicate:",
+        "options": [
+          "Weak field",
+          "Strong field",
+          "Zero field",
+          "No magnet"
+        ],
+        "answer": "Strong field",
+        "explanation": "Line density is directly proportional to field strength."
+      }
+    ]
+  },
+  {
+    "id": "phys_c12_t2",
+    "chapterId": "phys_ch12",
+    "order": 2,
+    "title": "Solenoid & Electromagnet",
+    "readingTime": "4 min",
+    "intro": "A solenoid is a coil of many circular turns of insulated copper wire producing a uniform magnetic field inside.",
+    "notes": [
+      "Magnetic field inside a long solenoid is uniform (parallel straight lines).",
+      "Placing a soft iron core inside creates a strong temporary electromagnet.",
+      "Strength increases with more turns and higher current."
+    ],
+    "formulas": [
+      "Uniform field inside long solenoid"
+    ],
+    "memoryTrick": "Soft iron + Solenoid = Strong temporary Electromagnet.",
+    "questions": [
+      {
+        "id": "pc12_t2_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Inside a long current-carrying solenoid, magnetic field is:",
+        "options": [
+          "Zero",
+          "Uniform",
+          "Circular",
+          "Weakest at centre"
+        ],
+        "answer": "Uniform",
+        "explanation": "Field lines inside are parallel and equidistant."
+      },
+      {
+        "id": "pc12_t2_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Best core material for an electromagnet is:",
+        "options": [
+          "Soft iron",
+          "Steel",
+          "Plastic",
+          "Wood"
+        ],
+        "answer": "Soft iron",
+        "explanation": "Soft iron magnetises strongly and loses magnetism immediately when current stops."
+      },
+      {
+        "id": "pc12_t2_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "A solenoid behaves like a:",
+        "options": [
+          "Bar magnet",
+          "Resistor",
+          "Fuse",
+          "Lens"
+        ],
+        "answer": "Bar magnet",
+        "explanation": "One end acts as North pole and the other as South pole."
+      },
+      {
+        "id": "pc12_t2_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "How can you increase solenoid field strength?",
+        "options": [
+          "Decrease current",
+          "Increase turns & current",
+          "Remove core",
+          "Reverse wires"
+        ],
+        "answer": "Increase turns & current",
+        "explanation": "B increases proportionally with turns per unit length and current."
+      }
+    ]
+  },
+  {
+    "id": "phys_c12_t3",
+    "chapterId": "phys_ch12",
+    "order": 3,
+    "title": "Force on Conductor & Fleming's Left-Hand Rule",
+    "readingTime": "4 min",
+    "intro": "A current-carrying conductor placed in a magnetic field experiences a mechanical force perpendicular to both current and field.",
+    "notes": [
+      "Fleming's Left-Hand Rule (FBI): Thumb = Force (motion), Forefinger = Magnetic Field, Centre finger = Current.",
+      "Maximum force occurs when conductor is perpendicular (90°) to magnetic field.",
+      "Used in electric motors, speakers, and fans."
+    ],
+    "formulas": [
+      "Left Hand (FBI): Thumb=Force, Fore=Field, Centre=Current"
+    ],
+    "memoryTrick": "F-B-I: Father (Force), Mother (Magnetic field), Child (Current).",
+    "questions": [
+      {
+        "id": "pc12_t3_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "In Fleming's left-hand rule, the thumb indicates:",
+        "options": [
+          "Current",
+          "Magnetic field",
+          "Force / Motion",
+          "Voltage"
+        ],
+        "answer": "Force / Motion",
+        "explanation": "Thumb = Force, Forefinger = Field, Middle finger = Current."
+      },
+      {
+        "id": "pc12_t3_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Force on a conductor is maximum when angle with field is:",
+        "options": [
+          "0°",
+          "45°",
+          "90°",
+          "180°"
+        ],
+        "answer": "90°",
+        "explanation": "Perpendicular orientation produces maximum force."
+      },
+      {
+        "id": "pc12_t3_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which device converts electrical energy to mechanical energy?",
+        "options": [
+          "Fuse",
+          "Electric motor",
+          "Bulb",
+          "Ammeter"
+        ],
+        "answer": "Electric motor",
+        "explanation": "A motor uses magnetic force on a current-carrying coil."
+      },
+      {
+        "id": "pc12_t3_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "In Fleming's left-hand rule, fingers are kept:",
+        "options": [
+          "Parallel",
+          "Mutually perpendicular",
+          "Flat",
+          "Crossed"
+        ],
+        "answer": "Mutually perpendicular",
+        "explanation": "All three directions sit at 90° to each other."
+      }
+    ]
+  },
+  {
+    "id": "phys_c12_t4",
+    "chapterId": "phys_ch12",
+    "order": 4,
+    "title": "Domestic Electric Circuits & Safety",
+    "readingTime": "4 min",
+    "intro": "Indian homes receive 220 V AC (50 Hz) via live, neutral, and earth wires protected by fuses and MCBs.",
+    "notes": [
+      "Live wire (red/brown): 220 V · Neutral wire (black/blue): 0 V · Earth wire (green): safety grounding.",
+      "Fuse melts due to Joule heating if excessive current flows (low melting point wire).",
+      "Short circuit: live directly touches neutral; Overloading: too many appliances on one socket."
+    ],
+    "formulas": [
+      "India Mains: 220 V AC, 50 Hz"
+    ],
+    "memoryTrick": "Live = Red (Danger 220V) · Neutral = Black · Earth = Green (Safety).",
+    "questions": [
+      {
+        "id": "pc12_t4_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Frequency of AC supply in India is:",
+        "options": [
+          "25 Hz",
+          "50 Hz",
+          "60 Hz",
+          "100 Hz"
+        ],
+        "answer": "50 Hz",
+        "explanation": "Standard domestic supply is 220 V, 50 Hz AC."
+      },
+      {
+        "id": "pc12_t4_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Colour of the earth wire insulation is:",
+        "options": [
+          "Red",
+          "Black",
+          "Green",
+          "Yellow"
+        ],
+        "answer": "Green",
+        "explanation": "Green wire connects metal appliance bodies safely to Earth."
+      },
+      {
+        "id": "pc12_t4_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "A fuse wire works on the principle of:",
+        "options": [
+          "Heating effect of current",
+          "Magnetic effect",
+          "Refraction",
+          "Dispersion"
+        ],
+        "answer": "Heating effect of current",
+        "explanation": "High current melts the thin low-melting-point fuse wire breaking the circuit."
+      },
+      {
+        "id": "pc12_t4_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Live wire directly touching neutral wire causes:",
+        "options": [
+          "Normal glow",
+          "Short circuit",
+          "Cooling",
+          "Higher voltage"
+        ],
+        "answer": "Short circuit",
+        "explanation": "Zero resistance path causes sudden dangerously high current."
+      }
+    ]
+  }
+]

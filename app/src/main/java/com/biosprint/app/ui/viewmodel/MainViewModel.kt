@@ -12,6 +12,7 @@ import com.biosprint.app.data.model.TestResultRecord
 import com.biosprint.app.data.model.Topic
 import com.biosprint.app.data.model.UserSettings
 import com.biosprint.app.data.repository.ChemistryRepository
+import com.biosprint.app.data.repository.PhysicsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,6 +26,7 @@ data class ActiveQuizSession(
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = (application as BioSprintApplication).repository
     val chemistryRepository = ChemistryRepository(application)
+    val physicsRepository = PhysicsRepository(application)
 
     val chapters: List<Chapter> = repository.getChapters()
     val allTopics: List<Topic> = repository.getAllTopics()
@@ -231,5 +233,36 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun startChemistryFullMockTest() {
         val qs = chemistryRepository.getAllMcqs().shuffled().take(20)
         startQuiz("Chemistry Full Mock Test", qs, timedMinutes = 20)
+    }
+
+    // --- Independent Physics progress helpers ---
+    fun physicsCompletedCount(): Int =
+        physicsRepository.topics.count { it.id in _stats.value.completedTopicIds }
+
+    fun physicsChapterCompletedCount(chapterId: String): Int =
+        physicsRepository.getTopicsForChapter(chapterId).count { it.id in _stats.value.completedTopicIds }
+
+    fun physicsCompletionPercent(): Int {
+        val total = physicsRepository.topics.size
+        if (total == 0) return 0
+        return (physicsCompletedCount() * 100) / total
+    }
+
+    fun startPhysicsChapterQuiz(chapterId: String) {
+        val ch = physicsRepository.getChapter(chapterId) ?: return
+        val qs = physicsRepository.getQuestionsForChapter(chapterId).shuffled()
+        startQuiz("${ch.number}: ${ch.title}", qs, timedMinutes = 10)
+    }
+
+    fun startPhysicsFullMockTest() {
+        val qs = physicsRepository.getAllMcqs().shuffled().take(20)
+        startQuiz("Physics Full Mock Test", qs, timedMinutes = 20)
+    }
+
+    fun startFullScienceMockTest() {
+        val bio = allQuestions.filter { it.options.isNotEmpty() }.shuffled().take(8)
+        val chem = chemistryRepository.getAllMcqs().shuffled().take(6)
+        val phys = physicsRepository.getAllMcqs().shuffled().take(6)
+        startQuiz("Full Class 10 Science Mock Test", (bio + chem + phys).shuffled(), timedMinutes = 25)
     }
 }

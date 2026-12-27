@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.ErrorOutline
@@ -85,7 +86,9 @@ fun HomeScreen(
     onOpenDefinitions: () -> Unit,
     onOpenDiagrams: () -> Unit,
     onOpenMemoryTricks: () -> Unit,
-    onOpenChemistry: () -> Unit
+    onOpenChemistry: () -> Unit,
+    onOpenPhysics: () -> Unit,
+    onStartFullScienceMock: () -> Unit
 ) {
     val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
@@ -175,49 +178,44 @@ fun HomeScreen(
             }
         }
 
-        // CHOOSE YOUR SUBJECT — Dual-Subject Switcher (Biology & Chemistry)
+        // CHOOSE YOUR SUBJECT — 3-Subject Switcher (Biology, Chemistry & Physics)
         item {
             val bioPct = viewModel.biologyCompletionPercent()
             val chemPct = viewModel.chemistryCompletionPercent()
+            val physPct = viewModel.physicsCompletionPercent()
             val chemAccent = if (t.isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
             val chemBg = if (t.isDark) Color(0x1F38BDF8) else Color(0x1A0284C7)
-            Column {
+            val physAccent = if (t.isDark) Color(0xFF818CF8) else Color(0xFF4F46E5)
+            val physBg = if (t.isDark) Color(0x1F818CF8) else Color(0x1A4F46E5)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     text = "CHOOSE YOUR SUBJECT",
                     style = MaterialTheme.typography.labelSmall,
-                    color = t.textTertiary,
-                    modifier = Modifier.padding(bottom = 10.dp)
+                    color = t.textTertiary
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     BioCard(
                         modifier = Modifier.weight(1f),
-                        cornerRadius = 22.dp,
+                        cornerRadius = 20.dp,
                         containerColor = t.accentTint,
                         borderColor = t.accent.copy(alpha = 0.45f),
                         onClick = { viewModel.updateSettings(settings.copy(selectedSubject = "BIOLOGY")) }
                     ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Box(
-                                modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(t.accent),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(Icons.Outlined.MenuBook, contentDescription = "Biology", tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(20.dp))
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Box(modifier = Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(t.accent), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Outlined.MenuBook, "Biology", tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(18.dp))
                             }
-                            Spacer(Modifier.height(10.dp))
-                            Text("Biology", style = MaterialTheme.typography.titleMedium, color = t.textPrimary)
-                            Text(
-                                text = "$bioPct% done · Active",
-                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TabularNumsFeature),
-                                color = t.accentLink
-                            )
+                            Spacer(Modifier.height(8.dp))
+                            Text("Biology", style = MaterialTheme.typography.titleSmall, color = t.textPrimary, maxLines = 1)
+                            Text("$bioPct% done", style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TabularNumsFeature), color = t.accentLink, maxLines = 1)
                         }
                     }
                     BioCard(
                         modifier = Modifier.weight(1f),
-                        cornerRadius = 22.dp,
+                        cornerRadius = 20.dp,
                         containerColor = chemBg,
                         borderColor = chemAccent.copy(alpha = 0.45f),
                         onClick = {
@@ -225,21 +223,43 @@ fun HomeScreen(
                             onOpenChemistry()
                         }
                     ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Box(
-                                modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(chemAccent),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(Icons.Outlined.Science, contentDescription = "Chemistry", tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(20.dp))
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Box(modifier = Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(chemAccent), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Outlined.Science, "Chemistry", tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(18.dp))
                             }
-                            Spacer(Modifier.height(10.dp))
-                            Text("Chemistry", style = MaterialTheme.typography.titleMedium, color = t.textPrimary)
-                            Text(
-                                text = "$chemPct% done · Open →",
-                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TabularNumsFeature),
-                                color = chemAccent
-                            )
+                            Spacer(Modifier.height(8.dp))
+                            Text("Chemistry", style = MaterialTheme.typography.titleSmall, color = t.textPrimary, maxLines = 1)
+                            Text("$chemPct% done", style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TabularNumsFeature), color = chemAccent, maxLines = 1)
                         }
+                    }
+                    BioCard(
+                        modifier = Modifier.weight(1f),
+                        cornerRadius = 20.dp,
+                        containerColor = physBg,
+                        borderColor = physAccent.copy(alpha = 0.45f),
+                        onClick = {
+                            viewModel.updateSettings(settings.copy(selectedSubject = "PHYSICS"))
+                            onOpenPhysics()
+                        }
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Box(modifier = Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(physAccent), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Outlined.Bolt, "Physics", tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(18.dp))
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            Text("Physics", style = MaterialTheme.typography.titleSmall, color = t.textPrimary, maxLines = 1)
+                            Text("$physPct% done", style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TabularNumsFeature), color = physAccent, maxLines = 1)
+                        }
+                    }
+                }
+                // Full Science Mock Test quick bar
+                BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 18.dp, onClick = onStartFullScienceMock) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Full Science Mock Test", style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
+                            Text("Bio + Chem + Phys · 20 mixed MCQs · 25 min", style = MaterialTheme.typography.labelSmall, color = t.textSecondary)
+                        }
+                        Icon(Icons.Outlined.ChevronRight, null, tint = t.accent, modifier = Modifier.size(20.dp))
                     }
                 }
             }

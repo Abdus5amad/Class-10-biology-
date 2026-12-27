@@ -30,8 +30,21 @@ object Routes {
     const val CHEMISTRY_TRICKS = "chemistry_tricks"
     const val CHEMISTRY_DIAGRAMS = "chemistry_diagrams"
 
+    // Physics subject routes
+    const val PHYSICS_HOME = "physics_home"
+    const val PHYSICS_CHAPTER = "physics_chapter/{chapterId}"
+    const val PHYSICS_TOPIC = "physics_topic/{topicId}"
+    const val PHYSICS_BANK = "physics_bank"
+    const val PHYSICS_FORMULAS = "physics_formulas"
+    const val PHYSICS_NUMERICALS = "physics_numericals"
+    const val PHYSICS_DEFINITIONS = "physics_definitions"
+    const val PHYSICS_TRICKS = "physics_tricks"
+    const val PHYSICS_DIAGRAMS = "physics_diagrams"
+
     fun chapterDetail(chapterId: String) = "chapter/$chapterId"
     fun topicDetail(topicId: String) = "topic/$topicId"
     fun chemistryChapter(chapterId: String) = "chemistry_chapter/$chapterId"
     fun chemistryTopic(topicId: String) = "chemistry_topic/$topicId"
+    fun physicsChapter(chapterId: String) = "physics_chapter/$chapterId"
+    fun physicsTopic(topicId: String) = "physics_topic/$topicId"
 }

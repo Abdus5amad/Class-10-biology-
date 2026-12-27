@@ -1,0 +1,34 @@
+[
+  {
+    "id": "phys_ch09",
+    "number": "Chapter 9",
+    "title": "Light – Reflection and Refraction",
+    "hindiTitle": "प्रकाश – परावर्तन तथा अपवर्तन",
+    "subtitle": "Spherical mirrors, lenses, formulas & refraction",
+    "estimatedMinutes": 55
+  },
+  {
+    "id": "phys_ch10",
+    "number": "Chapter 10",
+    "title": "The Human Eye and the Colourful World",
+    "hindiTitle": "मानव नेत्र तथा रंगबिरंगा संसार",
+    "subtitle": "Vision defects, prism, dispersion & scattering",
+    "estimatedMinutes": 45
+  },
+  {
+    "id": "phys_ch11",
+    "number": "Chapter 11",
+    "title": "Electricity",
+    "hindiTitle": "विद्युत",
+    "subtitle": "Ohm's law, resistance, circuits, Joule heating & power",
+    "estimatedMinutes": 60
+  },
+  {
+    "id": "phys_ch12",
+    "number": "Chapter 12",
+    "title": "Magnetic Effects of Electric Current",
+    "hindiTitle": "विद्युत धारा के चुम्बकीय प्रभाव",
+    "subtitle": "Field lines, solenoid, Fleming rules & domestic circuits",
+    "estimatedMinutes": 50
+  }
+]

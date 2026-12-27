@@ -1,0 +1,122 @@
+[
+  {
+    "id": "pf_01",
+    "chapterId": "phys_ch09",
+    "front": "Mirror Formula",
+    "back": "1/f = 1/v + 1/u"
+  },
+  {
+    "id": "pf_02",
+    "chapterId": "phys_ch09",
+    "front": "Lens Formula",
+    "back": "1/f = 1/v - 1/u"
+  },
+  {
+    "id": "pf_03",
+    "chapterId": "phys_ch09",
+    "front": "Power of a Lens formula & unit",
+    "back": "P = 1 / f (in metres) · SI unit: Dioptre (D)."
+  },
+  {
+    "id": "pf_04",
+    "chapterId": "phys_ch09",
+    "front": "Which mirror is used for rear-view?",
+    "back": "Convex mirror (erect, diminished, wider field of view)."
+  },
+  {
+    "id": "pf_05",
+    "chapterId": "phys_ch09",
+    "front": "Refractive index formula",
+    "back": "n = c / v (dimensionless, highest for diamond ≈ 2.42)."
+  },
+  {
+    "id": "pf_06",
+    "chapterId": "phys_ch10",
+    "front": "Normal eye near point & far point",
+    "back": "Near point = 25 cm · Far point = Infinity (∞)."
+  },
+  {
+    "id": "pf_07",
+    "chapterId": "phys_ch10",
+    "front": "Lens used to correct Myopia",
+    "back": "Concave (diverging) lens."
+  },
+  {
+    "id": "pf_08",
+    "chapterId": "phys_ch10",
+    "front": "Lens used to correct Hypermetropia",
+    "back": "Convex (converging) lens."
+  },
+  {
+    "id": "pf_09",
+    "chapterId": "phys_ch10",
+    "front": "Which colour bends most in a prism?",
+    "back": "Violet (shortest wavelength); Red bends least."
+  },
+  {
+    "id": "pf_10",
+    "chapterId": "phys_ch10",
+    "front": "Why does the sky appear blue?",
+    "back": "Fine atmospheric molecules scatter shorter blue wavelengths strongly."
+  },
+  {
+    "id": "pf_11",
+    "chapterId": "phys_ch11",
+    "front": "Ohm's Law",
+    "back": "V = I × R (at constant temperature)."
+  },
+  {
+    "id": "pf_12",
+    "chapterId": "phys_ch11",
+    "front": "How are Ammeter & Voltmeter connected?",
+    "back": "Ammeter in SERIES · Voltmeter in PARALLEL."
+  },
+  {
+    "id": "pf_13",
+    "chapterId": "phys_ch11",
+    "front": "SI unit of Resistivity (ρ)",
+    "back": "Ohm-metre (Ω·m)."
+  },
+  {
+    "id": "pf_14",
+    "chapterId": "phys_ch11",
+    "front": "Joule's Law of Heating",
+    "back": "H = I² × R × t (in Joules)."
+  },
+  {
+    "id": "pf_15",
+    "chapterId": "phys_ch11",
+    "front": "1 kWh in Joules",
+    "back": "3.6 × 10⁶ J (1 commercial unit of electricity)."
+  },
+  {
+    "id": "pf_16",
+    "chapterId": "phys_ch12",
+    "front": "Direction of field lines outside magnet",
+    "back": "North pole → South pole (inside: South → North)."
+  },
+  {
+    "id": "pf_17",
+    "chapterId": "phys_ch12",
+    "front": "Why don't magnetic field lines intersect?",
+    "back": "A compass needle cannot point in two directions at one point."
+  },
+  {
+    "id": "pf_18",
+    "chapterId": "phys_ch12",
+    "front": "Fleming's Left-Hand Rule",
+    "back": "Thumb = Force, Forefinger = Magnetic Field, Middle finger = Current."
+  },
+  {
+    "id": "pf_19",
+    "chapterId": "phys_ch12",
+    "front": "Indian domestic AC supply specs",
+    "back": "220 V AC, 50 Hz."
+  },
+  {
+    "id": "pf_20",
+    "chapterId": "phys_ch12",
+    "front": "Wire colours: Live, Neutral, Earth",
+    "back": "Live = Red/Brown · Neutral = Black/Blue · Earth = Green."
+  }
+]

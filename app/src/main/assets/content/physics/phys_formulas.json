@@ -1,0 +1,110 @@
+[
+  {
+    "chapter": "Ch. 9 · Light",
+    "name": "Mirror Formula",
+    "expr": "1/f = 1/v + 1/u",
+    "symbols": "f = focal length, v = image distance, u = object distance",
+    "unit": "cm or m",
+    "use": "Find unknown distance for concave/convex mirror",
+    "example": "f=-15, u=-30 ⇒ v=-30 cm"
+  },
+  {
+    "chapter": "Ch. 9 · Light",
+    "name": "Mirror Magnification",
+    "expr": "m = h'/h = -v/u",
+    "symbols": "h' = image height, h = object height",
+    "unit": "No unit",
+    "use": "Check size & erect/inverted nature",
+    "example": "v=-30, u=-30 ⇒ m = -1 (real, same size)"
+  },
+  {
+    "chapter": "Ch. 9 · Light",
+    "name": "Refractive Index",
+    "expr": "n = c / v",
+    "symbols": "c = 3×10⁸ m/s, v = speed in medium",
+    "unit": "No unit",
+    "use": "Compare optical density of media",
+    "example": "v=2×10⁸ ⇒ n = 1.5"
+  },
+  {
+    "chapter": "Ch. 9 · Light",
+    "name": "Lens Formula",
+    "expr": "1/f = 1/v - 1/u",
+    "symbols": "f = focal length, v = image dist., u = object dist.",
+    "unit": "cm or m",
+    "use": "Find unknown distance for convex/concave lens",
+    "example": "f=+10, u=-20 ⇒ v=+20 cm"
+  },
+  {
+    "chapter": "Ch. 9 · Light",
+    "name": "Power of a Lens",
+    "expr": "P = 1 / f (in metres)",
+    "symbols": "P = power, f = focal length in m",
+    "unit": "Dioptre (D)",
+    "use": "Strength of converging/diverging lens",
+    "example": "f = +0.25 m ⇒ P = +4 D"
+  },
+  {
+    "chapter": "Ch. 11 · Electricity",
+    "name": "Electric Current",
+    "expr": "I = Q / t",
+    "symbols": "Q = charge (C), t = time (s)",
+    "unit": "Ampere (A)",
+    "use": "Find current from flowing charge",
+    "example": "Q=10 C, t=2 s ⇒ I = 5 A"
+  },
+  {
+    "chapter": "Ch. 11 · Electricity",
+    "name": "Potential Difference",
+    "expr": "V = W / Q",
+    "symbols": "W = work done (J), Q = charge (C)",
+    "unit": "Volt (V)",
+    "use": "Work done moving unit charge",
+    "example": "W=24 J, Q=2 C ⇒ V = 12 V"
+  },
+  {
+    "chapter": "Ch. 11 · Electricity",
+    "name": "Ohm's Law",
+    "expr": "V = I × R",
+    "symbols": "V = voltage, I = current, R = resistance",
+    "unit": "V = A × Ω",
+    "use": "Solve basic circuits",
+    "example": "V=12 V, R=4 Ω ⇒ I = 3 A"
+  },
+  {
+    "chapter": "Ch. 11 · Electricity",
+    "name": "Resistance & Resistivity",
+    "expr": "R = ρ × L / A",
+    "symbols": "ρ = resistivity, L = length, A = area",
+    "unit": "Ω (ρ in Ω·m)",
+    "use": "Effect of wire dimensions",
+    "example": "Double L ⇒ double R"
+  },
+  {
+    "chapter": "Ch. 11 · Electricity",
+    "name": "Series & Parallel Resistance",
+    "expr": "Rs = R1+R2  |  1/Rp = 1/R1+1/R2",
+    "symbols": "Rs/Rp = equivalent resistance",
+    "unit": "Ohm (Ω)",
+    "use": "Combine resistors",
+    "example": "6Ω || 6Ω = 3Ω"
+  },
+  {
+    "chapter": "Ch. 11 · Electricity",
+    "name": "Joule's Law of Heating",
+    "expr": "H = I² × R × t",
+    "symbols": "I = current, R = resistance, t = time (s)",
+    "unit": "Joule (J)",
+    "use": "Heat generated in heaters/fuses",
+    "example": "I=2 A, R=5 Ω, t=10 s ⇒ H = 200 J"
+  },
+  {
+    "chapter": "Ch. 11 · Electricity",
+    "name": "Electric Power & Energy",
+    "expr": "P = VI = I²R = V²/R  |  E = P × t",
+    "symbols": "P = power, t = time",
+    "unit": "W | kWh (1 kWh = 3.6×10⁶ J)",
+    "use": "Appliance bills & ratings",
+    "example": "1000 W for 2 h = 2 kWh"
+  }
+]

@@ -55,6 +55,15 @@ import com.biosprint.app.ui.screens.chemistry.ChemistryHomeScreen
 import com.biosprint.app.ui.screens.chemistry.ChemistryTopicScreen
 import com.biosprint.app.ui.screens.chemistry.ChemistryTricksScreen
 import com.biosprint.app.ui.screens.flashcards.FlashcardStudyScreen
+import com.biosprint.app.ui.screens.physics.PhysicsBankScreen
+import com.biosprint.app.ui.screens.physics.PhysicsChapterScreen
+import com.biosprint.app.ui.screens.physics.PhysicsDefinitionsScreen
+import com.biosprint.app.ui.screens.physics.PhysicsDiagramsScreen
+import com.biosprint.app.ui.screens.physics.PhysicsFormulasScreen
+import com.biosprint.app.ui.screens.physics.PhysicsHomeScreen
+import com.biosprint.app.ui.screens.physics.PhysicsNumericalsScreen
+import com.biosprint.app.ui.screens.physics.PhysicsTopicScreen
+import com.biosprint.app.ui.screens.physics.PhysicsTricksScreen
 import com.biosprint.app.ui.screens.flashcards.FlashcardsScreen
 import com.biosprint.app.ui.screens.home.HomeScreen
 import com.biosprint.app.ui.screens.notes.ChapterDetailScreen
@@ -162,7 +171,12 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                     onOpenDefinitions = { navController.navigate(Routes.DEFINITIONS) },
                     onOpenDiagrams = { navController.navigate(Routes.DIAGRAMS) },
                     onOpenMemoryTricks = { navController.navigate(Routes.MEMORY_TRICKS) },
-                    onOpenChemistry = { navController.navigate(Routes.CHEMISTRY_HOME) }
+                    onOpenChemistry = { navController.navigate(Routes.CHEMISTRY_HOME) },
+                    onOpenPhysics = { navController.navigate(Routes.PHYSICS_HOME) },
+                    onStartFullScienceMock = {
+                        viewModel.startFullScienceMockTest()
+                        navController.navigate(Routes.QUIZ_PLAYER)
+                    }
                 )
             }
 
@@ -394,6 +408,90 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
 
             composable(Routes.CHEMISTRY_DIAGRAMS) {
                 ChemistryDiagramsScreen(onBack = { navController.popBackStack() })
+            }
+
+            // --- Physics Routes ---
+            composable(Routes.PHYSICS_HOME) {
+                PhysicsHomeScreen(
+                    viewModel = viewModel,
+                    onSwitchToBiology = { navController.popBackStack(Routes.HOME, inclusive = false) },
+                    onSwitchToChemistry = {
+                        navController.navigate(Routes.CHEMISTRY_HOME) {
+                            popUpTo(Routes.HOME) { inclusive = false }
+                        }
+                    },
+                    onOpenChapter = { navController.navigate(Routes.physicsChapter(it)) },
+                    onOpenTopic = { navController.navigate(Routes.physicsTopic(it)) },
+                    onOpenBank = { navController.navigate(Routes.PHYSICS_BANK) },
+                    onOpenFormulas = { navController.navigate(Routes.PHYSICS_FORMULAS) },
+                    onOpenNumericals = { navController.navigate(Routes.PHYSICS_NUMERICALS) },
+                    onOpenDefinitions = { navController.navigate(Routes.PHYSICS_DEFINITIONS) },
+                    onOpenTricks = { navController.navigate(Routes.PHYSICS_TRICKS) },
+                    onOpenDiagrams = { navController.navigate(Routes.PHYSICS_DIAGRAMS) },
+                    onOpenFlashcards = {
+                        viewModel.startFlashcardDeck("Physics Flashcards", viewModel.physicsRepository.flashcards)
+                        navController.navigate(Routes.FLASHCARD_STUDY)
+                    },
+                    onStartMockTest = {
+                        viewModel.startPhysicsFullMockTest()
+                        navController.navigate(Routes.QUIZ_PLAYER)
+                    },
+                    onOpenSettings = { navController.navigate(Routes.SETTINGS) }
+                )
+            }
+
+            composable(
+                route = Routes.PHYSICS_CHAPTER,
+                arguments = listOf(navArgument("chapterId") { type = NavType.StringType })
+            ) { entry ->
+                val chId = entry.arguments?.getString("chapterId") ?: return@composable
+                PhysicsChapterScreen(
+                    chapterId = chId,
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() },
+                    onOpenTopic = { navController.navigate(Routes.physicsTopic(it)) },
+                    onStartQuiz = { id ->
+                        viewModel.startPhysicsChapterQuiz(id)
+                        navController.navigate(Routes.QUIZ_PLAYER)
+                    },
+                    onStartFlashcards = { id ->
+                        val ch = viewModel.physicsRepository.getChapter(id)
+                        viewModel.startFlashcardDeck(ch?.title ?: "Physics Cards", viewModel.physicsRepository.getFlashcardsForChapter(id))
+                        navController.navigate(Routes.FLASHCARD_STUDY)
+                    }
+                )
+            }
+
+            composable(
+                route = Routes.PHYSICS_TOPIC,
+                arguments = listOf(navArgument("topicId") { type = NavType.StringType })
+            ) { entry ->
+                val tId = entry.arguments?.getString("topicId") ?: return@composable
+                PhysicsTopicScreen(topicId = tId, viewModel = viewModel, onBack = { navController.popBackStack() })
+            }
+
+            composable(Routes.PHYSICS_BANK) {
+                PhysicsBankScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+            }
+
+            composable(Routes.PHYSICS_FORMULAS) {
+                PhysicsFormulasScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+            }
+
+            composable(Routes.PHYSICS_NUMERICALS) {
+                PhysicsNumericalsScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+            }
+
+            composable(Routes.PHYSICS_DEFINITIONS) {
+                PhysicsDefinitionsScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+            }
+
+            composable(Routes.PHYSICS_TRICKS) {
+                PhysicsTricksScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+            }
+
+            composable(Routes.PHYSICS_DIAGRAMS) {
+                PhysicsDiagramsScreen(onBack = { navController.popBackStack() })
             }
         }
 

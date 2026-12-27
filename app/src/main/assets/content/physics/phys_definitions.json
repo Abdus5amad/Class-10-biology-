@@ -1,0 +1,128 @@
+[
+  {
+    "term": "Reflection",
+    "hindi": "परावर्तन",
+    "chapter": "Ch. 9",
+    "definition": "Bouncing back of light rays into the same medium from a polished surface.",
+    "example": "Plane mirror image"
+  },
+  {
+    "term": "Refraction",
+    "hindi": "अपवर्तन",
+    "chapter": "Ch. 9",
+    "definition": "Bending of light passing obliquely from one medium to another due to speed change.",
+    "example": "Pencil appearing bent in water"
+  },
+  {
+    "term": "Focal Length",
+    "hindi": "फोकस दूरी",
+    "chapter": "Ch. 9",
+    "definition": "Distance between pole/optical centre and principal focus (f = R/2).",
+    "example": "f = -15 cm for concave mirror"
+  },
+  {
+    "term": "Power of a Lens",
+    "hindi": "लेंस की क्षमता",
+    "chapter": "Ch. 9",
+    "definition": "Reciprocal of focal length in metres measuring converging/diverging ability.",
+    "example": "P = 1/f(m), unit Dioptre (D)"
+  },
+  {
+    "term": "Accommodation",
+    "hindi": "समंजन क्षमता",
+    "chapter": "Ch. 10",
+    "definition": "Ability of the eye lens to adjust its focal length to focus near and far objects.",
+    "example": "Reading book then looking at sky"
+  },
+  {
+    "term": "Myopia",
+    "hindi": "निकट दृष्टि दोष",
+    "chapter": "Ch. 10",
+    "definition": "Near-sightedness where distant objects appear blurred; image forms before retina.",
+    "example": "Corrected with concave lens"
+  },
+  {
+    "term": "Hypermetropia",
+    "hindi": "दूर दृष्टि दोष",
+    "chapter": "Ch. 10",
+    "definition": "Far-sightedness where nearby objects appear blurred; image forms behind retina.",
+    "example": "Corrected with convex lens"
+  },
+  {
+    "term": "Dispersion",
+    "hindi": "वर्ण विक्षेपण",
+    "chapter": "Ch. 10",
+    "definition": "Splitting of white light into its seven constituent colours (VIBGYOR).",
+    "example": "Prism & rainbow"
+  },
+  {
+    "term": "Tyndall Effect",
+    "hindi": "टिंडल प्रभाव",
+    "chapter": "Ch. 10",
+    "definition": "Scattering of a beam of light by colloidal or suspended fine particles.",
+    "example": "Sunlight streaming through canopy"
+  },
+  {
+    "term": "Electric Current",
+    "hindi": "विद्युत धारा",
+    "chapter": "Ch. 11",
+    "definition": "Rate of flow of electric charge through a conductor (I = Q/t).",
+    "example": "SI unit: Ampere (A)"
+  },
+  {
+    "term": "Potential Difference",
+    "hindi": "विभवांतर",
+    "chapter": "Ch. 11",
+    "definition": "Work done to move a unit positive charge between two points (V = W/Q).",
+    "example": "SI unit: Volt (V)"
+  },
+  {
+    "term": "Resistance",
+    "hindi": "प्रतिरोध",
+    "chapter": "Ch. 11",
+    "definition": "Opposition offered by a conductor to the flow of electric current (R = V/I).",
+    "example": "SI unit: Ohm (Ω)"
+  },
+  {
+    "term": "Resistivity",
+    "hindi": "प्रतिरोधकता",
+    "chapter": "Ch. 11",
+    "definition": "Material property giving resistance of a unit length & unit area conductor.",
+    "example": "SI unit: Ω·m"
+  },
+  {
+    "term": "Electric Power",
+    "hindi": "विद्युत शक्ति",
+    "chapter": "Ch. 11",
+    "definition": "Rate at which electrical energy is consumed or dissipated (P = VI).",
+    "example": "SI unit: Watt (W)"
+  },
+  {
+    "term": "Magnetic Field",
+    "hindi": "चुम्बकीय क्षेत्र",
+    "chapter": "Ch. 12",
+    "definition": "Region surrounding a magnet where magnetic force can be detected.",
+    "example": "Shown by field lines"
+  },
+  {
+    "term": "Solenoid",
+    "hindi": "परिनालिका",
+    "chapter": "Ch. 12",
+    "definition": "Coil of many circular turns of insulated wire generating a uniform magnetic field inside.",
+    "example": "Core of electromagnets"
+  },
+  {
+    "term": "Electromagnet",
+    "hindi": "विद्युत चुम्बक",
+    "chapter": "Ch. 12",
+    "definition": "Temporary strong magnet made by placing soft iron inside a current-carrying solenoid.",
+    "example": "Electric bell, crane"
+  },
+  {
+    "term": "Short Circuit",
+    "hindi": "लघुपथन",
+    "chapter": "Ch. 12",
+    "definition": "Sudden surge in current when live and neutral wires come in direct contact.",
+    "example": "Protected by fuse / MCB"
+  }
+]
