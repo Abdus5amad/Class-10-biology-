@@ -57,9 +57,14 @@ import com.biosprint.app.ui.screens.onboarding.OnboardingScreen
 import com.biosprint.app.ui.screens.practice.PracticeScreen
 import com.biosprint.app.ui.screens.practice.QuizScreen
 import com.biosprint.app.ui.screens.profile.ProfileScreen
+import com.biosprint.app.ui.screens.pyq.PyqScreen
 import com.biosprint.app.ui.screens.settings.AboutScreen
 import com.biosprint.app.ui.screens.settings.SettingsScreen
 import com.biosprint.app.ui.screens.splash.SplashScreen
+import com.biosprint.app.ui.screens.tools.DefinitionsScreen
+import com.biosprint.app.ui.screens.tools.DiagramsScreen
+import com.biosprint.app.ui.screens.tools.MemoryTricksScreen
+import com.biosprint.app.ui.theme.BioSprintStrings
 import com.biosprint.app.ui.theme.BioSprintTokens
 import com.biosprint.app.ui.viewmodel.MainViewModel
 
@@ -85,6 +90,7 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val t = BioSprintTokens.colors
+    val s = BioSprintStrings.current
 
     val showBottomBar = currentRoute in bottomNavItems.map { it.route }
 
@@ -118,8 +124,8 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
 
             composable(Routes.ONBOARDING) {
                 OnboardingScreen(
-                    onComplete = { name, board, goal ->
-                        viewModel.completeOnboarding(name, board, goal)
+                    onComplete = { name, board, goal, language, prepLevel, priorities ->
+                        viewModel.completeOnboarding(name, board, goal, language, prepLevel, priorities)
                         navController.navigate(Routes.HOME) {
                             popUpTo(Routes.ONBOARDING) { inclusive = true }
                         }
@@ -144,7 +150,11 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                     onOpenPractice = { navigateTab(Routes.PRACTICE) },
                     onOpenExamBooster = { navController.navigate(Routes.EXAM_BOOSTER) },
                     onOpenProfile = { navigateTab(Routes.PROFILE) },
-                    onOpenSettings = { navController.navigate(Routes.SETTINGS) }
+                    onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                    onOpenPyqBank = { navController.navigate(Routes.PYQ_BANK) },
+                    onOpenDefinitions = { navController.navigate(Routes.DEFINITIONS) },
+                    onOpenDiagrams = { navController.navigate(Routes.DIAGRAMS) },
+                    onOpenMemoryTricks = { navController.navigate(Routes.MEMORY_TRICKS) }
                 )
             }
 
@@ -274,6 +284,33 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                     onBack = { navController.popBackStack() }
                 )
             }
+
+            composable(Routes.PYQ_BANK) {
+                PyqScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.DEFINITIONS) {
+                DefinitionsScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.DIAGRAMS) {
+                DiagramsScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.MEMORY_TRICKS) {
+                MemoryTricksScreen(
+                    onBack = { navController.popBackStack() }
+                )
+            }
         }
 
         // Frosted minimalist floating-surface bottom navigation bar
@@ -301,6 +338,14 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                             animationSpec = tween(180),
                             label = "nav_tint"
                         )
+                        val localizedLabel = when (item.route) {
+                            Routes.HOME -> s.navHome
+                            Routes.QUICK_NOTES -> s.navNotes
+                            Routes.FLASHCARDS -> s.navCards
+                            Routes.PRACTICE -> s.navPractice
+                            Routes.PROFILE -> s.navProfile
+                            else -> item.label
+                        }
                         Column(
                             modifier = Modifier
                                 .weight(1f)
@@ -311,13 +356,13 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                         ) {
                             Icon(
                                 imageVector = if (selected) item.activeIcon else item.inactiveIcon,
-                                contentDescription = item.label,
+                                contentDescription = localizedLabel,
                                 tint = tint,
                                 modifier = Modifier.size(22.dp)
                             )
                             Spacer(Modifier.height(3.dp))
                             Text(
-                                text = item.label,
+                                text = localizedLabel,
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontSize = 11.sp,
                                     letterSpacing = 0.sp

@@ -1,11 +1,14 @@
 package com.biosprint.app.ui.screens.onboarding
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,50 +22,72 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.MenuBook
-import androidx.compose.material.icons.rounded.Quiz
-import androidx.compose.material.icons.rounded.Style
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.BioSprintLogo
+import com.biosprint.app.ui.components.tactileClickable
+import com.biosprint.app.ui.theme.BioSprintTokens
+import com.biosprint.app.ui.theme.TabularNumsFeature
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OnboardingScreen(
-    onComplete: (name: String, board: String, dailyGoalMinutes: Int) -> Unit
+    onComplete: (
+        name: String,
+        board: String,
+        dailyGoalMinutes: Int,
+        language: String,
+        preparationLevel: String,
+        studyPriorities: String
+    ) -> Unit
 ) {
+    val t = BioSprintTokens.colors
     var step by remember { mutableIntStateOf(0) }
-    var name by remember { mutableStateOf("") }
-    var selectedBoard by remember { mutableStateOf("CBSE (NCERT)") }
-    var dailyGoal by remember { mutableIntStateOf(20) }
+    var prepLevel by remember { mutableStateOf("Regular Student") }
+    var dailyGoal by remember { mutableIntStateOf(30) }
+    var selectedLanguage by remember { mutableStateOf("English") }
+    val priorities = remember { mutableStateListOf("Quick Notes", "Previous Year Questions") }
+
+    val finishOnboarding = {
+        onComplete(
+            "Student",
+            "CBSE (NCERT)",
+            dailyGoal,
+            selectedLanguage,
+            prepLevel,
+            priorities.joinToString(",")
+        )
+    }
+
+    val invertedBg = if (t.isDark) Color.White else Color(0xFF18181B)
+    val invertedFg = if (t.isDark) Color.Black else Color.White
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(t.canvas)
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(24.dp)
+            .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
+        // Top Header
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -70,168 +95,160 @@ fun OnboardingScreen(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BioSprintLogo(size = 34.dp)
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(10.dp))
                 Text(
                     text = "BioSprint",
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    color = t.textPrimary
                 )
             }
-            TextButton(onClick = { onComplete(name, selectedBoard, dailyGoal) }) {
-                Text("Skip")
+            Box(
+                modifier = Modifier
+                    .height(36.dp)
+                    .tactileClickable(onClick = finishOnboarding)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(t.elevated)
+                    .padding(horizontal = 14.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Skip",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = t.textSecondary
+                )
             }
         }
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(28.dp))
 
-        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.TopStart) {
             AnimatedContent(targetState = step, label = "onboarding_step") { current ->
                 when (current) {
-                    0 -> WelcomeSlide()
-                    1 -> ClassBoardSlide(
-                        name = name,
-                        onNameChange = { name = it },
-                        selectedBoard = selectedBoard,
-                        onBoardSelect = { selectedBoard = it }
+                    0 -> PreparationLevelStep(
+                        selected = prepLevel,
+                        onSelect = { prepLevel = it }
                     )
-                    2 -> StudyGoalSlide(
-                        dailyGoal = dailyGoal,
-                        onGoalSelect = { dailyGoal = it }
+                    1 -> DailyGoalStep(
+                        selectedMinutes = dailyGoal,
+                        onSelect = { dailyGoal = it }
                     )
-                    else -> FeaturesSlide()
+                    2 -> LanguageStep(
+                        selected = selectedLanguage,
+                        onSelect = { selectedLanguage = it }
+                    )
+                    else -> PrioritiesStep(
+                        selected = priorities,
+                        onToggle = { item ->
+                            if (item in priorities) {
+                                if (priorities.size > 1) priorities.remove(item)
+                            } else {
+                                priorities.add(item)
+                            }
+                        }
+                    )
                 }
             }
         }
 
-        // Indicators
+        // Step Progress Indicator
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 18.dp),
-            horizontalArrangement = Arrangement.Center
+                .padding(vertical = 20.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             repeat(4) { i ->
                 Box(
                     modifier = Modifier
                         .padding(horizontal = 4.dp)
-                        .height(8.dp)
-                        .width(if (i == step) 26.dp else 8.dp)
+                        .height(6.dp)
+                        .width(if (i == step) 26.dp else 6.dp)
                         .clip(CircleShape)
-                        .background(
-                            if (i == step) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.surfaceVariant
-                        )
+                        .background(if (i == step) t.accent else t.track)
                 )
             }
         }
 
-        Button(
-            onClick = {
-                if (step < 3) step++ else onComplete(name, selectedBoard, dailyGoal)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(54.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+        // Navigation Buttons
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = if (step < 3) "Continue" else "Start Learning",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
+            if (step > 0) {
+                Box(
+                    modifier = Modifier
+                        .weight(0.4f)
+                        .height(54.dp)
+                        .tactileClickable { step-- }
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(t.card)
+                        .border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("Back", style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
+                }
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(54.dp)
+                    .tactileClickable {
+                        if (step < 3) step++ else finishOnboarding()
+                    }
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(invertedBg),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = if (step < 3) "Continue" else "Start Learning",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = invertedFg
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun WelcomeSlide() {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        BioSprintLogo(size = 96.dp)
-        Spacer(Modifier.height(28.dp))
-        Text(
-            text = "Understand Biology.\nRemember Faster.",
-            style = MaterialTheme.typography.displaySmall,
-            textAlign = TextAlign.Center,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(Modifier.height(12.dp))
-        Text(
-            text = "Your complete offline companion for NCERT Class 10 Biology with concise Quick Notes, interactive diagrams, flashcards, and exam tests.",
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun ClassBoardSlide(
-    name: String,
-    onNameChange: (String) -> Unit,
-    selectedBoard: String,
-    onBoardSelect: (String) -> Unit
-) {
-    val boards = listOf("CBSE (NCERT)", "State Board (NCERT-aligned)")
+private fun PreparationLevelStep(selected: String, onSelect: (String) -> Unit) {
+    val t = BioSprintTokens.colors
+    val levels = listOf(
+        "Beginner" to "Learn Biology from the basics with clear examples.",
+        "Regular Student" to "Understand concepts and revise daily.",
+        "Board Exam Preparation" to "Focus on CBSE questions and exam strategy.",
+        "Intensive Preparation" to "Complete revision, exam bank & mock tests."
+    )
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = "Set up your Class 10 profile",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
-        )
+        Text("STEP 1 OF 4", style = MaterialTheme.typography.labelSmall, color = t.accentLink)
         Spacer(Modifier.height(6.dp))
-        Text(
-            text = "Subject locked to Class 10 Biology (Chapters 5, 6, 7, 8 & 13).",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Text("Choose your preparation level", style = MaterialTheme.typography.headlineMedium, color = t.textPrimary)
+        Spacer(Modifier.height(6.dp))
+        Text("We tailor your daily plan — change anytime in Settings.", style = MaterialTheme.typography.bodySmall, color = t.textSecondary)
         Spacer(Modifier.height(22.dp))
-        OutlinedTextField(
-            value = name,
-            onValueChange = onNameChange,
-            label = { Text("Your Name (optional)") },
-            placeholder = { Text("e.g., Aarav, Priya, Samad") },
-            singleLine = true,
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(Modifier.height(20.dp))
-        Text(
-            text = "Select Syllabus",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold
-        )
-        Spacer(Modifier.height(10.dp))
-        boards.forEach { board ->
-            val selected = board == selectedBoard
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 5.dp)
-                    .clickable { onBoardSelect(board) },
-                shape = RoundedCornerShape(16.dp),
-                color = if (selected) MaterialTheme.colorScheme.primaryContainer
-                else MaterialTheme.colorScheme.surface,
-                tonalElevation = if (selected) 2.dp else 0.dp
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            levels.forEach { (title, desc) ->
+                val isSelected = selected == title
+                BioCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    cornerRadius = 22.dp,
+                    containerColor = if (isSelected) t.accentTint else t.card,
+                    borderColor = if (isSelected) t.accent else t.border,
+                    onClick = { onSelect(title) }
                 ) {
-                    Text(
-                        text = board,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
-                        else MaterialTheme.colorScheme.onSurface
-                    )
-                    if (selected) {
-                        Icon(
-                            imageVector = Icons.Rounded.CheckCircle,
-                            contentDescription = "Selected",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(18.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(title, style = MaterialTheme.typography.titleMedium, color = t.textPrimary)
+                            Spacer(Modifier.height(3.dp))
+                            Text(desc, style = MaterialTheme.typography.bodySmall, color = t.textSecondary)
+                        }
+                        if (isSelected) {
+                            Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = t.accent, modifier = Modifier.size(22.dp))
+                        }
                     }
                 }
             }
@@ -240,69 +257,62 @@ private fun ClassBoardSlide(
 }
 
 @Composable
-private fun StudyGoalSlide(
-    dailyGoal: Int,
-    onGoalSelect: (Int) -> Unit
-) {
+private fun DailyGoalStep(selectedMinutes: Int, onSelect: (Int) -> Unit) {
+    val t = BioSprintTokens.colors
     val goals = listOf(
-        Triple(10, "Casual Sprint", "10 mins / day · Quick revision"),
-        Triple(20, "Steady Learner", "20 mins / day · Recommended"),
-        Triple(35, "Board Topper", "35 mins / day · Deep mastery"),
-        Triple(60, "Exam Mode", "60 mins / day · Full prep")
+        15 to "Quick daily revision",
+        30 to "Recommended balanced pace",
+        45 to "Deep chapter mastery",
+        60 to "Board exam prep mode",
+        90 to "Intensive full-syllabus sprint"
     )
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = "Choose your daily study goal",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
-        )
+        Text("STEP 2 OF 4", style = MaterialTheme.typography.labelSmall, color = t.accentLink)
         Spacer(Modifier.height(6.dp))
-        Text(
-            text = "Build a daily streak — you can change this anytime in Profile.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(20.dp))
-        goals.forEach { (mins, title, desc) ->
-            val selected = mins == dailyGoal
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 6.dp)
-                    .clickable { onGoalSelect(mins) },
-                shape = RoundedCornerShape(16.dp),
-                color = if (selected) MaterialTheme.colorScheme.primaryContainer
-                else MaterialTheme.colorScheme.surface
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
+        Text("Select daily study goal", style = MaterialTheme.typography.headlineMedium, color = t.textPrimary)
+        Spacer(Modifier.height(6.dp))
+        Text("Build a consistent learning streak every day.", style = MaterialTheme.typography.bodySmall, color = t.textSecondary)
+        Spacer(Modifier.height(22.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            goals.forEach { (mins, subtitle) ->
+                val isSelected = selectedMinutes == mins
+                BioCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    cornerRadius = 22.dp,
+                    containerColor = if (isSelected) t.accentTint else t.card,
+                    borderColor = if (isSelected) t.accent else t.border,
+                    onClick = { onSelect(mins) }
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (selected) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.surfaceVariant
-                            ),
-                        contentAlignment = Alignment.Center
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = "${mins}m",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = if (selected) MaterialTheme.colorScheme.onPrimary
-                            else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Spacer(Modifier.width(14.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    if (selected) {
-                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .background(if (isSelected) t.accent else t.elevated),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "${mins}m",
+                                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = TabularNumsFeature),
+                                fontWeight = FontWeight.Bold,
+                                color = if (isSelected) (if (t.isDark) Color.Black else Color.White) else t.textPrimary
+                            )
+                        }
+                        Spacer(Modifier.width(14.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "$mins minutes / day",
+                                style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = TabularNumsFeature),
+                                color = t.textPrimary
+                            )
+                            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = t.textSecondary)
+                        }
+                        if (isSelected) {
+                            Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = t.accent, modifier = Modifier.size(22.dp))
+                        }
                     }
                 }
             }
@@ -311,46 +321,91 @@ private fun StudyGoalSlide(
 }
 
 @Composable
-private fun FeaturesSlide() {
-    val items = listOf(
-        Triple(Icons.Rounded.MenuBook, "Illustrated Quick Notes", "43 concise NCERT topics with pinch-to-zoom scientific diagrams."),
-        Triple(Icons.Rounded.Style, "Smart Flashcards", "58 active-recall cards with 3D flip and spaced repetition."),
-        Triple(Icons.Rounded.Quiz, "Topic & Mock Tests", "4–5 practice questions after every topic plus timed full syllabus tests."),
-        Triple(Icons.Rounded.AutoAwesome, "Exam Booster", "Important differences, definitions, and offline mistake notebook.")
+private fun LanguageStep(selected: String, onSelect: (String) -> Unit) {
+    val t = BioSprintTokens.colors
+    val options = listOf(
+        "English" to "Standard CBSE NCERT English interface",
+        "हिंदी (Hindi)" to "सरल हिंदी में मुख्य इंटरफ़ेस व शब्द"
     )
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = "Everything you need to score high",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(Modifier.height(18.dp))
-        items.forEach { (icon, title, desc) ->
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 6.dp),
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surface
-            ) {
+        Text("STEP 3 OF 4", style = MaterialTheme.typography.labelSmall, color = t.accentLink)
+        Spacer(Modifier.height(6.dp))
+        Text("Select preferred language", style = MaterialTheme.typography.headlineMedium, color = t.textPrimary)
+        Spacer(Modifier.height(6.dp))
+        Text("Switch anytime instantly inside Settings.", style = MaterialTheme.typography.bodySmall, color = t.textSecondary)
+        Spacer(Modifier.height(22.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            options.forEach { (label, desc) ->
+                val isSelected = selected == label
+                BioCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    cornerRadius = 24.dp,
+                    containerColor = if (isSelected) t.accentTint else t.card,
+                    borderColor = if (isSelected) t.accent else t.border,
+                    onClick = { onSelect(label) }
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(20.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(label, style = MaterialTheme.typography.titleLarge, color = t.textPrimary)
+                            Spacer(Modifier.height(4.dp))
+                            Text(desc, style = MaterialTheme.typography.bodySmall, color = t.textSecondary)
+                        }
+                        if (isSelected) {
+                            Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = t.accent, modifier = Modifier.size(24.dp))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PrioritiesStep(selected: List<String>, onToggle: (String) -> Unit) {
+    val t = BioSprintTokens.colors
+    val items = listOf(
+        "Quick Notes",
+        "Previous Year Questions",
+        "Flashcards",
+        "Mock Tests",
+        "Diagram Practice"
+    )
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text("STEP 4 OF 4", style = MaterialTheme.typography.labelSmall, color = t.accentLink)
+        Spacer(Modifier.height(6.dp))
+        Text("Choose your study priorities", style = MaterialTheme.typography.headlineMedium, color = t.textPrimary)
+        Spacer(Modifier.height(6.dp))
+        Text("Pick one or more areas to focus on first.", style = MaterialTheme.typography.bodySmall, color = t.textSecondary)
+        Spacer(Modifier.height(24.dp))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items.forEach { item ->
+                val isSelected = item in selected
                 Row(
-                    modifier = Modifier.padding(14.dp),
+                    modifier = Modifier
+                        .height(48.dp)
+                        .tactileClickable { onToggle(item) }
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(if (isSelected) t.accentTint else t.card)
+                        .border(BorderStroke(if (isSelected) 1.5.dp else 1.dp, if (isSelected) t.accent else t.border), RoundedCornerShape(999.dp))
+                        .padding(horizontal = 18.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    if (isSelected) {
+                        Icon(Icons.Rounded.Check, contentDescription = null, tint = t.accent, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
                     }
-                    Spacer(Modifier.width(14.dp))
-                    Column {
-                        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    Text(
+                        text = item,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (isSelected) t.accentLink else t.textPrimary
+                    )
                 }
             }
         }

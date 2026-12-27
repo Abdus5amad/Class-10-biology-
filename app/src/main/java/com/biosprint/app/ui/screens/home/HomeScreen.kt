@@ -31,7 +31,10 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material.icons.outlined.Schema
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.rounded.LocalFireDepartment
@@ -59,6 +62,7 @@ import com.biosprint.app.ui.components.ProgressBarLine
 import com.biosprint.app.ui.components.SectionHeader
 import com.biosprint.app.ui.components.chapterAccentPair
 import com.biosprint.app.ui.components.tactileClickable
+import com.biosprint.app.ui.theme.BioSprintStrings
 import com.biosprint.app.ui.theme.BioSprintTokens
 import com.biosprint.app.ui.theme.TabularNumsFeature
 import com.biosprint.app.ui.viewmodel.MainViewModel
@@ -75,19 +79,24 @@ fun HomeScreen(
     onOpenPractice: () -> Unit,
     onOpenExamBooster: () -> Unit,
     onOpenProfile: () -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    onOpenPyqBank: () -> Unit,
+    onOpenDefinitions: () -> Unit,
+    onOpenDiagrams: () -> Unit,
+    onOpenMemoryTricks: () -> Unit
 ) {
     val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
     val t = BioSprintTokens.colors
+    val s = BioSprintStrings.current
 
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     val greeting = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
-        in 0..11 -> "Good morning"
-        in 12..16 -> "Good afternoon"
-        else -> "Good evening"
+        in 0..11 -> s.greetingMorning
+        in 12..16 -> s.greetingAfternoon
+        else -> s.greetingEvening
     }
 
     val totalTopics = viewModel.allTopics.size.coerceAtLeast(1)
@@ -385,14 +394,14 @@ fun HomeScreen(
         // Quick Access — clean 2×2 grid matching Flashcards (zero truncation)
         item {
             Column {
-                SectionHeader(title = "Quick Access")
+                SectionHeader(title = s.quickAccess)
                 Spacer(Modifier.height(12.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     QuickAccessCard(
-                        title = "Exam Booster",
+                        title = s.examBooster,
                         subtitle = "Differences & Q&A",
                         icon = Icons.Outlined.AutoAwesome,
                         accent = t.chapterViolet,
@@ -432,6 +441,61 @@ fun HomeScreen(
                         accentBg = t.chapterAmberBg,
                         modifier = Modifier.weight(1f),
                         onClick = onOpenProfile
+                    )
+                }
+            }
+        }
+
+        // Exam Prep Tools (BioSprint 2.0) — 2×2 clean grid
+        item {
+            Column {
+                SectionHeader(title = s.studyTools)
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    QuickAccessCard(
+                        title = s.pyqTitle,
+                        subtitle = s.pyqSubtitle,
+                        icon = Icons.Outlined.Quiz,
+                        accent = t.accent,
+                        accentBg = t.accentTint,
+                        modifier = Modifier.weight(1f),
+                        onClick = onOpenPyqBank
+                    )
+                    QuickAccessCard(
+                        title = s.definitionsTitle,
+                        subtitle = s.definitionsSubtitle,
+                        icon = Icons.Outlined.MenuBook,
+                        accent = t.chapterSky,
+                        accentBg = t.chapterSkyBg,
+                        modifier = Modifier.weight(1f),
+                        onClick = onOpenDefinitions
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    QuickAccessCard(
+                        title = s.diagramsTitle,
+                        subtitle = s.diagramsSubtitle,
+                        icon = Icons.Outlined.Schema,
+                        accent = t.chapterViolet,
+                        accentBg = t.chapterVioletBg,
+                        modifier = Modifier.weight(1f),
+                        onClick = onOpenDiagrams
+                    )
+                    QuickAccessCard(
+                        title = s.memoryTricksTitle,
+                        subtitle = s.memoryTricksSubtitle,
+                        icon = Icons.Outlined.Lightbulb,
+                        accent = t.chapterAmber,
+                        accentBg = t.chapterAmberBg,
+                        modifier = Modifier.weight(1f),
+                        onClick = onOpenMemoryTricks
                     )
                 }
             }

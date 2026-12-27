@@ -86,7 +86,9 @@ class BioSprintDatabase(context: Context) :
         reminderHour = prefs.getInt("reminder_hour", 18),
         reminderMinute = prefs.getInt("reminder_minute", 0),
         defaultStartTab = prefs.getString("default_start_tab", "HOME") ?: "HOME",
-        language = prefs.getString("app_language", "English") ?: "English"
+        language = prefs.getString("app_language", "English") ?: "English",
+        preparationLevel = prefs.getString("preparation_level", "Regular Student") ?: "Regular Student",
+        studyPriorities = prefs.getString("study_priorities", "Quick Notes,Previous Year Questions") ?: "Quick Notes,Previous Year Questions"
     )
 
     fun saveSettings(settings: UserSettings) {
@@ -108,6 +110,8 @@ class BioSprintDatabase(context: Context) :
             .putInt("reminder_minute", settings.reminderMinute.coerceIn(0, 59))
             .putString("default_start_tab", settings.defaultStartTab)
             .putString("app_language", settings.language)
+            .putString("preparation_level", settings.preparationLevel)
+            .putString("study_priorities", settings.studyPriorities)
             .apply()
     }
 

@@ -196,16 +196,31 @@ fun SettingsScreen(
                         HorizontalDivider(thickness = 1.dp, color = t.divider)
                         Spacer(Modifier.height(14.dp))
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        Text("Language / भाषा", style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
+                        Spacer(Modifier.height(10.dp))
+                        SegmentedPillRow(
+                            options = listOf("English" to "English", "हिंदी (Hindi)" to "हिंदी"),
+                            selectedKey = if (settings.language.contains("हिंदी") || settings.language.equals("Hindi", ignoreCase = true)) "हिंदी (Hindi)" else "English",
+                            onSelect = { viewModel.updateSettings(settings.copy(language = it)) }
+                        )
+
+                        Spacer(Modifier.height(16.dp))
+                        HorizontalDivider(thickness = 1.dp, color = t.divider)
+                        Spacer(Modifier.height(16.dp))
+
+                        Text("Preparation Level", style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
+                        Spacer(Modifier.height(10.dp))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Column {
-                                Text("Language", style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
-                                Text("NCERT Class 10 English medium", style = MaterialTheme.typography.bodySmall, color = t.textSecondary)
+                            listOf("Beginner", "Regular Student", "Board Exam Preparation", "Intensive Preparation").forEach { level ->
+                                OptionChip(
+                                    label = level,
+                                    selected = settings.preparationLevel == level,
+                                    onClick = { viewModel.updateSettings(settings.copy(preparationLevel = level)) }
+                                )
                             }
-                            BioBadge(text = settings.language)
                         }
                     }
                 }

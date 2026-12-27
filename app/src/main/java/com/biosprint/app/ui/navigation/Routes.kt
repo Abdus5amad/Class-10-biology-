@@ -16,6 +16,10 @@ object Routes {
     const val EXAM_BOOSTER = "exam_booster"
     const val SETTINGS = "settings"
     const val ABOUT = "about"
+    const val PYQ_BANK = "pyq_bank"
+    const val DEFINITIONS = "definitions"
+    const val DIAGRAMS = "diagrams"
+    const val MEMORY_TRICKS = "memory_tricks"
 
     fun chapterDetail(chapterId: String) = "chapter/$chapterId"
     fun topicDetail(topicId: String) = "topic/$topicId"

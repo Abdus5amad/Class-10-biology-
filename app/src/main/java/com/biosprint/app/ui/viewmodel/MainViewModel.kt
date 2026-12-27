@@ -56,11 +56,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _settings.value = newSettings
     }
 
-    fun completeOnboarding(name: String, board: String, dailyGoalMinutes: Int) {
+    fun completeOnboarding(
+        name: String,
+        board: String,
+        dailyGoalMinutes: Int,
+        language: String = "English",
+        preparationLevel: String = "Regular Student",
+        studyPriorities: String = "Quick Notes,Previous Year Questions"
+    ) {
         val updated = _settings.value.copy(
             studentName = name.ifBlank { "Student" },
             selectedBoard = board,
             dailyGoalMinutes = dailyGoalMinutes,
+            language = language,
+            preparationLevel = preparationLevel,
+            studyPriorities = studyPriorities,
             onboardingCompleted = true
         )
         updateSettings(updated)

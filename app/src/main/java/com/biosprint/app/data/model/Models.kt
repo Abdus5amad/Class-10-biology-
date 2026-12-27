@@ -130,7 +130,9 @@ data class UserSettings(
     val reminderHour: Int = 18,
     val reminderMinute: Int = 0,
     val defaultStartTab: String = "HOME",
-    val language: String = "English"
+    val language: String = "English",
+    val preparationLevel: String = "Regular Student",
+    val studyPriorities: String = "Quick Notes,Previous Year Questions"
 )
 
 data class StudyStats(

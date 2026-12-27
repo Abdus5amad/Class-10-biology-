@@ -5,11 +5,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.biosprint.app.ui.navigation.BioSprintNavHost
 import com.biosprint.app.ui.theme.BioSprintTheme
+import com.biosprint.app.ui.theme.EnglishStrings
+import com.biosprint.app.ui.theme.HindiStrings
+import com.biosprint.app.ui.theme.LocalAppStrings
 import com.biosprint.app.ui.viewmodel.MainViewModel
 
 class MainActivity : ComponentActivity() {
@@ -24,8 +28,15 @@ class MainActivity : ComponentActivity() {
                 "LIGHT" -> false
                 else -> isSystemInDarkTheme()
             }
-            BioSprintTheme(darkTheme = darkTheme) {
-                BioSprintNavHost(viewModel = viewModel)
+            val strings = if (settings.language.startsWith("Hindi", ignoreCase = true) || settings.language.contains("हिंदी")) {
+                HindiStrings
+            } else {
+                EnglishStrings
+            }
+            CompositionLocalProvider(LocalAppStrings provides strings) {
+                BioSprintTheme(darkTheme = darkTheme) {
+                    BioSprintNavHost(viewModel = viewModel)
+                }
             }
         }
     }
