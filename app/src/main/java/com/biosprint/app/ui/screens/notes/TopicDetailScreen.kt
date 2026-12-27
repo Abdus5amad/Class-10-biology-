@@ -1,8 +1,11 @@
 package com.biosprint.app.ui.screens.notes
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,43 +14,47 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.BookmarkBorder
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -59,17 +66,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.biosprint.app.data.model.PracticeQuestion
 import com.biosprint.app.ui.components.BioBadge
+import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.ScientificDiagramCard
-import com.biosprint.app.ui.theme.AmberAccent
-import com.biosprint.app.ui.theme.CoralError
-import com.biosprint.app.ui.theme.EmeraldPrimary
-import com.biosprint.app.ui.theme.SkyInfo
+import com.biosprint.app.ui.components.tactileClickable
+import com.biosprint.app.ui.theme.BioSprintTokens
+import com.biosprint.app.ui.theme.TabularNumsFeature
 import com.biosprint.app.ui.viewmodel.MainViewModel
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TopicDetailScreen(
     topicId: String,
@@ -83,9 +92,43 @@ fun TopicDetailScreen(
     val currentIndex = chapterTopics.indexOfFirst { it.id == topic.id }
     val nextTopic = chapterTopics.getOrNull(currentIndex + 1)
 
+    val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
+    val t = BioSprintTokens.colors
+
     val isCompleted = topic.id in stats.completedTopicIds
     val isBookmarked = topic.id in stats.bookmarkedTopicIds
+
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    // Reading text size state: 0 = Small, 1 = Medium, 2 = Large
+    var fontScaleIndex by remember { mutableIntStateOf(1) }
+    var showFontMenu by remember { mutableStateOf(false) }
+    val bodySize: TextUnit = when (fontScaleIndex) {
+        0 -> 15.sp
+        2 -> 18.sp
+        else -> 16.5.sp
+    }
+    val bodyLineHeight: TextUnit = when (fontScaleIndex) {
+        0 -> 25.sp
+        2 -> 30.sp
+        else -> 28.sp
+    }
+
+    val listState = rememberLazyListState()
+    val readingProgress by remember {
+        derivedStateOf {
+            val totalItems = listState.layoutInfo.totalItemsCount.coerceAtLeast(1)
+            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            ((lastVisible + 1).toFloat() / totalItems.toFloat()).coerceIn(0f, 1f)
+        }
+    }
+    val animatedProgress by animateFloatAsState(
+        targetValue = readingProgress,
+        animationSpec = tween(220),
+        label = "reading_progress"
+    )
 
     val enterTime = remember(topicId) { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(topicId) {
@@ -101,162 +144,208 @@ fun TopicDetailScreen(
     val selectedMcq = remember(topicId) { mutableStateMapOf<String, String>() }
     val revealedAnswers = remember(topicId) { mutableStateMapOf<String, Boolean>() }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = chapter?.let { "${it.number} · Topic ${topic.order}" } ?: "Quick Notes",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = topic.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { viewModel.toggleTopicBookmarked(topic.id) }) {
-                        Icon(
-                            imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                            contentDescription = "Bookmark",
-                            tint = if (isBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
-            )
-        }
-    ) { innerPadding ->
+    val frostedHeaderBg = if (t.isDark) Color(0xD9000000) else Color(0xE0F7F7F4)
+    val frostedFooterBg = if (t.isDark) Color(0xEB0E0E0E) else Color(0xE6FFFFFF)
+    val invertedBg = if (t.isDark) Color.White else Color(0xFF18181B)
+    val invertedFg = if (t.isDark) Color.Black else Color.White
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(t.canvas)
+    ) {
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = 20.dp,
+                end = 20.dp,
+                top = statusBarTop + 76.dp,
+                bottom = navBarBottom + 104.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            // 1-2. Title + Simple Intro
+            // Topic Header Block
             item {
-                Card(
-                    shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f))
-                ) {
-                    Column(modifier = Modifier.padding(18.dp)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            BioBadge(text = topic.difficulty)
-                            BioBadge(
-                                text = topic.readingTime,
-                                containerColor = MaterialTheme.colorScheme.surface,
-                                contentColor = MaterialTheme.colorScheme.onSurface
-                            )
-                            BioBadge(
-                                text = "${topic.questions.size} Practice Qs",
-                                containerColor = MaterialTheme.colorScheme.surface,
-                                contentColor = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                        Spacer(Modifier.height(10.dp))
-                        Text(topic.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.height(6.dp))
-                        Text(topic.intro, style = MaterialTheme.typography.bodyLarge)
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        BioBadge(text = topic.difficulty)
+                        BioBadge(
+                            text = topic.readingTime,
+                            containerColor = t.elevated,
+                            contentColor = t.textSecondary
+                        )
+                        BioBadge(
+                            text = "${topic.questions.size} Practice Qs",
+                            containerColor = t.accentTint,
+                            contentColor = t.accentLink
+                        )
                     }
-                }
-            }
-
-            // 3. Concise Line-by-Line Quick Notes
-            item {
-                SectionCard(title = "Quick Notes", accent = EmeraldPrimary) {
-                    topic.notes.forEachIndexed { idx, line ->
-                        Row(
-                            modifier = Modifier.padding(vertical = 5.dp),
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .padding(top = 3.dp)
-                                    .size(22.dp)
-                                    .clip(CircleShape)
-                                    .background(EmeraldPrimary.copy(alpha = 0.14f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = "${idx + 1}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = EmeraldPrimary
-                                )
-                            }
-                            Spacer(Modifier.width(10.dp))
-                            Text(line, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                        }
-                    }
-                }
-            }
-
-            // 5. Labelled Interactive Scientific Diagram
-            if (topic.diagramId != "none") {
-                item {
-                    ScientificDiagramCard(
-                        diagramId = topic.diagramId,
-                        title = topic.diagramTitle,
-                        caption = topic.diagramCaption
+                    Spacer(Modifier.height(14.dp))
+                    Text(
+                        text = topic.title,
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontSize = 26.sp,
+                            lineHeight = 32.sp,
+                            letterSpacing = (-0.52).sp
+                        ),
+                        color = t.textPrimary
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = topic.intro,
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            fontSize = bodySize,
+                            lineHeight = bodyLineHeight
+                        ),
+                        color = t.textSecondary
                     )
                 }
             }
 
-            // 4. Essential Concept Explanation
+            // Quick Notes (Emerald left accent bar)
             item {
-                SectionCard(title = "Understand the Concept", accent = SkyInfo) {
-                    Text(topic.conceptExplanation, style = MaterialTheme.typography.bodyMedium)
+                CalloutSectionCard(
+                    badge = "NCERT KEY CONCEPT",
+                    title = "Quick Notes",
+                    accent = t.accent,
+                    badgeBg = t.accentTint
+                ) {
+                    topic.notes.forEachIndexed { idx, line ->
+                        Row(
+                            modifier = Modifier.padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .padding(top = 4.dp)
+                                    .size(22.dp)
+                                    .clip(CircleShape)
+                                    .background(t.accentTint),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "${idx + 1}",
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontFeatureSettings = TabularNumsFeature
+                                    ),
+                                    color = t.accentLink
+                                )
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Text(
+                                text = line,
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    fontSize = bodySize,
+                                    lineHeight = bodyLineHeight
+                                ),
+                                color = t.textPrimary,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
                 }
             }
 
-            // 6. Important Definitions
+            // Scientific Diagram — soft muted light paper container in dark mode for crisp legibility
+            if (topic.diagramId != "none") {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(if (t.isDark) Color(0xFFF4F4F0) else t.card)
+                            .border(BorderStroke(1.dp, t.border), RoundedCornerShape(20.dp))
+                            .padding(if (t.isDark) 12.dp else 0.dp)
+                    ) {
+                        ScientificDiagramCard(
+                            diagramId = topic.diagramId,
+                            title = topic.diagramTitle,
+                            caption = topic.diagramCaption
+                        )
+                    }
+                }
+            }
+
+            // Understand the Concept (Violet accent)
+            item {
+                CalloutSectionCard(
+                    badge = "CONCEPT BREAKDOWN",
+                    title = "Understand the Concept",
+                    accent = t.chapterViolet,
+                    badgeBg = t.chapterVioletBg
+                ) {
+                    Text(
+                        text = topic.conceptExplanation,
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontSize = bodySize,
+                            lineHeight = bodyLineHeight
+                        ),
+                        color = t.textPrimary
+                    )
+                }
+            }
+
+            // Important Definitions (Emerald accent)
             if (topic.definitions.isNotEmpty()) {
                 item {
-                    SectionCard(title = "Important Definitions", accent = EmeraldPrimary) {
-                        topic.definitions.forEach { def ->
-                            Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                                Text(def.term, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                                Text(def.definition, style = MaterialTheme.typography.bodySmall)
+                    CalloutSectionCard(
+                        badge = "DEFINITIONS",
+                        title = "Important Definitions",
+                        accent = t.accent,
+                        badgeBg = t.accentTint
+                    ) {
+                        topic.definitions.forEachIndexed { idx, def ->
+                            Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                                Text(
+                                    text = def.term,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = t.accentLink
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = def.definition,
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        fontSize = bodySize,
+                                        lineHeight = bodyLineHeight
+                                    ),
+                                    color = t.textPrimary
+                                )
+                            }
+                            if (idx < topic.definitions.lastIndex) {
+                                HorizontalDivider(thickness = 1.dp, color = t.divider)
                             }
                         }
                     }
                 }
             }
 
-            // 7. Important Terminology Chips
+            // Key Terminology Chips
             if (topic.terminology.isNotEmpty()) {
                 item {
                     Column {
-                        Text("Key Terminology", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = "Key Terminology",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = t.textPrimary
+                        )
+                        Spacer(Modifier.height(10.dp))
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             topic.terminology.forEach { term ->
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = MaterialTheme.colorScheme.surface,
-                                    tonalElevation = 1.dp
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(t.elevated)
+                                        .border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp))
+                                        .padding(horizontal = 12.dp, vertical = 7.dp)
                                 ) {
                                     Text(
                                         text = term,
                                         style = MaterialTheme.typography.labelLarge,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                        color = t.textPrimary
                                     )
                                 }
                             }
@@ -265,67 +354,134 @@ fun TopicDetailScreen(
                 }
             }
 
-            // 8. Daily Life Examples
+            // Real-Life Examples (Amber accent)
             if (topic.dailyExamples.isNotEmpty()) {
                 item {
-                    SectionCard(title = "Real-Life Examples", accent = AmberAccent) {
+                    CalloutSectionCard(
+                        badge = "DAILY LIFE",
+                        title = "Real-Life Examples",
+                        accent = t.chapterAmber,
+                        badgeBg = t.chapterAmberBg
+                    ) {
                         topic.dailyExamples.forEach { ex ->
-                            Row(modifier = Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
-                                Icon(Icons.Rounded.Lightbulb, contentDescription = null, tint = AmberAccent, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(8.dp))
-                                Text(ex, style = MaterialTheme.typography.bodyMedium)
+                            Row(
+                                modifier = Modifier.padding(vertical = 5.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Lightbulb,
+                                    contentDescription = null,
+                                    tint = t.chapterAmber,
+                                    modifier = Modifier.padding(top = 3.dp).size(18.dp)
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Text(
+                                    text = ex,
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        fontSize = bodySize,
+                                        lineHeight = bodyLineHeight
+                                    ),
+                                    color = t.textPrimary,
+                                    modifier = Modifier.weight(1f)
+                                )
                             }
                         }
                     }
                 }
             }
 
-            // 9. Exam-Focused Key Points
+            // Exam-Focused Key Points (Amber Exam Tip)
             if (topic.examPoints.isNotEmpty()) {
                 item {
-                    SectionCard(title = "Exam-Focused Key Points", accent = EmeraldPrimary) {
+                    CalloutSectionCard(
+                        badge = "CBSE BOARD EXAM TIP",
+                        title = "Exam-Focused Key Points",
+                        accent = t.chapterAmber,
+                        badgeBg = t.chapterAmberBg
+                    ) {
                         topic.examPoints.forEach { pt ->
-                            Row(modifier = Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
-                                Icon(Icons.Rounded.Star, contentDescription = null, tint = EmeraldPrimary, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(8.dp))
-                                Text(pt, style = MaterialTheme.typography.bodyMedium)
+                            Row(
+                                modifier = Modifier.padding(vertical = 5.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.StarOutline,
+                                    contentDescription = null,
+                                    tint = t.chapterAmber,
+                                    modifier = Modifier.padding(top = 3.dp).size(18.dp)
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Text(
+                                    text = pt,
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        fontSize = bodySize,
+                                        lineHeight = bodyLineHeight
+                                    ),
+                                    color = t.textPrimary,
+                                    modifier = Modifier.weight(1f)
+                                )
                             }
                         }
                     }
                 }
             }
 
-            // 10. Common Student Mistakes
+            // Common Mistakes (Coral Error accent)
             if (topic.commonMistakes.isNotEmpty()) {
                 item {
-                    SectionCard(title = "Common Mistakes to Avoid", accent = CoralError) {
+                    CalloutSectionCard(
+                        badge = "AVOID THIS MISTAKE",
+                        title = "Common Mistakes",
+                        accent = t.error,
+                        badgeBg = t.errorBg
+                    ) {
                         topic.commonMistakes.forEach { mk ->
-                            Row(modifier = Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
-                                Icon(Icons.Rounded.Warning, contentDescription = null, tint = CoralError, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(8.dp))
-                                Text(mk, style = MaterialTheme.typography.bodyMedium)
+                            Row(
+                                modifier = Modifier.padding(vertical = 5.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.WarningAmber,
+                                    contentDescription = null,
+                                    tint = t.error,
+                                    modifier = Modifier.padding(top = 3.dp).size(18.dp)
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Text(
+                                    text = mk,
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        fontSize = bodySize,
+                                        lineHeight = bodyLineHeight
+                                    ),
+                                    color = t.textPrimary,
+                                    modifier = Modifier.weight(1f)
+                                )
                             }
                         }
                     }
                 }
             }
 
-            // 11-12. Topic-Specific Practice Questions (4-5 per topic)
+            // Practice Questions Header
             item {
-                Column {
+                Column(modifier = Modifier.padding(top = 6.dp)) {
                     Text(
                         text = "Topic Practice Questions (${topic.questions.size})",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontFeatureSettings = TabularNumsFeature
+                        ),
+                        color = t.textPrimary
                     )
+                    Spacer(Modifier.height(4.dp))
                     Text(
                         text = "Test what you just studied with instant feedback & explanations.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = t.textSecondary
                     )
                 }
             }
 
+            // Inline Topic Practice Questions
             items(topic.questions.size) { index ->
                 val q = topic.questions[index]
                 InlineTopicQuestionCard(
@@ -347,74 +503,314 @@ fun TopicDetailScreen(
                     onToggleSave = { viewModel.toggleSavedQuestion(q.id) }
                 )
             }
+        }
 
-            // Complete & Next Topic Actions
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(
-                        onClick = { viewModel.toggleTopicCompleted(topic.id) },
+        // Sticky Translucent Header + 2dp Reading Progress Bar
+        Column(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .background(frostedHeaderBg)
+                .padding(top = statusBarTop)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(60.dp)
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                // Circular back button
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .tactileClickable(onClick = onBack)
+                        .clip(CircleShape)
+                        .background(t.card)
+                        .border(BorderStroke(1.dp, t.border), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = "Back",
+                        tint = t.textPrimary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+
+                // Compact chapter pill
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(t.card)
+                        .border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp))
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    val chNum = chapter?.number?.replace("Chapter ", "Ch. ") ?: "Notes"
+                    val totalInCh = chapterTopics.size.coerceAtLeast(1)
+                    Text(
+                        text = "$chNum · Topic ${topic.order}/$totalInCh",
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontFeatureSettings = TabularNumsFeature
+                        ),
+                        color = t.textPrimary,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+
+                // Utility icons: Aa Text Size, Theme Toggle, Bookmark
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .tactileClickable { showFontMenu = true }
+                                .clip(CircleShape)
+                                .background(t.card)
+                                .border(BorderStroke(1.dp, t.border), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Aa",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = t.textPrimary
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = showFontMenu,
+                            onDismissRequest = { showFontMenu = false },
+                            containerColor = t.card
+                        ) {
+                            listOf("Small" to 0, "Medium" to 1, "Large" to 2).forEach { (label, idx) ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = if (fontScaleIndex == idx) "$label ✓" else label,
+                                            color = if (fontScaleIndex == idx) t.accentLink else t.textPrimary,
+                                            fontWeight = if (fontScaleIndex == idx) FontWeight.Bold else FontWeight.Normal
+                                        )
+                                    },
+                                    onClick = {
+                                        fontScaleIndex = idx
+                                        showFontMenu = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .height(52.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isCompleted) MaterialTheme.colorScheme.surfaceVariant else EmeraldPrimary,
-                            contentColor = if (isCompleted) MaterialTheme.colorScheme.onSurface else Color.White
-                        )
+                            .size(38.dp)
+                            .tactileClickable {
+                                val nextMode = if (t.isDark) "LIGHT" else "DARK"
+                                viewModel.updateSettings(settings.copy(themeMode = nextMode))
+                            }
+                            .clip(CircleShape)
+                            .background(t.card)
+                            .border(BorderStroke(1.dp, t.border), CircleShape),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.CheckCircle, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = if (isCompleted) "Completed ✓ (Tap to undo)" else "Mark Topic as Completed",
-                            fontWeight = FontWeight.Bold
+                        Icon(
+                            imageVector = if (t.isDark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                            contentDescription = "Toggle Theme",
+                            tint = t.textPrimary,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
 
-                    if (nextTopic != null) {
-                        OutlinedButton(
-                            onClick = { onNavigateTopic(nextTopic.id) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(50.dp),
-                            shape = RoundedCornerShape(16.dp)
-                        ) {
-                            Text("Next: ${nextTopic.title}", maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                            Spacer(Modifier.width(6.dp))
-                            Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null)
-                        }
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .tactileClickable { viewModel.toggleTopicBookmarked(topic.id) }
+                            .clip(CircleShape)
+                            .background(if (isBookmarked) t.accentTint else t.card)
+                            .border(BorderStroke(1.dp, if (isBookmarked) t.accent else t.border), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Outlined.BookmarkBorder,
+                            contentDescription = "Bookmark",
+                            tint = if (isBookmarked) t.accent else t.textPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
                 }
             }
 
-            item { Spacer(Modifier.height(12.dp)) }
+            // Ultra-slim 2dp emerald reading-progress bar
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(2.dp)
+                    .background(t.divider)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(animatedProgress)
+                        .height(2.dp)
+                        .background(t.accent)
+                )
+            }
+        }
+
+        // Sticky Frosted Bottom Action Bar
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .background(frostedFooterBg)
+                .navigationBarsPadding()
+        ) {
+            HorizontalDivider(thickness = 1.dp, color = t.navBorder)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Mark as Done toggle pill
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                        .tactileClickable { viewModel.toggleTopicCompleted(topic.id) }
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(if (isCompleted) t.accent else t.card)
+                        .border(BorderStroke(1.dp, if (isCompleted) t.accent else t.border), RoundedCornerShape(999.dp))
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = if (isCompleted) Icons.Rounded.Check else Icons.Outlined.CheckCircle,
+                        contentDescription = null,
+                        tint = if (isCompleted) {
+                            if (t.isDark) Color.Black else Color.White
+                        } else t.textPrimary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = if (isCompleted) "Done" else "Mark as Done",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isCompleted) {
+                            if (t.isDark) Color.Black else Color.White
+                        } else t.textPrimary,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+
+                // High-contrast inverted Next Topic pill
+                if (nextTopic != null) {
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .tactileClickable { onNavigateTopic(nextTopic.id) }
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(invertedBg)
+                            .padding(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Next Topic",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = invertedFg,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                            contentDescription = null,
+                            tint = invertedFg,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .tactileClickable(onClick = onBack)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(invertedBg)
+                            .padding(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Finish Chapter",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = invertedFg,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun SectionCard(
+private fun CalloutSectionCard(
+    badge: String,
     title: String,
     accent: Color,
+    badgeBg: Color,
     content: @Composable () -> Unit
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(1.dp)
+    val t = BioSprintTokens.colors
+    val shape = RoundedCornerShape(20.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(t.card, shape)
+            .border(BorderStroke(1.dp, t.border), shape)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .width(4.dp)
-                        .height(18.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(accent)
+        // 3dp left accent bar
+        Box(
+            modifier = Modifier
+                .width(3.dp)
+                .background(accent)
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 18.dp, vertical = 18.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(badgeBg)
+                    .padding(horizontal = 9.dp, vertical = 3.dp)
+            ) {
+                Text(
+                    text = badge,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                    color = accent,
+                    maxLines = 1,
+                    softWrap = false
                 )
-                Spacer(Modifier.width(8.dp))
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = t.textPrimary
+            )
             Spacer(Modifier.height(10.dp))
             content()
         }
@@ -432,13 +828,9 @@ private fun InlineTopicQuestionCard(
     onToggleReveal: () -> Unit,
     onToggleSave: () -> Unit
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(1.dp)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+    val t = BioSprintTokens.colors
+    BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
+        Column(modifier = Modifier.padding(18.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -448,80 +840,135 @@ private fun InlineTopicQuestionCard(
                     BioBadge(text = "Q$number · ${question.type.replace("_", " ")}")
                     BioBadge(
                         text = question.difficulty,
-                        containerColor = if (question.difficulty == "Medium") AmberAccent.copy(alpha = 0.16f) else EmeraldPrimary.copy(alpha = 0.14f),
-                        contentColor = if (question.difficulty == "Medium") AmberAccent else EmeraldPrimary
+                        containerColor = if (question.difficulty == "Medium") t.chapterAmberBg else t.accentTint,
+                        contentColor = if (question.difficulty == "Medium") t.chapterAmber else t.accentLink
                     )
                 }
-                IconButton(onClick = onToggleSave, modifier = Modifier.size(32.dp)) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .tactileClickable(onClick = onToggleSave)
+                        .clip(CircleShape)
+                        .background(if (isSaved) t.accentTint else Color.Transparent),
+                    contentAlignment = Alignment.Center
+                ) {
                     Icon(
-                        imageVector = if (isSaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                        imageVector = if (isSaved) Icons.Rounded.Bookmark else Icons.Outlined.BookmarkBorder,
                         contentDescription = "Save question",
-                        tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
+                        tint = if (isSaved) t.accent else t.textSecondary,
+                        modifier = Modifier.size(19.dp)
                     )
                 }
             }
 
-            Spacer(Modifier.height(8.dp))
-            Text(question.prompt, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = question.prompt,
+                style = MaterialTheme.typography.titleMedium,
+                color = t.textPrimary
+            )
 
             if (question.options.isNotEmpty()) {
-                Spacer(Modifier.height(10.dp))
-                question.options.forEach { option ->
-                    val isSelected = selectedOption == option
-                    val isAnswer = option == question.answer
-                    val bg = when {
-                        selectedOption != null && isAnswer -> EmeraldPrimary.copy(alpha = 0.18f)
-                        isSelected && !isAnswer -> CoralError.copy(alpha = 0.18f)
-                        else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
-                    }
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                            .clickable { onSelectOption(option) },
-                        shape = RoundedCornerShape(12.dp),
-                        color = bg
-                    ) {
-                        Text(
-                            text = option,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = if (isSelected || (selectedOption != null && isAnswer)) FontWeight.Bold else FontWeight.Normal,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
-                        )
+                Spacer(Modifier.height(12.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    question.options.forEachIndexed { optIdx, option ->
+                        val letter = ('A' + optIdx).toString()
+                        val isSelected = selectedOption == option
+                        val isAnswer = option == question.answer
+                        val borderColor = when {
+                            selectedOption != null && isAnswer -> t.accent
+                            isSelected && !isAnswer -> t.error
+                            else -> t.border
+                        }
+                        val bg = when {
+                            selectedOption != null && isAnswer -> t.accentTint
+                            isSelected && !isAnswer -> t.errorBg
+                            else -> t.elevated.copy(alpha = 0.55f)
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .tactileClickable(enabled = selectedOption == null) { onSelectOption(option) }
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(bg)
+                                .border(
+                                    BorderStroke(if (selectedOption != null && (isAnswer || isSelected)) 1.5.dp else 1.dp, borderColor),
+                                    RoundedCornerShape(16.dp)
+                                )
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(26.dp)
+                                    .clip(CircleShape)
+                                    .background(t.card),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = letter,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = t.textPrimary
+                                )
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Text(
+                                text = option,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = if (isSelected || (selectedOption != null && isAnswer)) FontWeight.SemiBold else FontWeight.Normal,
+                                color = t.textPrimary,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (selectedOption != null && isAnswer) {
+                                Icon(Icons.Rounded.Check, contentDescription = null, tint = t.accent, modifier = Modifier.size(18.dp))
+                            } else if (isSelected && !isAnswer) {
+                                Icon(Icons.Rounded.Close, contentDescription = null, tint = t.error, modifier = Modifier.size(18.dp))
+                            }
+                        }
                     }
                 }
             } else {
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(
-                    onClick = onToggleReveal,
-                    shape = RoundedCornerShape(10.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                Spacer(Modifier.height(12.dp))
+                Box(
+                    modifier = Modifier
+                        .height(44.dp)
+                        .tactileClickable(onClick = onToggleReveal)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(t.elevated)
+                        .border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp))
+                        .padding(horizontal = 18.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text(if (isRevealed) "Hide Answer" else "Show Answer & Explanation")
+                    Text(
+                        text = if (isRevealed) "Hide Answer" else "Show Answer & Explanation",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = t.textPrimary
+                    )
                 }
             }
 
             AnimatedVisibility(visible = isRevealed) {
-                Surface(
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
+                        .padding(top = 12.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(t.accentTint)
+                        .border(BorderStroke(1.dp, t.accent.copy(alpha = 0.25f)), RoundedCornerShape(16.dp))
+                        .padding(14.dp)
                 ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
+                    Column {
                         Text(
                             text = "Answer: ${question.answer}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            style = MaterialTheme.typography.labelLarge,
+                            color = t.accentLink,
+                            fontWeight = FontWeight.Bold
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = question.explanation,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            color = t.textPrimary
                         )
                     }
                 }

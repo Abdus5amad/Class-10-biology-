@@ -1,38 +1,44 @@
 package com.biosprint.app.ui.screens.practice
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -44,32 +50,47 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.biosprint.app.data.model.TestResultRecord
 import com.biosprint.app.ui.components.BioBadge
+import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.CircularProgressRing
 import com.biosprint.app.ui.components.ProgressBarLine
-import com.biosprint.app.ui.theme.CoralError
-import com.biosprint.app.ui.theme.EmeraldPrimary
+import com.biosprint.app.ui.components.tactileClickable
+import com.biosprint.app.ui.theme.BioSprintTokens
+import com.biosprint.app.ui.theme.TabularNumsFeature
 import com.biosprint.app.ui.viewmodel.MainViewModel
 import kotlinx.coroutines.delay
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuizScreen(
     viewModel: MainViewModel,
     onBack: () -> Unit
 ) {
     val session by viewModel.activeQuiz.collectAsState()
+    val stats by viewModel.stats.collectAsState()
+    val t = BioSprintTokens.colors
+
     val questions = session?.questions.orEmpty()
     val title = session?.title ?: "Practice Quiz"
     val timedMinutes = session?.timedMinutes ?: 0
+
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     var currentIndex by remember { mutableIntStateOf(0) }
     val answers = remember { mutableStateMapOf<String, String>() }
     var elapsedSeconds by remember { mutableIntStateOf(0) }
     var finished by remember { mutableStateOf(false) }
+    var showExitConfirm by remember { mutableStateOf(false) }
+
+    val invertedBg = if (t.isDark) Color.White else Color(0xFF18181B)
+    val invertedFg = if (t.isDark) Color.Black else Color.White
+    val frostedFooterBg = if (t.isDark) Color(0xEB0E0E0E) else Color(0xE6FFFFFF)
 
     LaunchedEffect(finished, questions.size) {
         if (!finished && questions.isNotEmpty()) {
@@ -87,7 +108,10 @@ fun QuizScreen(
         if (finished && questions.isNotEmpty()) {
             val correct = questions.count { answers[it.id] == it.answer }
             val wrong = questions.size - correct
-            val weak = questions.filter { answers[it.id] != it.answer }.mapNotNull { it.topicTitle.takeIf(String::isNotBlank) }.distinct()
+            val weak = questions
+                .filter { answers[it.id] != it.answer }
+                .mapNotNull { it.topicTitle.takeIf(String::isNotBlank) }
+                .distinct()
             viewModel.saveTestResult(
                 TestResultRecord(
                     title = title,
@@ -103,94 +127,98 @@ fun QuizScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        if (!finished && questions.isNotEmpty()) {
-                            Text("Question ${currentIndex + 1} of ${questions.size}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    if (!finished) {
-                        val remaining = if (timedMinutes > 0) (timedMinutes * 60 - elapsedSeconds).coerceAtLeast(0) else elapsedSeconds
-                        val mm = remaining / 60
-                        val ss = remaining % 60
-                        Surface(
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.padding(end = 12.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Rounded.Timer, contentDescription = null, modifier = Modifier.size(15.dp), tint = MaterialTheme.colorScheme.primary)
-                                Spacer(Modifier.width(4.dp))
-                                Text(String.format("%02d:%02d", mm, ss), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
-            )
-        }
-    ) { innerPadding ->
+    val handleExit: () -> Unit = {
+        if (!finished && answers.isNotEmpty()) showExitConfirm = true else onBack()
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(t.canvas)
+    ) {
         if (questions.isEmpty()) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                modifier = Modifier.fillMaxSize().padding(24.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("No questions available.")
-                Spacer(Modifier.height(12.dp))
-                Button(onClick = onBack) { Text("Go Back") }
+                Text("No questions available.", color = t.textSecondary)
+                Spacer(Modifier.height(16.dp))
+                Box(
+                    modifier = Modifier
+                        .height(48.dp)
+                        .tactileClickable(onClick = onBack)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(invertedBg)
+                        .padding(horizontal = 24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("Go Back", color = invertedFg, fontWeight = FontWeight.Bold)
+                }
             }
         } else if (finished) {
+            // --- RESULTS SUMMARY VIEW ---
             val correct = questions.count { answers[it.id] == it.answer }
             val wrong = questions.size - correct
             val accuracy = (correct * 100f / questions.size).toInt()
-            val weakTopics = questions.filter { answers[it.id] != it.answer }.mapNotNull { it.topicTitle.takeIf(String::isNotBlank) }.distinct()
+            val weakTopics = questions
+                .filter { answers[it.id] != it.answer }
+                .mapNotNull { it.topicTitle.takeIf(String::isNotBlank) }
+                .distinct()
 
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
-                    .padding(innerPadding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = 20.dp,
+                    end = 20.dp,
+                    top = statusBarTop + 20.dp,
+                    bottom = navBarBottom + 32.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 item {
-                    Card(
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                    ) {
+                    BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 28.dp) {
                         Column(
-                            modifier = Modifier.fillMaxWidth().padding(20.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(24.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             CircularProgressRing(
                                 progress = accuracy / 100f,
-                                size = 96.dp,
+                                size = 104.dp,
                                 strokeWidth = 10.dp,
-                                activeColor = if (accuracy >= 60) EmeraldPrimary else CoralError,
+                                activeColor = if (accuracy >= 60) t.accent else t.error,
                                 centerLabel = "$accuracy%"
                             )
-                            Spacer(Modifier.height(12.dp))
-                            Text("Test Complete!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.height(8.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                                Text("Correct: $correct", color = EmeraldPrimary, fontWeight = FontWeight.Bold)
-                                Text("Wrong: $wrong", color = CoralError, fontWeight = FontWeight.Bold)
-                                Text("Time: ${elapsedSeconds}s", color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+                            Spacer(Modifier.height(16.dp))
+                            Text(
+                                text = "Test Complete!",
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = t.textPrimary
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = title,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = t.textSecondary
+                            )
+                            Spacer(Modifier.height(20.dp))
+
+                            // 3-column stat strip
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .background(t.elevated)
+                                    .padding(vertical = 14.dp),
+                                horizontalArrangement = Arrangement.SpaceEvenly
+                            ) {
+                                ResultStat("Correct", "$correct", t.accentLink)
+                                ResultStat("Wrong", "$wrong", t.error)
+                                val mm = elapsedSeconds / 60
+                                val ss = elapsedSeconds % 60
+                                ResultStat("Time", String.format("%d:%02d", mm, ss), t.textPrimary)
                             }
                         }
                     }
@@ -198,15 +226,26 @@ fun QuizScreen(
 
                 if (weakTopics.isNotEmpty()) {
                     item {
-                        Card(
-                            shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(containerColor = CoralError.copy(alpha = 0.08f))
+                        BioCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            cornerRadius = 22.dp,
+                            containerColor = t.errorBg,
+                            borderColor = t.error.copy(alpha = 0.28f)
                         ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                Text("Topics to Revise", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = CoralError)
-                                Spacer(Modifier.height(6.dp))
-                                weakTopics.forEach { t ->
-                                    Text("• $t", style = MaterialTheme.typography.bodySmall)
+                            Column(modifier = Modifier.padding(18.dp)) {
+                                Text(
+                                    text = "Weak Topics to Revise",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = t.error
+                                )
+                                Spacer(Modifier.height(10.dp))
+                                weakTopics.forEach { topicName ->
+                                    Text(
+                                        text = "• $topicName",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = t.textPrimary,
+                                        modifier = Modifier.padding(vertical = 2.dp)
+                                    )
                                 }
                             }
                         }
@@ -214,139 +253,426 @@ fun QuizScreen(
                 }
 
                 item {
-                    Text("Detailed Explanations", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (wrong > 0) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(52.dp)
+                                    .tactileClickable {
+                                        viewModel.startMistakeReviewQuiz()
+                                        currentIndex = 0
+                                        answers.clear()
+                                        elapsedSeconds = 0
+                                        finished = false
+                                    }
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(invertedBg),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Review Mistakes",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = invertedFg
+                                )
+                            }
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(52.dp)
+                                .tactileClickable(onClick = onBack)
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(t.card)
+                                .border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp)),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Back to Practice",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = t.textPrimary
+                            )
+                        }
+                    }
+                }
+
+                item {
+                    Text(
+                        text = "Detailed Explanations",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = t.textPrimary,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
                 }
 
                 items(questions.size) { idx ->
                     val q = questions[idx]
                     val userAns = answers[q.id]
                     val isRight = userAns == q.answer
-                    Card(
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                    ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                BioBadge(
-                                    text = if (isRight) "Correct" else "Incorrect",
-                                    containerColor = if (isRight) EmeraldPrimary.copy(alpha = 0.14f) else CoralError.copy(alpha = 0.14f),
-                                    contentColor = if (isRight) EmeraldPrimary else CoralError
-                                )
-                            }
+                    BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            BioBadge(
+                                text = if (isRight) "Correct" else "Incorrect",
+                                containerColor = if (isRight) t.accentTint else t.errorBg,
+                                contentColor = if (isRight) t.accentLink else t.error
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Text(q.prompt, style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
                             Spacer(Modifier.height(6.dp))
-                            Text(q.prompt, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text(
+                                text = "Answer: ${q.answer}",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = t.accentLink
+                            )
                             Spacer(Modifier.height(4.dp))
-                            Text("Answer: ${q.answer}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = EmeraldPrimary)
-                            Text(q.explanation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                text = q.explanation,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = t.textSecondary
+                            )
                         }
-                    }
-                }
-
-                item {
-                    Button(
-                        onClick = onBack,
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth().height(52.dp)
-                    ) {
-                        Icon(Icons.Rounded.CheckCircle, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Done", fontWeight = FontWeight.Bold)
                     }
                 }
             }
         } else {
+            // --- ACTIVE QUIZ VIEW ---
             val q = questions[currentIndex]
             val selected = answers[q.id]
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
-                    .padding(innerPadding)
-                    .padding(16.dp)
-            ) {
-                ProgressBarLine(progress = (currentIndex + 1).toFloat() / questions.size.toFloat())
-                Spacer(Modifier.height(16.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    BioBadge(text = q.difficulty)
-                    if (q.topicTitle.isNotBlank()) {
-                        BioBadge(
-                            text = q.topicTitle,
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+            val isSaved = q.id in stats.savedQuestionIds
+
+            val remaining = if (timedMinutes > 0) (timedMinutes * 60 - elapsedSeconds).coerceAtLeast(0) else elapsedSeconds
+            val timerBg = when {
+                timedMinutes > 0 && remaining <= 60 -> t.errorBg
+                timedMinutes > 0 && remaining <= 180 -> t.chapterAmberBg
+                else -> t.elevated
+            }
+            val timerFg = when {
+                timedMinutes > 0 && remaining <= 60 -> t.error
+                timedMinutes > 0 && remaining <= 180 -> t.chapterAmber
+                else -> t.textPrimary
+            }
+
+            Column(modifier = Modifier.fillMaxSize()) {
+                // Focused Exam Header
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 20.dp, end = 20.dp, top = statusBarTop + 12.dp, bottom = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .tactileClickable(onClick = handleExit)
+                            .clip(CircleShape)
+                            .background(t.card)
+                            .border(BorderStroke(1.dp, t.border), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = "Exit",
+                            tint = t.textPrimary,
+                            modifier = Modifier.size(20.dp)
                         )
                     }
-                }
-                Spacer(Modifier.height(12.dp))
-                Text(q.prompt, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(18.dp))
 
-                q.options.forEach { option ->
-                    val isSel = selected == option
-                    val isAns = option == q.answer
-                    val bg = when {
-                        selected != null && isAns -> EmeraldPrimary.copy(alpha = 0.2f)
-                        isSel && !isAns -> CoralError.copy(alpha = 0.2f)
-                        else -> MaterialTheme.colorScheme.surface
-                    }
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 5.dp)
-                            .clickable(enabled = selected == null) {
-                                answers[q.id] = option
-                                viewModel.recordQuestionAttempt(q.id, option == q.answer)
-                            },
-                        shape = RoundedCornerShape(14.dp),
-                        color = bg,
-                        tonalElevation = 1.dp
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = option,
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = if (isSel || (selected != null && isAns)) FontWeight.Bold else FontWeight.Normal,
-                            modifier = Modifier.padding(16.dp)
+                            text = "Q ${currentIndex + 1} of ${questions.size}",
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontFeatureSettings = TabularNumsFeature
+                            ),
+                            color = t.textPrimary,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        ProgressBarLine(
+                            progress = (currentIndex + 1).toFloat() / questions.size.toFloat(),
+                            color = t.accent,
+                            height = 6.dp
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(timerBg)
+                            .border(BorderStroke(1.dp, timerFg.copy(alpha = 0.25f)), RoundedCornerShape(999.dp))
+                            .padding(horizontal = 10.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Timer,
+                            contentDescription = null,
+                            tint = timerFg,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = String.format("%02d:%02d", remaining / 60, remaining % 60),
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontFeatureSettings = TabularNumsFeature
+                            ),
+                            color = timerFg,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
 
-                AnimatedVisibility(visible = selected != null) {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
-                    ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Text("Explanation", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.height(4.dp))
-                            Text(q.explanation, style = MaterialTheme.typography.bodySmall)
+                // Scrollable Question + Options
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(
+                        start = 20.dp,
+                        end = 20.dp,
+                        top = 12.dp,
+                        bottom = 24.dp
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            BioBadge(text = "1 Mark · Board Pattern", containerColor = t.elevated, contentColor = t.textSecondary)
+                            BioBadge(text = q.difficulty, containerColor = t.accentTint, contentColor = t.accentLink)
+                        }
+                        Spacer(Modifier.height(14.dp))
+                        Text(
+                            text = q.prompt,
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontSize = 19.sp,
+                                lineHeight = 28.sp
+                            ),
+                            fontWeight = FontWeight.SemiBold,
+                            color = t.textPrimary
+                        )
+                        Spacer(Modifier.height(12.dp))
+                    }
+
+                    items(q.options.size) { optIdx ->
+                        val option = q.options[optIdx]
+                        val letter = ('A' + optIdx).toString()
+                        val isSel = selected == option
+                        val isAns = option == q.answer
+
+                        val borderColor = when {
+                            selected != null && isAns -> t.accent
+                            isSel && !isAns -> t.error
+                            else -> t.border
+                        }
+                        val bg = when {
+                            selected != null && isAns -> t.accentTint
+                            isSel && !isAns -> t.errorBg
+                            else -> t.card
+                        }
+                        val badgeBg = when {
+                            selected != null && isAns -> t.accent
+                            isSel && !isAns -> t.error
+                            else -> t.elevated
+                        }
+                        val badgeFg = when {
+                            selected != null && (isAns || isSel) -> if (t.isDark) Color.Black else Color.White
+                            else -> t.textPrimary
+                        }
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 56.dp)
+                                .tactileClickable(enabled = selected == null) {
+                                    answers[q.id] = option
+                                    viewModel.recordQuestionAttempt(q.id, option == q.answer)
+                                }
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(bg)
+                                .border(
+                                    BorderStroke(if (selected != null && (isAns || isSel)) 1.5.dp else 1.dp, borderColor),
+                                    RoundedCornerShape(20.dp)
+                                )
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(CircleShape)
+                                    .background(badgeBg),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = letter,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = badgeFg
+                                )
+                            }
+                            Spacer(Modifier.width(14.dp))
+                            Text(
+                                text = option,
+                                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+                                fontWeight = if (isSel || (selected != null && isAns)) FontWeight.SemiBold else FontWeight.Medium,
+                                color = t.textPrimary,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (selected != null && isAns) {
+                                Spacer(Modifier.width(8.dp))
+                                Icon(Icons.Rounded.Check, contentDescription = null, tint = t.accent, modifier = Modifier.size(20.dp))
+                            } else if (isSel && !isAns) {
+                                Spacer(Modifier.width(8.dp))
+                                Icon(Icons.Rounded.Close, contentDescription = null, tint = t.error, modifier = Modifier.size(20.dp))
+                            }
+                        }
+                    }
+
+                    item {
+                        AnimatedVisibility(visible = selected != null) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 8.dp)
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .background(t.accentTint)
+                                    .border(BorderStroke(1.dp, t.accent.copy(alpha = 0.25f)), RoundedCornerShape(20.dp))
+                                    .padding(16.dp)
+                            ) {
+                                Column {
+                                    Text(
+                                        text = "Why this is correct",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = t.accentLink,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(
+                                        text = q.explanation,
+                                        style = MaterialTheme.typography.bodySmall.copy(lineHeight = 20.sp),
+                                        color = t.textPrimary
+                                    )
+                                }
+                            }
                         }
                     }
                 }
 
-                Spacer(Modifier.weight(1f))
-
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                    if (currentIndex > 0) {
-                        OutlinedButton(
-                            onClick = { currentIndex-- },
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.weight(1f).height(52.dp)
-                        ) { Text("Previous") }
-                    }
-                    Button(
-                        onClick = {
-                            if (currentIndex < questions.lastIndex) currentIndex++ else finished = true
-                        },
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.weight(1f).height(52.dp)
+                // Sticky Bottom Quiz Footer
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(frostedFooterBg)
+                        .navigationBarsPadding()
+                ) {
+                    HorizontalDivider(thickness = 1.dp, color = t.navBorder)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            if (currentIndex < questions.lastIndex) "Next Question" else "Submit Test",
-                            fontWeight = FontWeight.Bold
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(50.dp)
+                                .tactileClickable { viewModel.toggleSavedQuestion(q.id) }
+                                .clip(CircleShape)
+                                .background(if (isSaved) t.accentTint else t.card)
+                                .border(BorderStroke(1.dp, if (isSaved) t.accent else t.border), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = if (isSaved) Icons.Rounded.Bookmark else Icons.Outlined.BookmarkBorder,
+                                contentDescription = "Bookmark question",
+                                tint = if (isSaved) t.accent else t.textPrimary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(50.dp)
+                                .tactileClickable {
+                                    if (currentIndex < questions.lastIndex) currentIndex++ else finished = true
+                                }
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(invertedBg),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = if (currentIndex < questions.lastIndex) "Next Question" else "Submit Test",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = invertedFg
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                contentDescription = null,
+                                tint = invertedFg,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                 }
             }
         }
+    }
+
+    if (showExitConfirm) {
+        AlertDialog(
+            onDismissRequest = { showExitConfirm = false },
+            containerColor = t.card,
+            titleContentColor = t.textPrimary,
+            textContentColor = t.textSecondary,
+            title = { Text("Leave test?") },
+            text = { Text("Your current test progress won't be saved if you exit now.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showExitConfirm = false
+                        onBack()
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = t.error)
+                ) { Text("Leave") }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showExitConfirm = false },
+                    colors = ButtonDefaults.textButtonColors(contentColor = t.textSecondary)
+                ) { Text("Stay") }
+            }
+        )
+    }
+}
+
+@Composable
+private fun ResultStat(label: String, value: String, valueColor: Color) {
+    val t = BioSprintTokens.colors
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontSize = 22.sp,
+                fontFeatureSettings = TabularNumsFeature
+            ),
+            fontWeight = FontWeight.Bold,
+            color = valueColor
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Normal,
+            color = t.textSecondary
+        )
     }
 }
