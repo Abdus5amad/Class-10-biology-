@@ -46,6 +46,11 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.biosprint.app.ui.components.tactileClickable
+import com.biosprint.app.ui.screens.ai.AiAnswerEvaluatorScreen
+import com.biosprint.app.ui.screens.ai.AiHubScreen
+import com.biosprint.app.ui.screens.ai.AiNumericalSolverScreen
+import com.biosprint.app.ui.screens.ai.AiStudyPlannerScreen
+import com.biosprint.app.ui.screens.ai.AiTutorScreen
 import com.biosprint.app.ui.screens.booster.ExamBoosterScreen
 import com.biosprint.app.ui.screens.chemistry.ChemistryBankScreen
 import com.biosprint.app.ui.screens.chemistry.ChemistryChapterScreen
@@ -176,7 +181,8 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                     onStartFullScienceMock = {
                         viewModel.startFullScienceMockTest()
                         navController.navigate(Routes.QUIZ_PLAYER)
-                    }
+                    },
+                    onOpenAiSuite = { navController.navigate(Routes.AI_HUB) }
                 )
             }
 
@@ -339,6 +345,11 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                 ChemistryHomeScreen(
                     viewModel = viewModel,
                     onSwitchToBiology = { navController.popBackStack(Routes.HOME, inclusive = false) },
+                    onSwitchToPhysics = {
+                        navController.navigate(Routes.PHYSICS_HOME) {
+                            popUpTo(Routes.HOME) { inclusive = false }
+                        }
+                    },
                     onOpenChapter = { navController.navigate(Routes.chemistryChapter(it)) },
                     onOpenTopic = { navController.navigate(Routes.chemistryTopic(it)) },
                     onOpenBank = { navController.navigate(Routes.CHEMISTRY_BANK) },
@@ -493,6 +504,26 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
             composable(Routes.PHYSICS_DIAGRAMS) {
                 PhysicsDiagramsScreen(onBack = { navController.popBackStack() })
             }
+
+            // --- AI Science Suite Routes ---
+            composable(Routes.AI_HUB) {
+                AiHubScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() },
+                    onOpenTutor = { navController.navigate(Routes.AI_TUTOR) },
+                    onOpenSolver = { navController.navigate(Routes.AI_SOLVER) },
+                    onOpenPlanner = { navController.navigate(Routes.AI_PLANNER) },
+                    onOpenEvaluator = { navController.navigate(Routes.AI_EVALUATOR) },
+                    onGenerateAiQuiz = {
+                        viewModel.startFullScienceMockTest()
+                        navController.navigate(Routes.QUIZ_PLAYER)
+                    }
+                )
+            }
+            composable(Routes.AI_TUTOR) { AiTutorScreen(viewModel = viewModel, onBack = { navController.popBackStack() }) }
+            composable(Routes.AI_SOLVER) { AiNumericalSolverScreen(onBack = { navController.popBackStack() }) }
+            composable(Routes.AI_PLANNER) { AiStudyPlannerScreen(viewModel = viewModel, onBack = { navController.popBackStack() }) }
+            composable(Routes.AI_EVALUATOR) { AiAnswerEvaluatorScreen(onBack = { navController.popBackStack() }) }
         }
 
         // Frosted minimalist floating-surface bottom navigation bar

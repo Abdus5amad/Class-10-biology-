@@ -41,6 +41,13 @@ object Routes {
     const val PHYSICS_TRICKS = "physics_tricks"
     const val PHYSICS_DIAGRAMS = "physics_diagrams"
 
+    // AI Science Suite routes
+    const val AI_HUB = "ai_hub"
+    const val AI_TUTOR = "ai_tutor"
+    const val AI_SOLVER = "ai_solver"
+    const val AI_PLANNER = "ai_planner"
+    const val AI_EVALUATOR = "ai_evaluator"
+
     fun chapterDetail(chapterId: String) = "chapter/$chapterId"
     fun topicDetail(topicId: String) = "topic/$topicId"
     fun chemistryChapter(chapterId: String) = "chemistry_chapter/$chapterId"

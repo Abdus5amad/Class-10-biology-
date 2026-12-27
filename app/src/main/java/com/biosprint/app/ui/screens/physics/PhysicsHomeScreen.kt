@@ -54,6 +54,7 @@ import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.CircularProgressRing
 import com.biosprint.app.ui.components.ProgressBarLine
 import com.biosprint.app.ui.components.SectionHeader
+import com.biosprint.app.ui.components.SubjectSelector
 import com.biosprint.app.ui.components.tactileClickable
 import com.biosprint.app.ui.theme.BioSprintTokens
 import com.biosprint.app.ui.theme.TabularNumsFeature
@@ -101,31 +102,20 @@ fun PhysicsHomeScreen(
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = statusBarTop + 14.dp, bottom = navBarBottom + 48.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        // 3-Way Subject Switcher + Settings Icon
+        // Unified equal-width Biology | Chemistry | Physics switcher + Settings Icon
         item {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Row(
-                    modifier = Modifier.weight(1f).padding(end = 10.dp).clip(RoundedCornerShape(999.dp)).background(t.elevated).padding(4.dp)
-                ) {
-                    Box(
-                        modifier = Modifier.weight(1f).height(34.dp).tactileClickable {
-                            viewModel.updateSettings(settings.copy(selectedSubject = "BIOLOGY"))
-                            onSwitchToBiology()
-                        }.clip(RoundedCornerShape(999.dp)),
-                        contentAlignment = Alignment.Center
-                    ) { Text("Bio", style = MaterialTheme.typography.labelMedium, color = t.textSecondary) }
-                    Box(
-                        modifier = Modifier.weight(1f).height(34.dp).tactileClickable {
-                            viewModel.updateSettings(settings.copy(selectedSubject = "CHEMISTRY"))
-                            onSwitchToChemistry()
-                        }.clip(RoundedCornerShape(999.dp)),
-                        contentAlignment = Alignment.Center
-                    ) { Text("Chem", style = MaterialTheme.typography.labelMedium, color = t.textSecondary) }
-                    Box(
-                        modifier = Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(999.dp)).background(physAccent),
-                        contentAlignment = Alignment.Center
-                    ) { Text("Phys", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = if (t.isDark) Color.Black else Color.White) }
-                }
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SubjectSelector(
+                    selectedSubject = "PHYSICS",
+                    onSelectSubject = { subj ->
+                        viewModel.updateSettings(settings.copy(selectedSubject = subj))
+                        when (subj) {
+                            "BIOLOGY" -> onSwitchToBiology()
+                            "CHEMISTRY" -> onSwitchToChemistry()
+                        }
+                    },
+                    modifier = Modifier.weight(1f)
+                )
                 Box(
                     modifier = Modifier.size(40.dp).tactileClickable(onClick = onOpenSettings).clip(CircleShape).background(t.card).border(BorderStroke(1.dp, t.border), CircleShape),
                     contentAlignment = Alignment.Center

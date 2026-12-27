@@ -1,0 +1,416 @@
+package com.biosprint.app.ui.screens.ai
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Calculate
+import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.biosprint.app.data.ai.AiTutorReply
+import com.biosprint.app.data.ai.AnswerEvaluation
+import com.biosprint.app.data.ai.BioSprintAiEngine
+import com.biosprint.app.data.ai.NumericalSolution
+import com.biosprint.app.ui.components.BioBadge
+import com.biosprint.app.ui.components.BioCard
+import com.biosprint.app.ui.components.tactileClickable
+import com.biosprint.app.ui.theme.BioSprintTokens
+import com.biosprint.app.ui.theme.TabularNumsFeature
+import com.biosprint.app.ui.viewmodel.MainViewModel
+
+@Composable
+fun AiHubScreen(
+    viewModel: MainViewModel,
+    onBack: () -> Unit,
+    onOpenTutor: () -> Unit,
+    onOpenSolver: () -> Unit,
+    onOpenPlanner: () -> Unit,
+    onOpenEvaluator: () -> Unit,
+    onGenerateAiQuiz: () -> Unit
+) {
+    val t = BioSprintTokens.colors
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    Column(modifier = Modifier.fillMaxSize().background(t.canvas)) {
+        AiHeader("AI Science Suite", "Offline-first smart tools · Zero API keys needed", statusBarTop, onBack)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = navBarBottom + 36.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            item {
+                BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp, containerColor = t.accentTint, borderColor = t.accent.copy(alpha = 0.28f)) {
+                    Text(
+                        text = "Privacy-First Local AI: Runs directly on your device using BioSprint's verified NCERT Biology, Chemistry & Physics data. No personal data leaves your phone.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = t.textPrimary,
+                        modifier = Modifier.padding(14.dp)
+                    )
+                }
+            }
+            item {
+                AiHubTile("AI Science Tutor", "Ask Biology, Chemistry or Physics · Explain Like I'm 10 mode", Icons.Outlined.AutoAwesome, t.accent, t.accentTint, onOpenTutor)
+            }
+            item {
+                AiHubTile("Numerical Solver", "Deterministic step-by-step calculator (Ohm, Power, Mirror, Lens)", Icons.Outlined.Calculate, t.chapterSky, t.chapterSkyBg, onOpenSolver)
+            }
+            item {
+                AiHubTile("Smart Study Planner", "Personalized daily plan from your real progress & mistakes", Icons.Outlined.CalendarToday, t.chapterAmber, t.chapterAmberBg, onOpenPlanner)
+            }
+            item {
+                AiHubTile("Written-Answer Evaluator", "Instant NCERT keyword check & estimated feedback", Icons.Outlined.EditNote, t.chapterViolet, t.chapterVioletBg, onOpenEvaluator)
+            }
+            item {
+                AiHubTile("AI Practice Quiz", "Generate a fresh 15-question mixed Science practice quiz", Icons.Outlined.Quiz, t.accent, t.accentTint, onGenerateAiQuiz)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AiHubTile(title: String, subtitle: String, icon: ImageVector, accent: Color, accentBg: Color, onClick: () -> Unit) {
+    val t = BioSprintTokens.colors
+    BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 24.dp, onClick = onClick) {
+        Row(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(modifier = Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(accentBg), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = accent, modifier = Modifier.size(22.dp))
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = t.textPrimary)
+                Spacer(Modifier.height(2.dp))
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = t.textSecondary)
+            }
+            Icon(Icons.Outlined.ChevronRight, null, tint = t.textTertiary, modifier = Modifier.size(20.dp))
+        }
+    }
+}
+
+@Composable
+fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
+    val t = BioSprintTokens.colors
+    val settings by viewModel.settings.collectAsState()
+    val isHindi = settings.language.contains("हिंदी") || settings.language.equals("Hindi", ignoreCase = true)
+    var input by remember { mutableStateOf("") }
+    var subject by remember { mutableStateOf("ALL") }
+    var eli10 by remember { mutableStateOf(false) }
+    val messages = remember { mutableStateListOf<Pair<String, AiTutorReply>>() }
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    fun send(text: String) {
+        if (text.isBlank()) return
+        val reply = BioSprintAiEngine.askTutor(text, subject, eli10, isHindi, viewModel)
+        messages.add(text to reply)
+        input = ""
+    }
+
+    Column(modifier = Modifier.fillMaxSize().background(t.canvas)) {
+        AiHeader("AI Science Tutor", "Grounded in verified BioSprint NCERT notes", statusBarTop, onBack)
+        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("ALL" to "All", "BIOLOGY" to "Biology", "CHEMISTRY" to "Chemistry", "PHYSICS" to "Physics").forEach { (k, label) ->
+                val active = subject == k
+                Box(modifier = Modifier.height(34.dp).tactileClickable { subject = k }.clip(RoundedCornerShape(999.dp)).background(if (active) t.accentTint else t.card).border(BorderStroke(1.dp, if (active) t.accent else t.border), RoundedCornerShape(999.dp)).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                    Text(label, style = MaterialTheme.typography.labelMedium, color = if (active) t.accentLink else t.textSecondary)
+                }
+            }
+        }
+        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("Explain Like I'm 10 mode", style = MaterialTheme.typography.labelLarge, color = t.textPrimary)
+            Switch(checked = eli10, onCheckedChange = { eli10 = it }, colors = SwitchDefaults.colors(checkedTrackColor = t.accent))
+        }
+
+        LazyColumn(modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (messages.isEmpty()) {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Try asking:", style = MaterialTheme.typography.labelLarge, color = t.textSecondary)
+                        listOf("What is photosynthesis?", "Explain Ohm's law", "What is a covalent bond?", "Why does the sky appear blue?").forEach { prompt ->
+                            BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 16.dp, onClick = { send(prompt) }) {
+                                Text(prompt, style = MaterialTheme.typography.bodyMedium, color = t.textPrimary, modifier = Modifier.padding(14.dp))
+                            }
+                        }
+                    }
+                }
+            }
+            items(messages) { (question, reply) ->
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        Box(modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(t.accent).padding(horizontal = 14.dp, vertical = 10.dp)) {
+                            Text(question, style = MaterialTheme.typography.bodyMedium, color = if (t.isDark) Color.Black else Color.White)
+                        }
+                    }
+                    BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            BioBadge(text = "${reply.subject} · AI Local", containerColor = t.accentTint, contentColor = t.accentLink)
+                            Spacer(Modifier.height(6.dp))
+                            Text(reply.title, style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
+                            Spacer(Modifier.height(6.dp))
+                            Text(reply.body, style = MaterialTheme.typography.bodyMedium, color = t.textPrimary)
+                            reply.formulaOrTip?.let {
+                                Spacer(Modifier.height(8.dp))
+                                Text("Key Tip / Formula: $it", style = MaterialTheme.typography.labelMedium, color = t.accentLink)
+                            }
+                            Spacer(Modifier.height(6.dp))
+                            Text(reply.sourceNote, style = MaterialTheme.typography.labelSmall, color = t.textTertiary)
+                        }
+                    }
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth().background(t.navBar).padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = navBarBottom + 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Box(modifier = Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(999.dp)).background(t.card).border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp)).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
+                if (input.isEmpty()) Text("Ask any Science question...", style = MaterialTheme.typography.bodyMedium, color = t.textTertiary)
+                BasicTextField(value = input, onValueChange = { input = it }, singleLine = true, textStyle = MaterialTheme.typography.bodyMedium.copy(color = t.textPrimary), cursorBrush = SolidColor(t.accent), modifier = Modifier.fillMaxWidth())
+            }
+            Box(modifier = Modifier.size(48.dp).tactileClickable { send(input) }.clip(CircleShape).background(t.accent), contentAlignment = Alignment.Center) {
+                Icon(Icons.AutoMirrored.Rounded.Send, "Send", tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(20.dp))
+            }
+        }
+    }
+}
+
+@Composable
+fun AiNumericalSolverScreen(onBack: () -> Unit) {
+    val t = BioSprintTokens.colors
+    val physAccent = if (t.isDark) Color(0xFF818CF8) else Color(0xFF4F46E5)
+    var mode by remember { mutableStateOf("OHM_I") }
+    var v1 by remember { mutableStateOf("12") }
+    var v2 by remember { mutableStateOf("4") }
+    var solution by remember { mutableStateOf<NumericalSolution?>(BioSprintAiEngine.solveDeterministic("OHM_I", "12", "4")) }
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    val modes = listOf(
+        Triple("OHM_I", "I = V/R", "Voltage V" to "Resistance Ω"),
+        Triple("OHM_V", "V = IR", "Current A" to "Resistance Ω"),
+        Triple("POWER", "P = VI", "Voltage V" to "Current A"),
+        Triple("CURRENT_Q", "I = Q/t", "Charge C" to "Time s"),
+        Triple("MIRROR_V", "Mirror v", "f (cm)" to "u (cm)"),
+        Triple("LENS_V", "Lens v", "f (cm)" to "u (cm)")
+    )
+    val labels = modes.first { it.first == mode }.third
+
+    Column(modifier = Modifier.fillMaxSize().background(t.canvas)) {
+        AiHeader("Numerical Solver", "Deterministic calculation engine — verified steps", statusBarTop, onBack)
+        LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = navBarBottom + 36.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            item {
+                Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    modes.forEach { (key, label, _) ->
+                        val active = mode == key
+                        Box(modifier = Modifier.height(36.dp).tactileClickable { mode = key; solution = BioSprintAiEngine.solveDeterministic(key, v1, v2) }.clip(RoundedCornerShape(999.dp)).background(if (active) physAccent else t.card).border(BorderStroke(1.dp, if (active) physAccent else t.border), RoundedCornerShape(999.dp)).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                            Text(label, style = MaterialTheme.typography.labelMedium, color = if (active) (if (t.isDark) Color.Black else Color.White) else t.textSecondary)
+                        }
+                    }
+                }
+            }
+            item {
+                BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
+                    Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        NumInputRow(labels.first, v1) { v1 = it }
+                        NumInputRow(labels.second, v2) { v2 = it }
+                        Box(modifier = Modifier.fillMaxWidth().height(48.dp).tactileClickable { solution = BioSprintAiEngine.solveDeterministic(mode, v1, v2) }.clip(RoundedCornerShape(999.dp)).background(physAccent), contentAlignment = Alignment.Center) {
+                            Text("Calculate & Verify Steps", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = if (t.isDark) Color.Black else Color.White)
+                        }
+                    }
+                }
+            }
+            solution?.let { sol ->
+                item {
+                    BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 24.dp) {
+                        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            BioBadge(text = "VERIFIED CALCULATION", containerColor = t.accentTint, contentColor = t.accentLink)
+                            Spacer(Modifier.height(4.dp))
+                            Text(sol.title, style = MaterialTheme.typography.titleMedium, color = t.textPrimary)
+                            Text("Given: ${sol.given}", style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = TabularNumsFeature), color = t.textSecondary)
+                            Text("Required: ${sol.required}", style = MaterialTheme.typography.bodyMedium, color = t.textSecondary)
+                            Text("Formula: ${sol.formula}", style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = TabularNumsFeature), color = physAccent)
+                            Text("Substitution: ${sol.substitution}", style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = TabularNumsFeature), color = t.textPrimary)
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), thickness = 1.dp, color = t.divider)
+                            Text("Final Answer: ${sol.result}", style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = TabularNumsFeature), color = t.accentLink)
+                            Text(sol.unitNote, style = MaterialTheme.typography.labelSmall, color = t.textTertiary)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NumInputRow(label: String, value: String, onValueChange: (String) -> Unit) {
+    val t = BioSprintTokens.colors
+    Column {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = t.textSecondary)
+        Spacer(Modifier.height(4.dp))
+        Box(modifier = Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(14.dp)).background(t.elevated).border(BorderStroke(1.dp, t.border), RoundedCornerShape(14.dp)).padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
+            BasicTextField(value = value, onValueChange = onValueChange, singleLine = true, textStyle = MaterialTheme.typography.titleSmall.copy(color = t.textPrimary, fontFeatureSettings = TabularNumsFeature), cursorBrush = SolidColor(t.accent), modifier = Modifier.fillMaxWidth())
+        }
+    }
+}
+
+@Composable
+fun AiStudyPlannerScreen(viewModel: MainViewModel, onBack: () -> Unit) {
+    val t = BioSprintTokens.colors
+    val tasks = remember { BioSprintAiEngine.buildDailyPlan(viewModel) }
+    val doneMap = remember { mutableStateMapOf<String, Boolean>() }
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    Column(modifier = Modifier.fillMaxSize().background(t.canvas)) {
+        AiHeader("Smart Study Planner", "Generated from your real progress & goal", statusBarTop, onBack)
+        LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = navBarBottom + 36.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(tasks, key = { it.id }) { task ->
+                val done = doneMap[task.id] == true
+                BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp, containerColor = if (done) t.accentTint else t.card, onClick = { doneMap[task.id] = !done }) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(modifier = Modifier.size(26.dp).clip(CircleShape).background(if (done) t.accent else Color.Transparent).border(BorderStroke(1.5.dp, if (done) t.accent else t.border), CircleShape), contentAlignment = Alignment.Center) {
+                            if (done) Icon(Icons.Rounded.Check, null, tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(16.dp))
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("${task.subject} · ${task.minutes} min", style = MaterialTheme.typography.labelSmall, color = t.accentLink)
+                            Text(task.title, style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
+                            Text(task.subtitle, style = MaterialTheme.typography.bodySmall, color = t.textSecondary)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun AiAnswerEvaluatorScreen(onBack: () -> Unit) {
+    val t = BioSprintTokens.colors
+    val samples = listOf(
+        Triple("What is photosynthesis?", listOf("sunlight", "chlorophyll", "glucose", "carbon dioxide", "oxygen"), "Plants make food using sunlight, chlorophyll, water, and CO2."),
+        Triple("State Ohm's Law.", listOf("potential difference", "current", "proportional", "temperature", "resistance"), "At constant temperature, V is directly proportional to I."),
+        Triple("What is a neutralisation reaction?", listOf("acid", "base", "salt", "water"), "Acid reacts with a base to form salt and water.")
+    )
+    var idx by remember { mutableStateOf(0) }
+    var text by remember { mutableStateOf("") }
+    var eval by remember { mutableStateOf<AnswerEvaluation?>(null) }
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    Column(modifier = Modifier.fillMaxSize().background(t.canvas)) {
+        AiHeader("Answer Evaluator", "Estimated keyword feedback (not official CBSE marks)", statusBarTop, onBack)
+        LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = navBarBottom + 36.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    samples.forEachIndexed { i, _ ->
+                        val active = idx == i
+                        Box(modifier = Modifier.height(34.dp).tactileClickable { idx = i; text = ""; eval = null }.clip(RoundedCornerShape(999.dp)).background(if (active) t.accentTint else t.card).border(BorderStroke(1.dp, if (active) t.accent else t.border), RoundedCornerShape(999.dp)).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                            Text("Q${i + 1}", style = MaterialTheme.typography.labelMedium, color = if (active) t.accentLink else t.textSecondary)
+                        }
+                    }
+                }
+            }
+            item {
+                BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Text(samples[idx].first, style = MaterialTheme.typography.titleMedium, color = t.textPrimary)
+                        Spacer(Modifier.height(12.dp))
+                        Box(modifier = Modifier.fillMaxWidth().height(110.dp).clip(RoundedCornerShape(16.dp)).background(t.elevated).border(BorderStroke(1.dp, t.border), RoundedCornerShape(16.dp)).padding(14.dp)) {
+                            if (text.isEmpty()) Text("Write your answer here...", style = MaterialTheme.typography.bodyMedium, color = t.textTertiary)
+                            BasicTextField(value = text, onValueChange = { text = it }, textStyle = MaterialTheme.typography.bodyMedium.copy(color = t.textPrimary), cursorBrush = SolidColor(t.accent), modifier = Modifier.fillMaxSize())
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        Box(modifier = Modifier.fillMaxWidth().height(48.dp).tactileClickable { eval = BioSprintAiEngine.evaluateAnswer(text, samples[idx].second) }.clip(RoundedCornerShape(999.dp)).background(t.accent), contentAlignment = Alignment.Center) {
+                            Text("Evaluate Answer", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = if (t.isDark) Color.Black else Color.White)
+                        }
+                    }
+                }
+            }
+            item {
+                AnimatedVisibility(visible = eval != null) {
+                    eval?.let { res ->
+                        BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp, containerColor = t.accentTint, borderColor = t.accent.copy(alpha = 0.25f)) {
+                            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(res.estimatedLabel, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = t.accentLink)
+                                Text(res.feedback, style = MaterialTheme.typography.bodySmall, color = t.textPrimary)
+                                if (res.matchedKeywords.isNotEmpty()) Text("Matched: ${res.matchedKeywords.joinToString(", ")}", style = MaterialTheme.typography.labelSmall, color = t.accentLink)
+                                if (res.missingKeywords.isNotEmpty()) Text("Missing: ${res.missingKeywords.joinToString(", ")}", style = MaterialTheme.typography.labelSmall, color = t.error)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AiHeader(title: String, subtitle: String, statusBarTop: Dp, onBack: () -> Unit) {
+    val t = BioSprintTokens.colors
+    Row(modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = statusBarTop + 14.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(modifier = Modifier.size(40.dp).tactileClickable(onClick = onBack).clip(CircleShape).background(t.card).border(BorderStroke(1.dp, t.border), CircleShape), contentAlignment = Alignment.Center) {
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = t.textPrimary, modifier = Modifier.size(20.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column {
+            Text(title, style = MaterialTheme.typography.headlineMedium, color = t.textPrimary)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = t.textSecondary)
+        }
+    }
+}

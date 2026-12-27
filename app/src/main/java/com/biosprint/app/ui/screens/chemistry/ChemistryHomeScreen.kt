@@ -53,6 +53,7 @@ import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.CircularProgressRing
 import com.biosprint.app.ui.components.ProgressBarLine
 import com.biosprint.app.ui.components.SectionHeader
+import com.biosprint.app.ui.components.SubjectSelector
 import com.biosprint.app.ui.components.tactileClickable
 import com.biosprint.app.ui.theme.BioSprintTokens
 import com.biosprint.app.ui.theme.TabularNumsFeature
@@ -62,6 +63,7 @@ import com.biosprint.app.ui.viewmodel.MainViewModel
 fun ChemistryHomeScreen(
     viewModel: MainViewModel,
     onSwitchToBiology: () -> Unit,
+    onSwitchToPhysics: () -> Unit,
     onOpenChapter: (String) -> Unit,
     onOpenTopic: (String) -> Unit,
     onOpenBank: () -> Unit,
@@ -104,55 +106,24 @@ fun ChemistryHomeScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        // Instant Subject Switcher + Settings Icon
+        // Unified equal-width Biology | Chemistry | Physics switcher + Settings icon
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 12.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(t.elevated)
-                        .padding(4.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(36.dp)
-                            .tactileClickable {
-                                viewModel.updateSettings(settings.copy(selectedSubject = "BIOLOGY"))
-                                onSwitchToBiology()
-                            }
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(Color.Transparent),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = if (isHindi) "जीव विज्ञान" else "Biology",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = t.textSecondary
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(36.dp)
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(chemAccent),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = if (isHindi) "रसायन विज्ञान" else "Chemistry",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = if (t.isDark) Color.Black else Color.White
-                        )
-                    }
-                }
+                SubjectSelector(
+                    selectedSubject = "CHEMISTRY",
+                    onSelectSubject = { subj ->
+                        viewModel.updateSettings(settings.copy(selectedSubject = subj))
+                        when (subj) {
+                            "BIOLOGY" -> onSwitchToBiology()
+                            "PHYSICS" -> onSwitchToPhysics()
+                        }
+                    },
+                    modifier = Modifier.weight(1f)
+                )
                 Box(
                     modifier = Modifier
                         .size(40.dp)
