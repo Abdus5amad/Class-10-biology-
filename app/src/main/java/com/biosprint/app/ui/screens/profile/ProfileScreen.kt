@@ -1,38 +1,40 @@
 package com.biosprint.app.ui.screens.profile
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.DeleteForever
-import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.Quiz
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,15 +49,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.BioSprintLogo
+import com.biosprint.app.ui.components.EmptyStateCard
 import com.biosprint.app.ui.components.MetricCard
 import com.biosprint.app.ui.components.SectionHeader
-import com.biosprint.app.ui.theme.AmberAccent
-import com.biosprint.app.ui.theme.CoralError
-import com.biosprint.app.ui.theme.EmeraldPrimary
-import com.biosprint.app.ui.theme.SkyInfo
-import com.biosprint.app.ui.theme.VioletAccent
+import com.biosprint.app.ui.components.tactileClickable
+import com.biosprint.app.ui.theme.BioSprintTokens
+import com.biosprint.app.ui.theme.TabularNumsFeature
 import com.biosprint.app.ui.viewmodel.MainViewModel
 
 @Composable
@@ -66,112 +69,283 @@ fun ProfileScreen(
 ) {
     val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
+    val t = BioSprintTokens.colors
     var showResetDialog by remember { mutableStateOf(false) }
 
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
     val totalStudyMins = (stats.totalStudySeconds / 60L).toInt()
+    val streakLabel = if (stats.currentStreakDays == 1) "1 day" else "${stats.currentStreakDays} days"
     val bookmarkedTopics = viewModel.allTopics.filter { it.id in stats.bookmarkedTopicIds }
     val mistakeQuestions = viewModel.allQuestions.filter { it.id in stats.mistakeQuestionIds }
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .background(t.canvas),
+        contentPadding = PaddingValues(
+            start = 20.dp,
+            end = 20.dp,
+            top = statusBarTop + 16.dp,
+            bottom = navBarBottom + 100.dp
+        ),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        // Profile Header
+        // Screen Title
         item {
-            Card(
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
+            Text(
+                text = "Profile",
+                style = MaterialTheme.typography.headlineMedium,
+                color = t.textPrimary
+            )
+        }
+
+        // Profile Header Card
+        item {
+            BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 24.dp) {
                 Row(
-                    modifier = Modifier.padding(18.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     BioSprintLogo(size = 56.dp)
-                    Spacer(Modifier.width(14.dp))
+                    Spacer(Modifier.width(16.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(settings.studentName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text(
-                            "Class 10 Biology · ${settings.selectedBoard}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = settings.studentName,
+                            style = MaterialTheme.typography.titleLarge,
+                            color = t.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
+                        Spacer(Modifier.height(2.dp))
                         Text(
-                            "Daily Goal: ${settings.dailyGoalMinutes} min/day",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.SemiBold
+                            text = "Class 10 Biology · ${settings.selectedBoard}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = t.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = "Daily Goal: ${settings.dailyGoalMinutes} min/day",
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontFeatureSettings = TabularNumsFeature
+                            ),
+                            color = t.accentLink
                         )
                     }
                 }
             }
         }
 
-        // Analytics Grid
+        // 2×3 Progress Stat Grid
         item {
-            SectionHeader(title = "Your Progress")
-            Spacer(Modifier.height(10.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MetricCard("Topics Done", "${stats.completedTopicIds.size}/${viewModel.allTopics.size}", Icons.Rounded.CheckCircle, EmeraldPrimary, Modifier.weight(1f))
-                MetricCard("Accuracy", "${stats.overallAccuracy}%", Icons.Rounded.Quiz, SkyInfo, Modifier.weight(1f))
+            Column {
+                SectionHeader(title = "Your Progress")
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    MetricCard(
+                        label = "Topics Done",
+                        value = "${stats.completedTopicIds.size}/${viewModel.allTopics.size}",
+                        icon = Icons.Outlined.CheckCircle,
+                        accent = t.accent,
+                        modifier = Modifier.weight(1f)
+                    )
+                    MetricCard(
+                        label = "Accuracy",
+                        value = "${stats.overallAccuracy}%",
+                        icon = Icons.Outlined.Quiz,
+                        accent = t.chapterSky,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    MetricCard(
+                        label = "Mastered Cards",
+                        value = "${stats.masteredFlashcardCount}",
+                        icon = Icons.Outlined.Style,
+                        accent = t.chapterViolet,
+                        modifier = Modifier.weight(1f)
+                    )
+                    MetricCard(
+                        label = "Streak",
+                        value = streakLabel,
+                        icon = Icons.Outlined.LocalFireDepartment,
+                        accent = t.chapterAmber,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    MetricCard(
+                        label = "Q Attempted",
+                        value = "${stats.totalQuestionsAttempted}",
+                        icon = Icons.Outlined.Quiz,
+                        accent = t.chapterEmerald,
+                        modifier = Modifier.weight(1f)
+                    )
+                    MetricCard(
+                        label = "Study Time",
+                        value = "${totalStudyMins}m",
+                        icon = Icons.Outlined.Schedule,
+                        accent = t.chapterSky,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
-            Spacer(Modifier.height(10.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MetricCard("Mastered Cards", "${stats.masteredFlashcardCount}", Icons.Rounded.Style, VioletAccent, Modifier.weight(1f))
-                MetricCard("Streak", "${stats.currentStreakDays} days", Icons.Rounded.LocalFireDepartment, AmberAccent, Modifier.weight(1f))
-            }
-            Spacer(Modifier.height(10.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MetricCard("Q Attempted", "${stats.totalQuestionsAttempted}", Icons.Rounded.Quiz, EmeraldPrimary, Modifier.weight(1f))
-                MetricCard("Study Time", "${totalStudyMins}m", Icons.Rounded.Schedule, SkyInfo, Modifier.weight(1f))
+        }
+
+        // Theme Switcher (AMOLED Dark / Warm Light / System)
+        item {
+            BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 24.dp) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(t.accentTint),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.DarkMode,
+                                contentDescription = null,
+                                tint = t.accent,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column {
+                            Text(
+                                text = "Appearance",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = t.textPrimary
+                            )
+                            Text(
+                                text = "AMOLED Dark or Warm Light reading mode",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = t.textSecondary
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(t.elevated)
+                            .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        listOf("DARK" to "Dark", "LIGHT" to "Warm Light", "SYSTEM" to "System").forEach { (mode, label) ->
+                            val selected = settings.themeMode == mode
+                            val bg by animateColorAsState(
+                                targetValue = if (selected) t.accent else t.elevated,
+                                animationSpec = tween(200),
+                                label = "theme_chip_bg"
+                            )
+                            val fg by animateColorAsState(
+                                targetValue = if (selected) {
+                                    if (t.isDark) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White
+                                } else t.textSecondary,
+                                animationSpec = tween(200),
+                                label = "theme_chip_fg"
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(44.dp)
+                                    .tactileClickable { viewModel.updateSettings(settings.copy(themeMode = mode)) }
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(bg),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    color = fg,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
 
         // Mistake Notebook
         item {
-            SectionHeader(
-                title = "Mistake Notebook (${mistakeQuestions.size})",
-                subtitle = "Incorrect answers saved automatically",
-                actionLabel = if (mistakeQuestions.isNotEmpty()) "Review" else null,
-                onAction = if (mistakeQuestions.isNotEmpty()) onStartMistakeReview else null
-            )
-            Spacer(Modifier.height(8.dp))
-            if (mistakeQuestions.isEmpty()) {
-                Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                ) {
-                    Text(
-                        "No mistakes yet — great job! Wrong quiz answers will appear here for quick revision.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(16.dp)
+            Column {
+                SectionHeader(
+                    title = "Mistake Notebook (${mistakeQuestions.size})",
+                    subtitle = "Incorrect answers saved automatically",
+                    actionLabel = if (mistakeQuestions.isNotEmpty()) "Review" else null,
+                    onAction = if (mistakeQuestions.isNotEmpty()) onStartMistakeReview else null
+                )
+                Spacer(Modifier.height(12.dp))
+                if (mistakeQuestions.isEmpty()) {
+                    EmptyStateCard(
+                        icon = Icons.Outlined.ErrorOutline,
+                        title = "No mistakes yet",
+                        message = "Wrong quiz answers will appear here automatically for quick revision."
                     )
-                }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    mistakeQuestions.take(5).forEach { q ->
-                        Card(
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(14.dp),
-                                verticalAlignment = Alignment.Top
-                            ) {
-                                Box(
-                                    modifier = Modifier.size(30.dp).clip(CircleShape).background(CoralError.copy(alpha = 0.14f)),
-                                    contentAlignment = Alignment.Center
+                } else {
+                    BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 24.dp) {
+                        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                            mistakeQuestions.take(5).forEachIndexed { idx, q ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 12.dp),
+                                    verticalAlignment = Alignment.Top
                                 ) {
-                                    Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = CoralError, modifier = Modifier.size(18.dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .size(32.dp)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(t.errorBg),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.ErrorOutline,
+                                            contentDescription = null,
+                                            tint = t.error,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                    Spacer(Modifier.width(12.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = q.prompt,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = t.textPrimary
+                                        )
+                                        Spacer(Modifier.height(3.dp))
+                                        Text(
+                                            text = "Correct: ${q.answer}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = t.accentLink,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
                                 }
-                                Spacer(Modifier.width(10.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(q.prompt, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                    Spacer(Modifier.height(3.dp))
-                                    Text("Correct: ${q.answer}", style = MaterialTheme.typography.bodySmall, color = EmeraldPrimary, fontWeight = FontWeight.SemiBold)
+                                if (idx < mistakeQuestions.take(5).lastIndex) {
+                                    HorizontalDivider(thickness = 1.dp, color = t.divider)
                                 }
                             }
                         }
@@ -182,63 +356,52 @@ fun ProfileScreen(
 
         // Bookmarked Topics
         item {
-            SectionHeader(title = "Bookmarked Topics (${bookmarkedTopics.size})")
-            Spacer(Modifier.height(8.dp))
-            if (bookmarkedTopics.isEmpty()) {
-                Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                ) {
-                    Text(
-                        "Tap the bookmark icon on any Quick Notes topic to save it here for offline exam revision.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(16.dp)
+            Column {
+                SectionHeader(title = "Bookmarked Topics (${bookmarkedTopics.size})")
+                Spacer(Modifier.height(12.dp))
+                if (bookmarkedTopics.isEmpty()) {
+                    EmptyStateCard(
+                        icon = Icons.Outlined.BookmarkBorder,
+                        title = "No bookmarks yet",
+                        message = "Tap the bookmark icon on any Quick Notes topic to save it here for offline revision."
                     )
-                }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    bookmarkedTopics.forEach { topic ->
-                        Card(
-                            modifier = Modifier.fillMaxWidth().clickable { onOpenTopic(topic.id) },
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Rounded.Bookmark, contentDescription = null, tint = AmberAccent)
-                                Spacer(Modifier.width(10.dp))
-                                Text(topic.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                                Icon(Icons.Rounded.ChevronRight, contentDescription = null)
+                } else {
+                    BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 24.dp) {
+                        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                            bookmarkedTopics.forEachIndexed { idx, topic ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(52.dp)
+                                        .tactileClickable { onOpenTopic(topic.id) },
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.BookmarkBorder,
+                                        contentDescription = null,
+                                        tint = t.chapterAmber,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Spacer(Modifier.width(12.dp))
+                                    Text(
+                                        text = topic.title,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = t.textPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Icon(
+                                        imageVector = Icons.Outlined.ChevronRight,
+                                        contentDescription = null,
+                                        tint = t.textTertiary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                                if (idx < bookmarkedTopics.lastIndex) {
+                                    HorizontalDivider(thickness = 1.dp, color = t.divider)
+                                }
                             }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Theme Settings
-        item {
-            Card(
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.DarkMode, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Appearance", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("LIGHT" to "Light", "DARK" to "Dark", "SYSTEM" to "System").forEach { (mode, label) ->
-                            FilterChip(
-                                selected = settings.themeMode == mode,
-                                onClick = { viewModel.updateSettings(settings.copy(themeMode = mode)) },
-                                label = { Text(label) }
-                            )
                         }
                     }
                 }
@@ -247,20 +410,37 @@ fun ProfileScreen(
 
         // Reset Progress
         item {
-            Card(
-                modifier = Modifier.fillMaxWidth().clickable { showResetDialog = true },
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = CoralError.copy(alpha = 0.08f))
+            BioCard(
+                modifier = Modifier.fillMaxWidth(),
+                cornerRadius = 22.dp,
+                containerColor = t.errorBg,
+                borderColor = t.error.copy(alpha = if (t.isDark) 0.28f else 0.20f),
+                onClick = { showResetDialog = true }
             ) {
                 Row(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(18.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Rounded.DeleteForever, contentDescription = null, tint = CoralError)
-                    Spacer(Modifier.width(10.dp))
+                    Icon(
+                        imageVector = Icons.Outlined.DeleteOutline,
+                        contentDescription = null,
+                        tint = t.error,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(Modifier.width(12.dp))
                     Column {
-                        Text("Reset Study Progress", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = CoralError)
-                        Text("Clear completed topics, scores, flashcards & mistakes", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            text = "Reset Study Progress",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = t.error
+                        )
+                        Text(
+                            text = "Clear completed topics, scores, flashcards & mistakes",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = t.textSecondary
+                        )
                     }
                 }
             }
@@ -268,10 +448,10 @@ fun ProfileScreen(
 
         item {
             Text(
-                text = "BioSprint v1.0.0 · Understand Biology. Remember Faster.",
+                text = "BioSprint · Understand Biology. Remember Faster.",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp, bottom = 16.dp)
+                color = t.textTertiary,
+                modifier = Modifier.padding(top = 4.dp)
             )
         }
     }
@@ -279,6 +459,9 @@ fun ProfileScreen(
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
+            containerColor = t.card,
+            titleContentColor = t.textPrimary,
+            textContentColor = t.textSecondary,
             title = { Text("Reset all progress?") },
             text = { Text("This clears completed topics, flashcard mastery, quiz history, bookmarks, and your mistake notebook. This cannot be undone.") },
             confirmButton = {
@@ -287,11 +470,14 @@ fun ProfileScreen(
                         viewModel.resetAllProgress()
                         showResetDialog = false
                     },
-                    colors = ButtonDefaults.textButtonColors(contentColor = CoralError)
+                    colors = ButtonDefaults.textButtonColors(contentColor = t.error)
                 ) { Text("Reset") }
             },
             dismissButton = {
-                TextButton(onClick = { showResetDialog = false }) { Text("Cancel") }
+                TextButton(
+                    onClick = { showResetDialog = false },
+                    colors = ButtonDefaults.textButtonColors(contentColor = t.textSecondary)
+                ) { Text("Cancel") }
             }
         )
     }

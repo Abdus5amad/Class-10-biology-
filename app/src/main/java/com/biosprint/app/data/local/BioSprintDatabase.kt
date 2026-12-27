@@ -73,7 +73,7 @@ class BioSprintDatabase(context: Context) :
         studentName = prefs.getString("student_name", "Student") ?: "Student",
         selectedBoard = prefs.getString("selected_board", "CBSE (NCERT)") ?: "CBSE (NCERT)",
         dailyGoalMinutes = prefs.getInt("daily_goal_minutes", 20),
-        themeMode = prefs.getString("theme_mode", "SYSTEM") ?: "SYSTEM",
+        themeMode = prefs.getString("theme_mode", "DARK") ?: "DARK",
         onboardingCompleted = prefs.getBoolean("onboarding_completed", false)
     )
 

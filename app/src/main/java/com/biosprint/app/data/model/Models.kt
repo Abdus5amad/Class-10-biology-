@@ -117,7 +117,7 @@ data class UserSettings(
     val studentName: String = "Student",
     val selectedBoard: String = "CBSE (NCERT)",
     val dailyGoalMinutes: Int = 20,
-    val themeMode: String = "SYSTEM", // LIGHT, DARK, SYSTEM
+    val themeMode: String = "DARK", // LIGHT, DARK, SYSTEM
     val onboardingCompleted: Boolean = false
 )
 

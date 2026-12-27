@@ -1,33 +1,33 @@
 package com.biosprint.app.ui.screens.practice
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.Quiz
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,15 +40,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.biosprint.app.ui.components.BioBadge
+import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.SectionHeader
-import com.biosprint.app.ui.components.chapterAccentColor
-import com.biosprint.app.ui.theme.CoralError
-import com.biosprint.app.ui.theme.EmeraldDark
-import com.biosprint.app.ui.theme.EmeraldPrimary
-import com.biosprint.app.ui.theme.SkyInfo
-import com.biosprint.app.ui.theme.VioletAccent
+import com.biosprint.app.ui.components.chapterAccentPair
+import com.biosprint.app.ui.components.tactileClickable
+import com.biosprint.app.ui.theme.BioSprintTokens
+import com.biosprint.app.ui.theme.TabularNumsFeature
 import com.biosprint.app.ui.viewmodel.MainViewModel
 
 @Composable
@@ -60,109 +60,200 @@ fun PracticeScreen(
     onOpenExamBooster: () -> Unit
 ) {
     val stats by viewModel.stats.collectAsState()
+    val t = BioSprintTokens.colors
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .background(t.canvas),
+        contentPadding = PaddingValues(
+            start = 20.dp,
+            end = 20.dp,
+            top = statusBarTop + 16.dp,
+            bottom = navBarBottom + 100.dp
+        ),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         item {
             Column {
-                Text("Practice & Tests", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text(
-                    "Timed mock exams, chapter quizzes & exam booster",
+                    text = "Practice & Tests",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = t.textPrimary
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Timed mock exams, chapter quizzes & exam booster",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = t.textSecondary
                 )
             }
         }
 
-        // Full Syllabus Timed Mock Test
+        // Theme-aware Full Syllabus Biology Mock Test Hero Card
         item {
+            val shape = RoundedCornerShape(28.dp)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(Brush.linearGradient(listOf(SkyInfo, Color(0xFF195891))))
-                    .clickable { onStartFullMock() }
+                    .tactileClickable { onStartFullMock() }
+                    .clip(shape)
+                    .background(Brush.linearGradient(listOf(t.mockStart, t.mockEnd)), shape)
+                    .then(
+                        if (t.mockBorder.alpha > 0f) {
+                            Modifier.border(BorderStroke(1.dp, t.mockBorder), shape)
+                        } else Modifier
+                    )
                     .padding(20.dp)
             ) {
                 Column {
-                    BioBadge(
-                        text = "TIMED MOCK EXAM",
-                        containerColor = Color.White.copy(alpha = 0.2f),
-                        contentColor = Color.White
-                    )
-                    Spacer(Modifier.height(10.dp))
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(Color.White.copy(alpha = 0.16f))
+                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                    ) {
+                        Text(
+                            text = "TIMED MOCK EXAM",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                    Spacer(Modifier.height(14.dp))
                     Text(
-                        "Full Syllabus Biology Mock Test",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
+                        text = "Full Syllabus Biology Mock Test",
+                        style = MaterialTheme.typography.headlineSmall,
                         color = Color.White
                     )
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(6.dp))
                     Text(
-                        "20 mixed MCQs · 20 minutes · Instant score, accuracy & weak topics",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.88f)
+                        text = "20 mixed MCQs · 20 min · Score, accuracy & weak topics",
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontFeatureSettings = TabularNumsFeature
+                        ),
+                        color = Color.White.copy(alpha = 0.85f)
                     )
-                    Spacer(Modifier.height(14.dp))
-                    Button(
-                        onClick = onStartFullMock,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = SkyInfo),
-                        shape = RoundedCornerShape(12.dp)
+                    Spacer(Modifier.height(18.dp))
+                    Row(
+                        modifier = Modifier
+                            .tactileClickable { onStartFullMock() }
+                            .height(44.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(t.mockCtaBg)
+                            .padding(horizontal = 18.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Rounded.Timer, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(
+                            imageVector = Icons.Outlined.Timer,
+                            contentDescription = null,
+                            tint = t.mockCtaText,
+                            modifier = Modifier.size(18.dp)
+                        )
                         Spacer(Modifier.width(6.dp))
-                        Text("Start Mock Test", fontWeight = FontWeight.Bold)
+                        Text(
+                            text = "Start Mock Test",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = t.mockCtaText,
+                            maxLines = 1,
+                            softWrap = false
+                        )
                     }
                 }
             }
         }
 
-        // Booster & Mistake Review
+        // Balanced 2-column action row
         item {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Card(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable { onOpenExamBooster() },
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                BioCard(
+                    modifier = Modifier.weight(1f),
+                    cornerRadius = 22.dp,
+                    onClick = onOpenExamBooster
                 ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
+                    Column(modifier = Modifier.padding(16.dp)) {
                         Box(
-                            modifier = Modifier.size(38.dp).clip(CircleShape).background(VioletAccent.copy(alpha = 0.14f)),
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(t.chapterVioletBg),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = VioletAccent)
+                            Icon(
+                                imageVector = Icons.Outlined.AutoAwesome,
+                                contentDescription = null,
+                                tint = t.chapterViolet,
+                                modifier = Modifier.size(20.dp)
+                            )
                         }
-                        Spacer(Modifier.height(10.dp))
-                        Text("Exam Booster", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                        Text("Differences & Q&A", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            text = "Exam Booster",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = t.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = "Differences & Q&A",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Normal,
+                            color = t.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
 
                 val hasMistakes = stats.mistakeQuestionIds.isNotEmpty()
-                Card(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable(enabled = hasMistakes) { onStartMistakeReview() },
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                BioCard(
+                    modifier = Modifier.weight(1f),
+                    cornerRadius = 22.dp,
+                    containerColor = if (hasMistakes) t.card else t.elevated.copy(alpha = 0.65f),
+                    onClick = if (hasMistakes) onStartMistakeReview else null
                 ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
+                    Column(modifier = Modifier.padding(16.dp)) {
                         Box(
-                            modifier = Modifier.size(38.dp).clip(CircleShape).background(CoralError.copy(alpha = 0.14f)),
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(if (hasMistakes) t.errorBg else t.elevated),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = CoralError)
+                            Icon(
+                                imageVector = Icons.Outlined.ErrorOutline,
+                                contentDescription = null,
+                                tint = if (hasMistakes) t.error else t.textTertiary,
+                                modifier = Modifier.size(20.dp)
+                            )
                         }
-                        Spacer(Modifier.height(10.dp))
-                        Text("Retry Mistakes", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                        Text("${stats.mistakeQuestionIds.size} saved wrong Qs", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            text = "Retry Mistakes",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = if (hasMistakes) t.textPrimary else t.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = "${stats.mistakeQuestionIds.size} saved wrong Qs",
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontFeatureSettings = TabularNumsFeature
+                            ),
+                            fontWeight = FontWeight.Normal,
+                            color = if (hasMistakes) t.textSecondary else t.textTertiary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
             }
@@ -172,32 +263,59 @@ fun PracticeScreen(
         item { SectionHeader(title = "Chapter-wise Tests") }
 
         items(viewModel.chapters, key = { it.id }) { chapter ->
-            val accent = chapterAccentColor(chapter.accentColor)
+            val (accent, accentBg) = chapterAccentPair(chapter.accentColor)
             val mcqCount = viewModel.getTopicsForChapter(chapter.id).flatMap { it.questions }.count { it.options.isNotEmpty() }
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onStartChapterQuiz(chapter.id) },
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(1.dp)
+
+            BioCard(
+                modifier = Modifier.fillMaxWidth(),
+                cornerRadius = 22.dp,
+                onClick = { onStartChapterQuiz(chapter.id) }
             ) {
                 Row(
-                    modifier = Modifier.padding(14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
-                        modifier = Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(accent.copy(alpha = 0.14f)),
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(accentBg),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.Quiz, contentDescription = null, tint = accent)
+                        Icon(
+                            imageVector = Icons.Outlined.Quiz,
+                            contentDescription = null,
+                            tint = accent,
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(chapter.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text("$mcqCount MCQs · Timed 10 min", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            text = chapter.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = t.textPrimary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = "$mcqCount MCQs · Timed 10 min",
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontFeatureSettings = TabularNumsFeature
+                            ),
+                            color = t.textSecondary
+                        )
                     }
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.Outlined.ChevronRight,
+                        contentDescription = null,
+                        tint = t.textTertiary,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
         }
@@ -206,28 +324,39 @@ fun PracticeScreen(
         if (stats.testResults.isNotEmpty()) {
             item { SectionHeader(title = "Recent Test Results") }
             items(stats.testResults.take(5)) { res ->
-                Card(
+                BioCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    cornerRadius = 20.dp
                 ) {
                     Row(
-                        modifier = Modifier.padding(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(res.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                             Text(
-                                "${res.correctCount}/${res.totalQuestions} correct · ${res.timeTakenSeconds}s",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                text = res.title,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = t.textPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = "${res.correctCount}/${res.totalQuestions} correct · ${res.timeTakenSeconds}s",
+                                style = MaterialTheme.typography.bodySmall.copy(
+                                    fontFeatureSettings = TabularNumsFeature
+                                ),
+                                color = t.textSecondary
                             )
                         }
+                        val passed = res.accuracyPercent >= 70
                         BioBadge(
                             text = "${res.accuracyPercent}%",
-                            containerColor = if (res.accuracyPercent >= 70) EmeraldPrimary.copy(alpha = 0.15f) else CoralError.copy(alpha = 0.15f),
-                            contentColor = if (res.accuracyPercent >= 70) EmeraldDark else CoralError
+                            containerColor = if (passed) t.accentTint else t.errorBg,
+                            contentColor = if (passed) t.accentLink else t.error
                         )
                     }
                 }

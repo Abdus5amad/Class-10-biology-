@@ -1,28 +1,43 @@
 package com.biosprint.app.ui.navigation
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -30,6 +45,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.biosprint.app.ui.components.tactileClickable
 import com.biosprint.app.ui.screens.booster.ExamBoosterScreen
 import com.biosprint.app.ui.screens.flashcards.FlashcardStudyScreen
 import com.biosprint.app.ui.screens.flashcards.FlashcardsScreen
@@ -42,20 +58,22 @@ import com.biosprint.app.ui.screens.practice.PracticeScreen
 import com.biosprint.app.ui.screens.practice.QuizScreen
 import com.biosprint.app.ui.screens.profile.ProfileScreen
 import com.biosprint.app.ui.screens.splash.SplashScreen
+import com.biosprint.app.ui.theme.BioSprintTokens
 import com.biosprint.app.ui.viewmodel.MainViewModel
 
 private data class BottomNavItem(
     val route: String,
     val label: String,
-    val icon: ImageVector
+    val inactiveIcon: ImageVector,
+    val activeIcon: ImageVector
 )
 
 private val bottomNavItems = listOf(
-    BottomNavItem(Routes.HOME, "Home", Icons.Rounded.Home),
-    BottomNavItem(Routes.QUICK_NOTES, "Notes", Icons.Rounded.MenuBook),
-    BottomNavItem(Routes.FLASHCARDS, "Cards", Icons.Rounded.Style),
-    BottomNavItem(Routes.PRACTICE, "Practice", Icons.Rounded.Quiz),
-    BottomNavItem(Routes.PROFILE, "Profile", Icons.Rounded.Person)
+    BottomNavItem(Routes.HOME, "Home", Icons.Outlined.Home, Icons.Rounded.Home),
+    BottomNavItem(Routes.QUICK_NOTES, "Notes", Icons.Outlined.MenuBook, Icons.Rounded.MenuBook),
+    BottomNavItem(Routes.FLASHCARDS, "Cards", Icons.Outlined.Style, Icons.Rounded.Style),
+    BottomNavItem(Routes.PRACTICE, "Practice", Icons.Outlined.Quiz, Icons.Rounded.Quiz),
+    BottomNavItem(Routes.PROFILE, "Profile", Icons.Outlined.Person, Icons.Rounded.Person)
 )
 
 @Composable
@@ -64,6 +82,7 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
     val settings by viewModel.settings.collectAsState()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+    val t = BioSprintTokens.colors
 
     val showBottomBar = currentRoute in bottomNavItems.map { it.route }
 
@@ -75,197 +94,222 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
         }
     }
 
-    Scaffold(
-        bottomBar = {
-            if (showBottomBar) {
-                NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 4.dp
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(t.canvas)
+    ) {
+        NavHost(
+            navController = navController,
+            startDestination = Routes.SPLASH
+        ) {
+            composable(Routes.SPLASH) {
+                SplashScreen(
+                    onFinished = {
+                        val next = if (settings.onboardingCompleted) Routes.HOME else Routes.ONBOARDING
+                        navController.navigate(next) {
+                            popUpTo(Routes.SPLASH) { inclusive = true }
+                        }
+                    }
+                )
+            }
+
+            composable(Routes.ONBOARDING) {
+                OnboardingScreen(
+                    onComplete = { name, board, goal ->
+                        viewModel.completeOnboarding(name, board, goal)
+                        navController.navigate(Routes.HOME) {
+                            popUpTo(Routes.ONBOARDING) { inclusive = true }
+                        }
+                    }
+                )
+            }
+
+            composable(Routes.HOME) {
+                HomeScreen(
+                    viewModel = viewModel,
+                    onOpenChapter = { navController.navigate(Routes.chapterDetail(it)) },
+                    onOpenTopic = { navController.navigate(Routes.topicDetail(it)) },
+                    onOpenQuickNotes = { navigateTab(Routes.QUICK_NOTES) },
+                    onOpenFlashcards = { navigateTab(Routes.FLASHCARDS) },
+                    onStartDailyChallenge = {
+                        viewModel.startFlashcardDeck(
+                            "Daily 10-Card Challenge",
+                            viewModel.allFlashcards.shuffled().take(10)
+                        )
+                        navController.navigate(Routes.FLASHCARD_STUDY)
+                    },
+                    onOpenPractice = { navigateTab(Routes.PRACTICE) },
+                    onOpenExamBooster = { navController.navigate(Routes.EXAM_BOOSTER) },
+                    onOpenProfile = { navigateTab(Routes.PROFILE) }
+                )
+            }
+
+            composable(Routes.QUICK_NOTES) {
+                QuickNotesScreen(
+                    viewModel = viewModel,
+                    onOpenChapter = { navController.navigate(Routes.chapterDetail(it)) },
+                    onOpenTopic = { navController.navigate(Routes.topicDetail(it)) }
+                )
+            }
+
+            composable(
+                route = Routes.CHAPTER_DETAIL,
+                arguments = listOf(navArgument("chapterId") { type = NavType.StringType })
+            ) { entry ->
+                val chapterId = entry.arguments?.getString("chapterId") ?: return@composable
+                ChapterDetailScreen(
+                    chapterId = chapterId,
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() },
+                    onOpenTopic = { navController.navigate(Routes.topicDetail(it)) },
+                    onStartChapterQuiz = { id ->
+                        viewModel.startChapterQuiz(id)
+                        navController.navigate(Routes.QUIZ_PLAYER)
+                    },
+                    onStartChapterFlashcards = { id ->
+                        val ch = viewModel.getChapter(id)
+                        viewModel.startFlashcardDeck(
+                            ch?.title ?: "Chapter Cards",
+                            viewModel.getFlashcardsForChapter(id)
+                        )
+                        navController.navigate(Routes.FLASHCARD_STUDY)
+                    }
+                )
+            }
+
+            composable(
+                route = Routes.TOPIC_DETAIL,
+                arguments = listOf(navArgument("topicId") { type = NavType.StringType })
+            ) { entry ->
+                val topicId = entry.arguments?.getString("topicId") ?: return@composable
+                TopicDetailScreen(
+                    topicId = topicId,
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() },
+                    onNavigateTopic = { nextId ->
+                        navController.navigate(Routes.topicDetail(nextId)) {
+                            popUpTo(Routes.TOPIC_DETAIL) { inclusive = true }
+                        }
+                    }
+                )
+            }
+
+            composable(Routes.FLASHCARDS) {
+                FlashcardsScreen(
+                    viewModel = viewModel,
+                    onOpenDeck = { title, cards ->
+                        viewModel.startFlashcardDeck(title, cards)
+                        navController.navigate(Routes.FLASHCARD_STUDY)
+                    }
+                )
+            }
+
+            composable(Routes.FLASHCARD_STUDY) {
+                FlashcardStudyScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.PRACTICE) {
+                PracticeScreen(
+                    viewModel = viewModel,
+                    onStartFullMock = {
+                        viewModel.startFullMockTest()
+                        navController.navigate(Routes.QUIZ_PLAYER)
+                    },
+                    onStartChapterQuiz = { id ->
+                        viewModel.startChapterQuiz(id)
+                        navController.navigate(Routes.QUIZ_PLAYER)
+                    },
+                    onStartMistakeReview = {
+                        viewModel.startMistakeReviewQuiz()
+                        navController.navigate(Routes.QUIZ_PLAYER)
+                    },
+                    onOpenExamBooster = { navController.navigate(Routes.EXAM_BOOSTER) }
+                )
+            }
+
+            composable(Routes.QUIZ_PLAYER) {
+                QuizScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.EXAM_BOOSTER) {
+                ExamBoosterScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.PROFILE) {
+                ProfileScreen(
+                    viewModel = viewModel,
+                    onOpenTopic = { navController.navigate(Routes.topicDetail(it)) },
+                    onStartMistakeReview = {
+                        viewModel.startMistakeReviewQuiz()
+                        navController.navigate(Routes.QUIZ_PLAYER)
+                    }
+                )
+            }
+        }
+
+        // Frosted minimalist floating-surface bottom navigation bar
+        if (showBottomBar) {
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .background(t.navBar)
+                    .navigationBarsPadding()
+            ) {
+                HorizontalDivider(thickness = 1.dp, color = t.navBorder)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(64.dp)
+                        .padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     bottomNavItems.forEach { item ->
                         val selected = currentRoute == item.route
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = { navigateTab(item.route) },
-                            icon = { Icon(item.icon, contentDescription = item.label) },
-                            label = {
-                                Text(
-                                    text = item.label,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                    maxLines = 1
-                                )
-                            },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                indicatorColor = MaterialTheme.colorScheme.primaryContainer
-                            )
+                        val tint by animateColorAsState(
+                            targetValue = if (selected) t.accent else t.textTertiary,
+                            animationSpec = tween(180),
+                            label = "nav_tint"
                         )
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(52.dp)
+                                .tactileClickable { navigateTab(item.route) },
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = if (selected) item.activeIcon else item.inactiveIcon,
+                                contentDescription = item.label,
+                                tint = tint,
+                                modifier = Modifier.size(22.dp)
+                            )
+                            Spacer(Modifier.height(3.dp))
+                            Text(
+                                text = item.label,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 11.sp,
+                                    letterSpacing = 0.sp
+                                ),
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                color = tint,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
                     }
-                }
-            }
-        }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(bottom = if (showBottomBar) innerPadding.calculateBottomPadding() else 0.dp)
-        ) {
-            NavHost(
-                navController = navController,
-                startDestination = Routes.SPLASH
-            ) {
-                composable(Routes.SPLASH) {
-                    SplashScreen(
-                        onFinished = {
-                            val next = if (settings.onboardingCompleted) Routes.HOME else Routes.ONBOARDING
-                            navController.navigate(next) {
-                                popUpTo(Routes.SPLASH) { inclusive = true }
-                            }
-                        }
-                    )
-                }
-
-                composable(Routes.ONBOARDING) {
-                    OnboardingScreen(
-                        onComplete = { name, board, goal ->
-                            viewModel.completeOnboarding(name, board, goal)
-                            navController.navigate(Routes.HOME) {
-                                popUpTo(Routes.ONBOARDING) { inclusive = true }
-                            }
-                        }
-                    )
-                }
-
-                composable(Routes.HOME) {
-                    HomeScreen(
-                        viewModel = viewModel,
-                        onOpenChapter = { navController.navigate(Routes.chapterDetail(it)) },
-                        onOpenTopic = { navController.navigate(Routes.topicDetail(it)) },
-                        onOpenQuickNotes = { navigateTab(Routes.QUICK_NOTES) },
-                        onOpenFlashcards = { navigateTab(Routes.FLASHCARDS) },
-                        onStartDailyChallenge = {
-                            viewModel.startFlashcardDeck(
-                                "Daily 10-Card Challenge",
-                                viewModel.allFlashcards.shuffled().take(10)
-                            )
-                            navController.navigate(Routes.FLASHCARD_STUDY)
-                        },
-                        onOpenPractice = { navigateTab(Routes.PRACTICE) },
-                        onOpenExamBooster = { navController.navigate(Routes.EXAM_BOOSTER) },
-                        onOpenProfile = { navigateTab(Routes.PROFILE) }
-                    )
-                }
-
-                composable(Routes.QUICK_NOTES) {
-                    QuickNotesScreen(
-                        viewModel = viewModel,
-                        onOpenChapter = { navController.navigate(Routes.chapterDetail(it)) },
-                        onOpenTopic = { navController.navigate(Routes.topicDetail(it)) }
-                    )
-                }
-
-                composable(
-                    route = Routes.CHAPTER_DETAIL,
-                    arguments = listOf(navArgument("chapterId") { type = NavType.StringType })
-                ) { entry ->
-                    val chapterId = entry.arguments?.getString("chapterId") ?: return@composable
-                    ChapterDetailScreen(
-                        chapterId = chapterId,
-                        viewModel = viewModel,
-                        onBack = { navController.popBackStack() },
-                        onOpenTopic = { navController.navigate(Routes.topicDetail(it)) },
-                        onStartChapterQuiz = { id ->
-                            viewModel.startChapterQuiz(id)
-                            navController.navigate(Routes.QUIZ_PLAYER)
-                        },
-                        onStartChapterFlashcards = { id ->
-                            val ch = viewModel.getChapter(id)
-                            viewModel.startFlashcardDeck(
-                                ch?.title ?: "Chapter Cards",
-                                viewModel.getFlashcardsForChapter(id)
-                            )
-                            navController.navigate(Routes.FLASHCARD_STUDY)
-                        }
-                    )
-                }
-
-                composable(
-                    route = Routes.TOPIC_DETAIL,
-                    arguments = listOf(navArgument("topicId") { type = NavType.StringType })
-                ) { entry ->
-                    val topicId = entry.arguments?.getString("topicId") ?: return@composable
-                    TopicDetailScreen(
-                        topicId = topicId,
-                        viewModel = viewModel,
-                        onBack = { navController.popBackStack() },
-                        onNavigateTopic = { nextId ->
-                            navController.navigate(Routes.topicDetail(nextId)) {
-                                popUpTo(Routes.TOPIC_DETAIL) { inclusive = true }
-                            }
-                        }
-                    )
-                }
-
-                composable(Routes.FLASHCARDS) {
-                    FlashcardsScreen(
-                        viewModel = viewModel,
-                        onOpenDeck = { title, cards ->
-                            viewModel.startFlashcardDeck(title, cards)
-                            navController.navigate(Routes.FLASHCARD_STUDY)
-                        }
-                    )
-                }
-
-                composable(Routes.FLASHCARD_STUDY) {
-                    FlashcardStudyScreen(
-                        viewModel = viewModel,
-                        onBack = { navController.popBackStack() }
-                    )
-                }
-
-                composable(Routes.PRACTICE) {
-                    PracticeScreen(
-                        viewModel = viewModel,
-                        onStartFullMock = {
-                            viewModel.startFullMockTest()
-                            navController.navigate(Routes.QUIZ_PLAYER)
-                        },
-                        onStartChapterQuiz = { id ->
-                            viewModel.startChapterQuiz(id)
-                            navController.navigate(Routes.QUIZ_PLAYER)
-                        },
-                        onStartMistakeReview = {
-                            viewModel.startMistakeReviewQuiz()
-                            navController.navigate(Routes.QUIZ_PLAYER)
-                        },
-                        onOpenExamBooster = { navController.navigate(Routes.EXAM_BOOSTER) }
-                    )
-                }
-
-                composable(Routes.QUIZ_PLAYER) {
-                    QuizScreen(
-                        viewModel = viewModel,
-                        onBack = { navController.popBackStack() }
-                    )
-                }
-
-                composable(Routes.EXAM_BOOSTER) {
-                    ExamBoosterScreen(
-                        viewModel = viewModel,
-                        onBack = { navController.popBackStack() }
-                    )
-                }
-
-                composable(Routes.PROFILE) {
-                    ProfileScreen(
-                        viewModel = viewModel,
-                        onOpenTopic = { navController.navigate(Routes.topicDetail(it)) },
-                        onStartMistakeReview = {
-                            viewModel.startMistakeReviewQuiz()
-                            navController.navigate(Routes.QUIZ_PLAYER)
-                        }
-                    )
                 }
             }
         }

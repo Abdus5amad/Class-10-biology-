@@ -1,41 +1,39 @@
 package com.biosprint.app.ui.screens.home
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Quiz
-import androidx.compose.material.icons.rounded.Style
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -49,17 +47,16 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.CircularProgressRing
 import com.biosprint.app.ui.components.OfflineReadyPill
 import com.biosprint.app.ui.components.ProgressBarLine
 import com.biosprint.app.ui.components.SectionHeader
-import com.biosprint.app.ui.components.chapterAccentColor
-import com.biosprint.app.ui.theme.AmberAccent
-import com.biosprint.app.ui.theme.CoralError
-import com.biosprint.app.ui.theme.EmeraldDark
-import com.biosprint.app.ui.theme.EmeraldPrimary
-import com.biosprint.app.ui.theme.SkyInfo
-import com.biosprint.app.ui.theme.VioletAccent
+import com.biosprint.app.ui.components.chapterAccentPair
+import com.biosprint.app.ui.components.tactileClickable
+import com.biosprint.app.ui.theme.BioSprintTokens
+import com.biosprint.app.ui.theme.TabularNumsFeature
 import com.biosprint.app.ui.viewmodel.MainViewModel
 import java.util.Calendar
 
@@ -77,6 +74,10 @@ fun HomeScreen(
 ) {
     val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
+    val t = BioSprintTokens.colors
+
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     val greeting = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
         in 0..11 -> "Good morning"
@@ -97,31 +98,40 @@ fun HomeScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+            .background(t.canvas),
+        contentPadding = PaddingValues(
+            start = 20.dp,
+            end = 20.dp,
+            top = statusBarTop + 16.dp,
+            bottom = navBarBottom + 100.dp
+        ),
+        verticalArrangement = Arrangement.spacedBy(22.dp)
     ) {
         // Header
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.Top
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                     Text(
                         text = "$greeting, ${settings.studentName}",
                         style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold
+                        color = t.textPrimary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
-                    Spacer(Modifier.height(2.dp))
+                    Spacer(Modifier.height(4.dp))
                     Text(
                         text = "Class 10 Biology · ${settings.selectedBoard}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = t.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
-                OfflineReadyPill()
+                OfflineReadyPill(modifier = Modifier.padding(top = 4.dp))
             }
         }
 
@@ -132,13 +142,13 @@ fun HomeScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
+                        .tactileClickable { onOpenTopic(continueTopic.id) }
+                        .clip(RoundedCornerShape(28.dp))
                         .background(
                             Brush.linearGradient(
-                                colors = listOf(Color(0xFF1DB978), EmeraldPrimary, EmeraldDark)
+                                colors = listOf(t.heroStart, t.heroEnd)
                             )
                         )
-                        .clickable { onOpenTopic(continueTopic.id) }
                         .padding(20.dp)
                 ) {
                     Column {
@@ -147,72 +157,102 @@ fun HomeScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Surface(
-                                color = Color.White.copy(alpha = 0.2f),
-                                shape = RoundedCornerShape(99.dp)
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(Color.White.copy(alpha = 0.18f))
+                                    .padding(horizontal = 10.dp, vertical = 5.dp)
                             ) {
                                 Text(
                                     text = "CONTINUE LEARNING",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = Color.White,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(Color.White.copy(alpha = 0.18f))
+                                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Icon(
-                                    Icons.Rounded.LocalFireDepartment,
+                                    imageVector = Icons.Rounded.LocalFireDepartment,
                                     contentDescription = "Streak",
-                                    tint = Color(0xFFFFD166),
-                                    modifier = Modifier.size(18.dp)
+                                    tint = Color(0xFFFDE047),
+                                    modifier = Modifier.size(14.dp)
                                 )
-                                Spacer(Modifier.width(3.dp))
+                                Spacer(Modifier.width(4.dp))
                                 Text(
                                     text = "${stats.currentStreakDays}d streak",
-                                    style = MaterialTheme.typography.labelLarge,
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontFeatureSettings = TabularNumsFeature
+                                    ),
                                     color = Color.White,
-                                    fontWeight = FontWeight.Bold
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
-                        Spacer(Modifier.height(14.dp))
+
+                        Spacer(Modifier.height(16.dp))
                         Text(
                             text = chapter?.let { "${it.number}: ${it.title}" } ?: "Class 10 Biology",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.85f)
+                            color = Color.White.copy(alpha = 0.84f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = continueTopic.title,
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.headlineSmall.copy(fontSize = 21.sp, lineHeight = 26.sp),
                             color = Color.White,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Spacer(Modifier.height(14.dp))
+
+                        Spacer(Modifier.height(18.dp))
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = "${continueTopic.readingTime} · ${continueTopic.questions.size} questions",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.9f)
-                            )
-                            Button(
-                                onClick = { onOpenTopic(continueTopic.id) },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color.White,
-                                    contentColor = EmeraldDark
+                                text = "${continueTopic.readingTime} · ${continueTopic.questions.size} Qs",
+                                style = MaterialTheme.typography.bodySmall.copy(
+                                    fontFeatureSettings = TabularNumsFeature
                                 ),
-                                shape = RoundedCornerShape(12.dp),
-                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                                color = Color.White.copy(alpha = 0.88f),
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .tactileClickable { onOpenTopic(continueTopic.id) }
+                                    .height(44.dp)
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(t.heroCtaBg)
+                                    .padding(horizontal = 18.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(
+                                    imageVector = Icons.Rounded.PlayArrow,
+                                    contentDescription = null,
+                                    tint = t.heroCtaText,
+                                    modifier = Modifier.size(18.dp)
+                                )
                                 Spacer(Modifier.width(4.dp))
-                                Text("Resume", fontWeight = FontWeight.Bold)
+                                Text(
+                                    text = "Resume",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = t.heroCtaText,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
                             }
                         }
                     }
@@ -220,65 +260,95 @@ fun HomeScreen(
             }
         }
 
-        // Daily Goal & Overall Progress Row
+        // Daily Goal & Syllabus Cards — identical height, clean single-line counters
         item {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Max),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Card(
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    elevation = CardDefaults.cardElevation(1.dp)
+                BioCard(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    cornerRadius = 24.dp
                 ) {
                     Row(
-                        modifier = Modifier.padding(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         CircularProgressRing(
                             progress = goalProgress,
-                            size = 54.dp,
+                            size = 52.dp,
                             strokeWidth = 6.dp,
-                            activeColor = AmberAccent,
+                            activeColor = t.chapterAmber,
                             centerLabel = "${(goalProgress * 100).toInt()}%"
                         )
-                        Spacer(Modifier.width(10.dp))
-                        Column {
-                            Text("Daily Goal", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "$todayMinutes / ${settings.dailyGoalMinutes} min",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                text = "Daily Goal",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = t.textPrimary,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = "$todayMinutes/${settings.dailyGoalMinutes} min",
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontFeatureSettings = TabularNumsFeature
+                                ),
+                                fontWeight = FontWeight.Medium,
+                                color = t.textSecondary,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
                 }
 
-                Card(
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    elevation = CardDefaults.cardElevation(1.dp)
+                BioCard(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    cornerRadius = 24.dp
                 ) {
                     Row(
-                        modifier = Modifier.padding(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         CircularProgressRing(
                             progress = overallProgress,
-                            size = 54.dp,
+                            size = 52.dp,
                             strokeWidth = 6.dp,
-                            activeColor = EmeraldPrimary,
+                            activeColor = t.accent,
                             centerLabel = "${(overallProgress * 100).toInt()}%"
                         )
-                        Spacer(Modifier.width(10.dp))
-                        Column {
-                            Text("Syllabus", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "$completedTopics / $totalTopics topics",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                text = "Syllabus",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = t.textPrimary,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = "$completedTopics/$totalTopics topics",
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontFeatureSettings = TabularNumsFeature
+                                ),
+                                fontWeight = FontWeight.Medium,
+                                color = t.textSecondary,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -286,110 +356,135 @@ fun HomeScreen(
             }
         }
 
-        // Quick Access Tiles
+        // Quick Access — clean 2×2 grid matching Flashcards (zero truncation)
         item {
-            SectionHeader(title = "Quick Access")
-            Spacer(Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                QuickTile(
-                    title = "Exam Booster",
-                    icon = Icons.Rounded.AutoAwesome,
-                    accent = VioletAccent,
-                    modifier = Modifier.weight(1f),
-                    onClick = onOpenExamBooster
-                )
-                QuickTile(
-                    title = "Daily 10 Cards",
-                    icon = Icons.Rounded.Style,
-                    accent = SkyInfo,
-                    modifier = Modifier.weight(1f),
-                    onClick = onStartDailyChallenge
-                )
-                QuickTile(
-                    title = "Mistakes (${stats.mistakeQuestionIds.size})",
-                    icon = Icons.Rounded.ErrorOutline,
-                    accent = CoralError,
-                    modifier = Modifier.weight(1f),
-                    onClick = onOpenProfile
-                )
-                QuickTile(
-                    title = "Bookmarks",
-                    icon = Icons.Rounded.Bookmark,
-                    accent = AmberAccent,
-                    modifier = Modifier.weight(1f),
-                    onClick = onOpenProfile
-                )
+            Column {
+                SectionHeader(title = "Quick Access")
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    QuickAccessCard(
+                        title = "Exam Booster",
+                        subtitle = "Differences & Q&A",
+                        icon = Icons.Outlined.AutoAwesome,
+                        accent = t.chapterViolet,
+                        accentBg = t.chapterVioletBg,
+                        modifier = Modifier.weight(1f),
+                        onClick = onOpenExamBooster
+                    )
+                    QuickAccessCard(
+                        title = "Daily 10 Cards",
+                        subtitle = "Active recall",
+                        icon = Icons.Outlined.Style,
+                        accent = t.chapterSky,
+                        accentBg = t.chapterSkyBg,
+                        modifier = Modifier.weight(1f),
+                        onClick = onStartDailyChallenge
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    QuickAccessCard(
+                        title = "Mistakes (${stats.mistakeQuestionIds.size})",
+                        subtitle = "Review wrong Qs",
+                        icon = Icons.Outlined.ErrorOutline,
+                        accent = t.error,
+                        accentBg = t.errorBg,
+                        modifier = Modifier.weight(1f),
+                        onClick = onOpenProfile
+                    )
+                    QuickAccessCard(
+                        title = "Bookmarks",
+                        subtitle = "${stats.bookmarkedTopicIds.size} saved topics",
+                        icon = Icons.Outlined.BookmarkBorder,
+                        accent = t.chapterAmber,
+                        accentBg = t.chapterAmberBg,
+                        modifier = Modifier.weight(1f),
+                        onClick = onOpenProfile
+                    )
+                }
             }
         }
 
         // Chapter Progress Cards
         item {
-            SectionHeader(
-                title = "Chapters",
-                subtitle = "NCERT Class 10 Science — Biology",
-                actionLabel = "All Notes",
-                onAction = onOpenQuickNotes
-            )
-            Spacer(Modifier.height(10.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                viewModel.chapters.forEach { chapter ->
-                    val accent = chapterAccentColor(chapter.accentColor)
-                    val done = viewModel.chapterCompletedCount(chapter.id)
-                    val total = viewModel.getTopicsForChapter(chapter.id).size
-                    val prog = if (total == 0) 0f else done.toFloat() / total.toFloat()
+            Column {
+                SectionHeader(
+                    title = "Chapters",
+                    subtitle = "NCERT Class 10 Science — Biology",
+                    actionLabel = "All Notes",
+                    onAction = onOpenQuickNotes
+                )
+                Spacer(Modifier.height(12.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    viewModel.chapters.forEach { chapter ->
+                        val (accent, accentBg) = chapterAccentPair(chapter.accentColor)
+                        val done = viewModel.chapterCompletedCount(chapter.id)
+                        val total = viewModel.getTopicsForChapter(chapter.id).size
+                        val prog = if (total == 0) 0f else done.toFloat() / total.toFloat()
 
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onOpenChapter(chapter.id) },
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        elevation = CardDefaults.cardElevation(1.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                        BioCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            cornerRadius = 24.dp,
+                            onClick = { onOpenChapter(chapter.id) }
                         ) {
-                            Box(
+                            Row(
                                 modifier = Modifier
-                                    .size(46.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(accent.copy(alpha = 0.14f)),
-                                contentAlignment = Alignment.Center
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = chapter.number.removePrefix("Chapter "),
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = accent
+                                Box(
+                                    modifier = Modifier
+                                        .size(44.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(accentBg),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = chapter.number.removePrefix("Chapter "),
+                                        style = MaterialTheme.typography.titleMedium.copy(
+                                            fontFeatureSettings = TabularNumsFeature
+                                        ),
+                                        fontWeight = FontWeight.Bold,
+                                        color = accent
+                                    )
+                                }
+                                Spacer(Modifier.width(14.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = chapter.title,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = t.textPrimary,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Spacer(Modifier.height(2.dp))
+                                    Text(
+                                        text = "$done/$total topics · ${chapter.estimatedMinutes} min",
+                                        style = MaterialTheme.typography.bodySmall.copy(
+                                            fontFeatureSettings = TabularNumsFeature
+                                        ),
+                                        color = t.textSecondary,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                    Spacer(Modifier.height(10.dp))
+                                    ProgressBarLine(progress = prog, color = accent, height = 6.dp)
+                                }
+                                Spacer(Modifier.width(8.dp))
+                                Icon(
+                                    imageVector = Icons.Outlined.ChevronRight,
+                                    contentDescription = null,
+                                    tint = t.textTertiary,
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
-                            Spacer(Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = chapter.title,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = "$done/$total topics · ${chapter.estimatedMinutes} min",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Spacer(Modifier.height(7.dp))
-                                ProgressBarLine(progress = prog, color = accent, height = 6.dp)
-                            }
-                            Spacer(Modifier.width(8.dp))
-                            Icon(
-                                Icons.Rounded.ChevronRight,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                         }
                     }
                 }
@@ -400,33 +495,33 @@ fun HomeScreen(
         val recentTopics = stats.recentTopicIds.mapNotNull { viewModel.getTopic(it) }
         if (recentTopics.isNotEmpty()) {
             item {
-                SectionHeader(title = "Recently Studied")
-                Spacer(Modifier.height(10.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(recentTopics) { topic ->
-                        Surface(
-                            modifier = Modifier
-                                .width(200.dp)
-                                .clickable { onOpenTopic(topic.id) },
-                            shape = RoundedCornerShape(16.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            tonalElevation = 1.dp
-                        ) {
-                            Column(modifier = Modifier.padding(14.dp)) {
-                                Text(
-                                    text = topic.readingTime,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    text = topic.title,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                Column {
+                    SectionHeader(title = "Recently Studied")
+                    Spacer(Modifier.height(12.dp))
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(recentTopics) { topic ->
+                            BioCard(
+                                modifier = Modifier.width(210.dp),
+                                cornerRadius = 20.dp,
+                                onClick = { onOpenTopic(topic.id) }
+                            ) {
+                                Column(modifier = Modifier.padding(16.dp)) {
+                                    Text(
+                                        text = topic.readingTime,
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontFeatureSettings = TabularNumsFeature
+                                        ),
+                                        color = t.accentLink
+                                    )
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(
+                                        text = topic.title,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = t.textPrimary,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                             }
                         }
                     }
@@ -434,83 +529,112 @@ fun HomeScreen(
             }
         }
 
-        // Daily Revision CTA
+        // Daily Revision Card
         item {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onOpenPractice() },
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f))
+            BioCard(
+                modifier = Modifier.fillMaxWidth(),
+                cornerRadius = 24.dp,
+                onClick = onOpenPractice
             ) {
                 Row(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(18.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(46.dp)
-                            .clip(CircleShape)
-                            .background(SkyInfo),
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(t.chapterSkyBg),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.Quiz, contentDescription = null, tint = Color.White)
+                        Icon(
+                            imageVector = Icons.Outlined.Quiz,
+                            contentDescription = null,
+                            tint = t.chapterSky,
+                            modifier = Modifier.size(22.dp)
+                        )
                     }
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "Daily Revision Test",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            color = t.textPrimary
                         )
+                        Spacer(Modifier.height(2.dp))
                         Text(
-                            text = "${viewModel.allQuestions.size} questions available offline · Mastered ${stats.masteredFlashcardCount} flashcards",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = "${viewModel.allQuestions.size} offline Qs · ${stats.masteredFlashcardCount} cards mastered",
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontFeatureSettings = TabularNumsFeature
+                            ),
+                            color = t.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = null)
+                    Icon(
+                        imageVector = Icons.Outlined.ChevronRight,
+                        contentDescription = null,
+                        tint = t.textTertiary,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
         }
-
-        item { Spacer(Modifier.height(8.dp)) }
     }
 }
 
 @Composable
-private fun QuickTile(
+private fun QuickAccessCard(
     title: String,
+    subtitle: String,
     icon: ImageVector,
     accent: Color,
+    accentBg: Color,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    Surface(
-        modifier = modifier.clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp,
-        shadowElevation = 1.dp
+    val t = BioSprintTokens.colors
+    BioCard(
+        modifier = modifier,
+        cornerRadius = 22.dp,
+        onClick = onClick
     ) {
-        Column(
-            modifier = Modifier.padding(vertical = 12.dp, horizontal = 6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+        Column(modifier = Modifier.padding(16.dp)) {
             Box(
                 modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(accent.copy(alpha = 0.14f)),
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(accentBg),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = title, tint = accent, modifier = Modifier.size(19.dp))
+                Icon(
+                    imageVector = icon,
+                    contentDescription = title,
+                    tint = accent,
+                    modifier = Modifier.size(20.dp)
+                )
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(12.dp))
             Text(
                 text = title,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleSmall.copy(
+                    fontFeatureSettings = TabularNumsFeature
+                ),
+                color = t.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontFeatureSettings = TabularNumsFeature
+                ),
+                fontWeight = FontWeight.Normal,
+                color = t.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
