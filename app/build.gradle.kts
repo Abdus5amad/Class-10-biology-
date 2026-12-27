@@ -6,12 +6,52 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// --- Automatic version management (CI overrides via -PversionCode / -PversionName or env vars) ---
+val resolvedVersionCode: Int = (
+    project.findProperty("versionCode")?.toString()
+        ?: System.getenv("VERSION_CODE")
+    )?.toIntOrNull()?.takeIf { it > 0 } ?: 1
+
+val resolvedVersionName: String = (
+    project.findProperty("versionName")?.toString()
+        ?: System.getenv("VERSION_NAME")
+    )?.takeIf { it.isNotBlank() } ?: "1.0.0"
+
+// --- Signing config: prefer environment variables (CI), fall back to local keystore.properties ---
+val envKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+val envKeystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+val envKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
+val envKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+
+val hasEnvSigning = !envKeystorePath.isNullOrBlank() &&
+    !envKeystorePassword.isNullOrBlank() &&
+    !envKeyAlias.isNullOrBlank() &&
+    !envKeyPassword.isNullOrBlank()
+
 val keystorePropsFile = rootProject.file("keystore.properties").takeIf { it.exists() }
     ?: File(System.getProperty("user.home"), ".gemini/antigravity/scratch/biosprint-signing/keystore.properties")
 val keystoreProps = Properties().apply {
     if (keystorePropsFile.exists()) {
         keystorePropsFile.inputStream().use { load(it) }
     }
+}
+
+val hasLocalSigning = keystoreProps.getProperty("storeFile")?.isNotBlank() == true &&
+    keystoreProps.getProperty("storePassword")?.isNotBlank() == true &&
+    keystoreProps.getProperty("keyAlias")?.isNotBlank() == true &&
+    keystoreProps.getProperty("keyPassword")?.isNotBlank() == true
+
+val isCi = System.getenv("CI")?.equals("true", ignoreCase = true) == true
+val isReleaseBuildRequested = gradle.startParameter.taskNames.any {
+    it.contains("Release", ignoreCase = true)
+}
+
+if (isCi && isReleaseBuildRequested && !hasEnvSigning) {
+    throw GradleException(
+        "Release signing credentials are missing in CI. " +
+            "Set ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD " +
+            "in GitHub Actions Secrets."
+    )
 }
 
 android {
@@ -22,8 +62,8 @@ android {
         applicationId = "com.biosprint.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = resolvedVersionCode
+        versionName = resolvedVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -32,12 +72,29 @@ android {
     }
 
     signingConfigs {
-        if (keystoreProps.containsKey("storeFile")) {
+        if (hasEnvSigning) {
+            val keystoreFile = file(envKeystorePath!!)
+            if (!keystoreFile.exists()) {
+                throw GradleException("ANDROID_KEYSTORE_PATH does not exist: ${keystoreFile.absolutePath}")
+            }
+            create("release") {
+                storeFile = keystoreFile
+                storePassword = envKeystorePassword
+                keyAlias = envKeyAlias
+                keyPassword = envKeyPassword
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        } else if (hasLocalSigning) {
             create("release") {
                 storeFile = file(keystoreProps.getProperty("storeFile"))
                 storePassword = keystoreProps.getProperty("storePassword")
                 keyAlias = keystoreProps.getProperty("keyAlias")
                 keyPassword = keystoreProps.getProperty("keyPassword")
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }
@@ -46,8 +103,8 @@ android {
         release {
             isMinifyEnabled = false
             isShrinkResources = false
-            if (signingConfigs.findByName("release") != null) {
-                signingConfig = signingConfigs.getByName("release")
+            signingConfigs.findByName("release")?.let {
+                signingConfig = it
             }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

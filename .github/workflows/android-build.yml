@@ -1,19 +1,84 @@
-name: Android Build (APK & AAB)
+name: Android Build (Signed APK & AAB)
 
 on:
   push:
     branches: [ main ]
-  pull_request:
-    branches: [ main ]
   workflow_dispatch:
+    inputs:
+      version_code:
+        description: "Optional manual versionCode override (must be higher than previous Play Store version)"
+        required: false
+        type: string
+      version_name:
+        description: "Optional manual versionName override (e.g. 1.2.0)"
+        required: false
+        type: string
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
+    name: Build, Sign & Verify Release APK and AAB
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Validate required signing secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          MISSING=0
+          for VAR in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!VAR}" ]; then
+              echo "::error::Missing required GitHub Actions secret: $VAR"
+              MISSING=1
+            fi
+          done
+          if [ "$MISSING" -eq 1 ]; then
+            echo "::error::Configure all 4 signing secrets in Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          echo "All required signing secrets are present."
+
+      - name: Compute versionCode and versionName
+        id: version
+        env:
+          BASE_VAR: ${{ vars.VERSION_CODE_BASE }}
+          PREFIX_VAR: ${{ vars.VERSION_NAME_PREFIX }}
+          INPUT_CODE: ${{ inputs.version_code }}
+          INPUT_NAME: ${{ inputs.version_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          BASE="${BASE_VAR:-1000}"
+          PREFIX="${PREFIX_VAR:-1.0}"
+
+          if [ -n "$INPUT_CODE" ]; then
+            VERSION_CODE="$INPUT_CODE"
+          else
+            VERSION_CODE=$((BASE + RUN_NUMBER))
+          fi
+
+          if [ -n "$INPUT_NAME" ]; then
+            VERSION_NAME="$INPUT_NAME"
+          else
+            VERSION_NAME="${PREFIX}.${RUN_NUMBER}"
+          fi
+
+          if ! [[ "$VERSION_CODE" =~ ^[0-9]+$ ]] || [ "$VERSION_CODE" -le 0 ]; then
+            echo "::error::Invalid versionCode: $VERSION_CODE"
+            exit 1
+          fi
+
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "Building BioSprint versionName=$VERSION_NAME (versionCode=$VERSION_CODE)"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -21,22 +86,116 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Gradle 8.11.1
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle 8.11.1 (with caching)
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
+          cache-read-only: false
 
-      - name: Build Release APK & AAB
-        run: gradle assembleRelease bundleRelease --stacktrace
+      - name: Decode permanent upload keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          KEYSTORE_PATH="$RUNNER_TEMP/biosprint-upload.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\n\r ' | base64 --decode > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          if [ ! -s "$KEYSTORE_PATH" ]; then
+            echo "::error::Decoded keystore file is empty."
+            exit 1
+          fi
+          echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
 
-      - name: Upload Release APK
+      - name: Build signed release APK and AAB
+        env:
+          CI: 'true'
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          gradle clean assembleRelease bundleRelease \
+            -PversionCode="${{ steps.version.outputs.version_code }}" \
+            -PversionName="${{ steps.version.outputs.version_name }}" \
+            --stacktrace
+
+      - name: Verify APK & AAB signatures and metadata
+        id: verify
+        run: |
+          EXPECTED_PKG="com.biosprint.app"
+          EXPECTED_CODE="${{ steps.version.outputs.version_code }}"
+          EXPECTED_NAME="${{ steps.version.outputs.version_name }}"
+
+          APK_FILE=$(find app/build/outputs/apk/release -maxdepth 1 -name "*.apk" | head -n 1)
+          AAB_FILE=$(find app/build/outputs/bundle/release -maxdepth 1 -name "*.aab" | head -n 1)
+
+          if [ -z "$APK_FILE" ] || [ ! -f "$APK_FILE" ]; then
+            echo "::error::No release APK found."
+            exit 1
+          fi
+          if [[ "$APK_FILE" == *unsigned* ]]; then
+            echo "::error::Unsigned APK generated ($APK_FILE). Failing workflow."
+            exit 1
+          fi
+          if [ -z "$AAB_FILE" ] || [ ! -f "$AAB_FILE" ]; then
+            echo "::error::No release AAB found."
+            exit 1
+          fi
+
+          BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          APKSIGNER="$BUILD_TOOLS/apksigner"
+          AAPT2="$BUILD_TOOLS/aapt2"
+          ZIPALIGN="$BUILD_TOOLS/zipalign"
+
+          echo "=== Verifying APK alignment ==="
+          "$ZIPALIGN" -c -P 16 4 "$APK_FILE" || "$ZIPALIGN" -c 4 "$APK_FILE"
+
+          echo "=== Verifying APK signature (v1, v2, v3) ==="
+          "$APKSIGNER" verify --verbose --min-sdk-version 21 --print-certs "$APK_FILE"
+
+          echo "=== Verifying APK package & version ==="
+          BADGING=$("$AAPT2" dump badging "$APK_FILE" | head -n 5)
+          echo "$BADGING"
+          echo "$BADGING" | grep -q "name='$EXPECTED_PKG'" || { echo "::error::APK package mismatch"; exit 1; }
+          echo "$BADGING" | grep -q "versionCode='$EXPECTED_CODE'" || { echo "::error::APK versionCode mismatch"; exit 1; }
+          echo "$BADGING" | grep -q "versionName='$EXPECTED_NAME'" || { echo "::error::APK versionName mismatch"; exit 1; }
+
+          echo "=== Verifying AAB signature ==="
+          JARSIGNER_OUT=$(jarsigner -verify -verbose -certs "$AAB_FILE")
+          echo "$JARSIGNER_OUT" | tail -n 20
+          echo "$JARSIGNER_OUT" | grep -q "jar verified." || { echo "::error::AAB signature verification failed"; exit 1; }
+
+          mkdir -p "$RUNNER_TEMP/verified"
+          FINAL_APK="$RUNNER_TEMP/verified/BioSprint-v${EXPECTED_NAME}-release.apk"
+          FINAL_AAB="$RUNNER_TEMP/verified/BioSprint-v${EXPECTED_NAME}-release.aab"
+          cp "$APK_FILE" "$FINAL_APK"
+          cp "$AAB_FILE" "$FINAL_AAB"
+
+          echo "apk_path=$FINAL_APK" >> "$GITHUB_OUTPUT"
+          echo "aab_path=$FINAL_AAB" >> "$GITHUB_OUTPUT"
+          echo "All APK and AAB checks passed!"
+
+      - name: Upload signed APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BioSprint-APK
-          path: app/build/outputs/apk/release/*.apk
+          name: BioSprint-APK-v${{ steps.version.outputs.version_name }}
+          path: ${{ steps.verify.outputs.apk_path }}
+          retention-days: 30
+          if-no-files-found: error
 
-      - name: Upload Play Store AAB
+      - name: Upload signed AAB artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BioSprint-AAB
-          path: app/build/outputs/bundle/release/*.aab
+          name: BioSprint-AAB-v${{ steps.version.outputs.version_name }}
+          path: ${{ steps.verify.outputs.aab_path }}
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: |
+          if [ -n "${ANDROID_KEYSTORE_PATH:-}" ] && [ -f "$ANDROID_KEYSTORE_PATH" ]; then
+            rm -f "$ANDROID_KEYSTORE_PATH"
+            echo "Temporary keystore removed."
+          fi

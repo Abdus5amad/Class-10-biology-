@@ -1,9 +1,7 @@
 *.iml
 .gradle
 /local.properties
-keystore.properties
-*.jks
-*.keystore
+local.properties
 /.idea/
 .DS_Store
 /build
@@ -11,7 +9,11 @@ keystore.properties
 /captures
 .externalNativeBuild
 .cxx
-local.properties
+
+# Signing credentials & keys — NEVER commit these
 keystore.properties
 *.jks
 *.keystore
+*.p12
+*.pem
+*.key
