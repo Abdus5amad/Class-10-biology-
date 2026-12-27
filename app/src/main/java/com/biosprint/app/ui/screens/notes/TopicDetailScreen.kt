@@ -86,14 +86,15 @@ fun TopicDetailScreen(
     onBack: () -> Unit,
     onNavigateTopic: (String) -> Unit
 ) {
-    val topic = viewModel.getTopic(topicId) ?: return
-    val chapter = viewModel.getChapter(topic.chapterId)
-    val chapterTopics = viewModel.getTopicsForChapter(topic.chapterId)
+    val settings by viewModel.settings.collectAsState()
+    val stats by viewModel.stats.collectAsState()
+    val isHindi = settings.language.equals("Hindi", ignoreCase = true)
+    val topic = remember(topicId, isHindi) { viewModel.getTopicLocalized(topicId, isHindi) } ?: return
+    val chapter = remember(topic.chapterId, isHindi) { viewModel.getChapterLocalized(topic.chapterId, isHindi) }
+    val chapterTopics = remember(topic.chapterId, isHindi) { viewModel.getTopicsForChapterLocalized(topic.chapterId, isHindi) }
     val currentIndex = chapterTopics.indexOfFirst { it.id == topic.id }
     val nextTopic = chapterTopics.getOrNull(currentIndex + 1)
 
-    val settings by viewModel.settings.collectAsState()
-    val stats by viewModel.stats.collectAsState()
     val t = BioSprintTokens.colors
 
     val isCompleted = topic.id in stats.completedTopicIds
@@ -168,7 +169,7 @@ fun TopicDetailScreen(
                             contentColor = t.textSecondary
                         )
                         BioBadge(
-                            text = "${topic.questions.size} Practice Qs",
+                            text = if (isHindi) "${topic.questions.size} अभ्यास प्रश्न" else "${topic.questions.size} Practice Qs",
                             containerColor = t.accentTint,
                             contentColor = t.accentLink
                         )
@@ -198,8 +199,8 @@ fun TopicDetailScreen(
             // Quick Notes (Emerald left accent bar)
             item {
                 CalloutSectionCard(
-                    badge = "NCERT KEY CONCEPT",
-                    title = "Quick Notes",
+                    badge = if (isHindi) "NCERT मुख्य अवधारणा" else "NCERT KEY CONCEPT",
+                    title = if (isHindi) "त्वरित नोट्स" else "Quick Notes",
                     accent = t.accent,
                     badgeBg = t.accentTint
                 ) {
@@ -262,8 +263,8 @@ fun TopicDetailScreen(
             // Understand the Concept (Violet accent)
             item {
                 CalloutSectionCard(
-                    badge = "CONCEPT BREAKDOWN",
-                    title = "Understand the Concept",
+                    badge = if (isHindi) "अवधारणा विश्लेषण" else "CONCEPT BREAKDOWN",
+                    title = if (isHindi) "अवधारणा समझें" else "Understand the Concept",
                     accent = t.chapterViolet,
                     badgeBg = t.chapterVioletBg
                 ) {
@@ -282,8 +283,8 @@ fun TopicDetailScreen(
             if (topic.definitions.isNotEmpty()) {
                 item {
                     CalloutSectionCard(
-                        badge = "DEFINITIONS",
-                        title = "Important Definitions",
+                        badge = if (isHindi) "परिभाषाएँ" else "DEFINITIONS",
+                        title = if (isHindi) "महत्वपूर्ण परिभाषाएँ" else "Important Definitions",
                         accent = t.accent,
                         badgeBg = t.accentTint
                     ) {
@@ -317,7 +318,7 @@ fun TopicDetailScreen(
                 item {
                     Column {
                         Text(
-                            text = "Key Terminology",
+                            text = if (isHindi) "प्रमुख शब्दावली" else "Key Terminology",
                             style = MaterialTheme.typography.titleLarge,
                             color = t.textPrimary
                         )
@@ -350,8 +351,8 @@ fun TopicDetailScreen(
             if (topic.dailyExamples.isNotEmpty()) {
                 item {
                     CalloutSectionCard(
-                        badge = "DAILY LIFE",
-                        title = "Real-Life Examples",
+                        badge = if (isHindi) "दैनिक जीवन" else "DAILY LIFE",
+                        title = if (isHindi) "वास्तविक जीवन के उदाहरण" else "Real-Life Examples",
                         accent = t.chapterAmber,
                         badgeBg = t.chapterAmberBg
                     ) {
@@ -386,8 +387,8 @@ fun TopicDetailScreen(
             if (topic.examPoints.isNotEmpty()) {
                 item {
                     CalloutSectionCard(
-                        badge = "CBSE BOARD EXAM TIP",
-                        title = "Exam-Focused Key Points",
+                        badge = if (isHindi) "बोर्ड परीक्षा टिप" else "CBSE BOARD EXAM TIP",
+                        title = if (isHindi) "परीक्षा के प्रमुख बिंदु" else "Exam-Focused Key Points",
                         accent = t.chapterAmber,
                         badgeBg = t.chapterAmberBg
                     ) {
@@ -422,8 +423,8 @@ fun TopicDetailScreen(
             if (topic.commonMistakes.isNotEmpty()) {
                 item {
                     CalloutSectionCard(
-                        badge = "AVOID THIS MISTAKE",
-                        title = "Common Mistakes",
+                        badge = if (isHindi) "यह गलती न करें" else "AVOID THIS MISTAKE",
+                        title = if (isHindi) "सामान्य गलतियाँ" else "Common Mistakes",
                         accent = t.error,
                         badgeBg = t.errorBg
                     ) {
@@ -458,7 +459,7 @@ fun TopicDetailScreen(
             item {
                 Column(modifier = Modifier.padding(top = 6.dp)) {
                     Text(
-                        text = "Topic Practice Questions (${topic.questions.size})",
+                        text = if (isHindi) "विषय अभ्यास प्रश्न (${topic.questions.size})" else "Topic Practice Questions (${topic.questions.size})",
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontFeatureSettings = TabularNumsFeature
                         ),
@@ -466,7 +467,7 @@ fun TopicDetailScreen(
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Test what you just studied with instant feedback & explanations.",
+                        text = if (isHindi) "तुरंत उत्तर व व्याख्या के साथ अपनी तैयारी जाँचें।" else "Test what you just studied with instant feedback & explanations.",
                         style = MaterialTheme.typography.bodySmall,
                         color = t.textSecondary
                     )
@@ -689,7 +690,7 @@ fun TopicDetailScreen(
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = if (isCompleted) "Done" else "Mark as Done",
+                        text = if (isCompleted) (if (isHindi) "पूर्ण" else "Done") else (if (isHindi) "पूर्ण चिह्नित करें" else "Mark as Done"),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = if (isCompleted) {
@@ -714,7 +715,7 @@ fun TopicDetailScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Next Topic",
+                            text = if (isHindi) "अगला विषय" else "Next Topic",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             color = invertedFg,
@@ -742,7 +743,7 @@ fun TopicDetailScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Finish Chapter",
+                            text = if (isHindi) "अध्याय समाप्त" else "Finish Chapter",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             color = invertedFg,

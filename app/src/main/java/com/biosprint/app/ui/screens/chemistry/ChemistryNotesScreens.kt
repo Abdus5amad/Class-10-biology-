@@ -62,9 +62,11 @@ fun ChemistryChapterScreen(
     onStartFlashcards: (String) -> Unit
 ) {
     val t = BioSprintTokens.colors
+    val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
+    val isHindi = settings.language.equals("Hindi", ignoreCase = true)
     val chapter = viewModel.chemistryRepository.getChapter(chapterId) ?: return
-    val topics = viewModel.chemistryRepository.getTopicsForChapter(chapterId)
+    val topics = remember(chapterId, isHindi) { viewModel.chemistryRepository.getTopicsForChapter(chapterId, isHindi) }
     val chemAccent = if (t.isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
     val chemBg = if (t.isDark) Color(0x1F38BDF8) else Color(0x1A0284C7)
 
@@ -87,7 +89,7 @@ fun ChemistryChapterScreen(
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(chapter.number, style = MaterialTheme.typography.labelSmall, color = chemAccent)
-                Text(chapter.title, style = MaterialTheme.typography.titleLarge, color = t.textPrimary)
+                Text(if (isHindi && chapter.hindiTitle.isNotBlank()) chapter.hindiTitle else chapter.title, style = MaterialTheme.typography.titleLarge, color = t.textPrimary)
             }
         }
 
@@ -103,14 +105,14 @@ fun ChemistryChapterScreen(
                             .clip(RoundedCornerShape(999.dp)).background(chemAccent),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("Chapter Quiz", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = if (t.isDark) Color.Black else Color.White)
+                        Text(if (isHindi) "अध्याय क्विज़" else "Chapter Quiz", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = if (t.isDark) Color.Black else Color.White)
                     }
                     Box(
                         modifier = Modifier.weight(1f).height(46.dp).tactileClickable { onStartFlashcards(chapterId) }
                             .clip(RoundedCornerShape(999.dp)).background(t.card).border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("Flashcards", style = MaterialTheme.typography.labelLarge, color = t.textPrimary)
+                        Text(if (isHindi) "फ़्लैशकार्ड्स" else "Flashcards", style = MaterialTheme.typography.labelLarge, color = t.textPrimary)
                     }
                 }
             }
@@ -152,8 +154,10 @@ fun ChemistryTopicScreen(
     onBack: () -> Unit
 ) {
     val t = BioSprintTokens.colors
+    val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
-    val topic = viewModel.chemistryRepository.getTopic(topicId) ?: return
+    val isHindi = settings.language.equals("Hindi", ignoreCase = true)
+    val topic = remember(topicId, isHindi) { viewModel.chemistryRepository.getTopic(topicId, isHindi) } ?: return
     val isCompleted = topic.id in stats.completedTopicIds
     val chemAccent = if (t.isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
     val chemBg = if (t.isDark) Color(0x1F38BDF8) else Color(0x1A0284C7)
@@ -191,7 +195,7 @@ fun ChemistryTopicScreen(
             item {
                 BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
                     Column(modifier = Modifier.padding(18.dp)) {
-                        BioBadge(text = "QUICK NOTES", containerColor = chemBg, contentColor = chemAccent)
+                        BioBadge(text = if (isHindi) "त्वरित नोट्स" else "QUICK NOTES", containerColor = chemBg, contentColor = chemAccent)
                         Spacer(Modifier.height(10.dp))
                         topic.notes.forEachIndexed { idx, line ->
                             Text("${idx + 1}. $line", style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 24.sp), color = t.textPrimary, modifier = Modifier.padding(vertical = 4.dp))
@@ -204,7 +208,7 @@ fun ChemistryTopicScreen(
                 item {
                     BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp, containerColor = chemBg, borderColor = chemAccent.copy(alpha = 0.3f)) {
                         Column(modifier = Modifier.padding(18.dp)) {
-                            Text("Key Chemical Equations", style = MaterialTheme.typography.titleSmall, color = chemAccent)
+                            Text(if (isHindi) "प्रमुख रासायनिक समीकरण" else "Key Chemical Equations", style = MaterialTheme.typography.titleSmall, color = chemAccent)
                             Spacer(Modifier.height(8.dp))
                             topic.equations.forEach { eq ->
                                 Text(eq, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = t.textPrimary, modifier = Modifier.padding(vertical = 3.dp))
@@ -218,7 +222,7 @@ fun ChemistryTopicScreen(
                 item {
                     BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp, containerColor = t.chapterAmberBg, borderColor = t.chapterAmber.copy(alpha = 0.3f)) {
                         Column(modifier = Modifier.padding(18.dp)) {
-                            Text("MEMORY TRICK", style = MaterialTheme.typography.labelSmall, color = t.chapterAmber)
+                            Text(if (isHindi) "याद रखने की ट्रिक" else "MEMORY TRICK", style = MaterialTheme.typography.labelSmall, color = t.chapterAmber)
                             Spacer(Modifier.height(6.dp))
                             Text(topic.memoryTrick, style = MaterialTheme.typography.bodyMedium, color = t.textPrimary)
                         }
@@ -227,7 +231,7 @@ fun ChemistryTopicScreen(
             }
 
             item {
-                Text("Practice Questions (${topic.questions.size})", style = MaterialTheme.typography.titleLarge, color = t.textPrimary)
+                Text(if (isHindi) "अभ्यास प्रश्न (${topic.questions.size})" else "Practice Questions (${topic.questions.size})", style = MaterialTheme.typography.titleLarge, color = t.textPrimary)
             }
 
             items(topic.questions, key = { it.id }) { q ->
@@ -264,7 +268,7 @@ fun ChemistryTopicScreen(
                         }
                         AnimatedVisibility(visible = sel != null) {
                             Text(
-                                text = "Explanation: ${q.explanation}",
+                                text = if (isHindi) "व्याख्या: ${q.explanation}" else "Explanation: ${q.explanation}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = t.accentLink,
                                 modifier = Modifier.padding(top = 8.dp)
@@ -295,7 +299,7 @@ fun ChemistryTopicScreen(
                 Icon(if (isCompleted) Icons.Rounded.Check else Icons.Outlined.CheckCircle, null, tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = if (isCompleted) "Completed ✓" else "Mark Topic as Done",
+                    text = if (isCompleted) (if (isHindi) "पूर्ण ✓" else "Completed ✓") else (if (isHindi) "विषय पूर्ण चिह्नित करें" else "Mark Topic as Done"),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = if (t.isDark) Color.Black else Color.White

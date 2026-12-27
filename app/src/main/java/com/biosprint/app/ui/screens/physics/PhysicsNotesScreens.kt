@@ -62,9 +62,11 @@ fun PhysicsChapterScreen(
     onStartFlashcards: (String) -> Unit
 ) {
     val t = BioSprintTokens.colors
+    val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
+    val isHindi = settings.language.equals("Hindi", ignoreCase = true)
     val ch = viewModel.physicsRepository.getChapter(chapterId) ?: return
-    val topics = viewModel.physicsRepository.getTopicsForChapter(chapterId)
+    val topics = remember(chapterId, isHindi) { viewModel.physicsRepository.getTopicsForChapter(chapterId, isHindi) }
     val physAccent = if (t.isDark) Color(0xFF818CF8) else Color(0xFF4F46E5)
     val physBg = if (t.isDark) Color(0x1F818CF8) else Color(0x1A4F46E5)
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -78,17 +80,17 @@ fun PhysicsChapterScreen(
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(ch.number, style = MaterialTheme.typography.labelSmall, color = physAccent)
-                Text(ch.title, style = MaterialTheme.typography.titleLarge, color = t.textPrimary)
+                Text(if (isHindi && ch.hindiTitle.isNotBlank()) ch.hindiTitle else ch.title, style = MaterialTheme.typography.titleLarge, color = t.textPrimary)
             }
         }
         LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = navBarBottom + 36.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Box(modifier = Modifier.weight(1f).height(46.dp).tactileClickable { onStartQuiz(chapterId) }.clip(RoundedCornerShape(999.dp)).background(physAccent), contentAlignment = Alignment.Center) {
-                        Text("Chapter Quiz", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = if (t.isDark) Color.Black else Color.White)
+                        Text(if (isHindi) "अध्याय क्विज़" else "Chapter Quiz", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = if (t.isDark) Color.Black else Color.White)
                     }
                     Box(modifier = Modifier.weight(1f).height(46.dp).tactileClickable { onStartFlashcards(chapterId) }.clip(RoundedCornerShape(999.dp)).background(t.card).border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp)), contentAlignment = Alignment.Center) {
-                        Text("Flashcards", style = MaterialTheme.typography.labelLarge, color = t.textPrimary)
+                        Text(if (isHindi) "फ़्लैशकार्ड्स" else "Flashcards", style = MaterialTheme.typography.labelLarge, color = t.textPrimary)
                     }
                 }
             }
@@ -116,8 +118,10 @@ fun PhysicsChapterScreen(
 @Composable
 fun PhysicsTopicScreen(topicId: String, viewModel: MainViewModel, onBack: () -> Unit) {
     val t = BioSprintTokens.colors
+    val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
-    val topic = viewModel.physicsRepository.getTopic(topicId) ?: return
+    val isHindi = settings.language.equals("Hindi", ignoreCase = true)
+    val topic = remember(topicId, isHindi) { viewModel.physicsRepository.getTopic(topicId, isHindi) } ?: return
     val isCompleted = topic.id in stats.completedTopicIds
     val physAccent = if (t.isDark) Color(0xFF818CF8) else Color(0xFF4F46E5)
     val physBg = if (t.isDark) Color(0x1F818CF8) else Color(0x1A4F46E5)
@@ -138,7 +142,7 @@ fun PhysicsTopicScreen(topicId: String, viewModel: MainViewModel, onBack: () -> 
             item {
                 BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
                     Column(modifier = Modifier.padding(18.dp)) {
-                        BioBadge(text = "QUICK NOTES", containerColor = physBg, contentColor = physAccent)
+                        BioBadge(text = if (isHindi) "त्वरित नोट्स" else "QUICK NOTES", containerColor = physBg, contentColor = physAccent)
                         Spacer(Modifier.height(10.dp))
                         topic.notes.forEachIndexed { idx, line ->
                             Text("${idx + 1}. $line", style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 24.sp), color = t.textPrimary, modifier = Modifier.padding(vertical = 4.dp))
@@ -150,7 +154,7 @@ fun PhysicsTopicScreen(topicId: String, viewModel: MainViewModel, onBack: () -> 
                 item {
                     BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp, containerColor = physBg, borderColor = physAccent.copy(alpha = 0.3f)) {
                         Column(modifier = Modifier.padding(18.dp)) {
-                            Text("Key Formulas", style = MaterialTheme.typography.titleSmall, color = physAccent)
+                            Text(if (isHindi) "प्रमुख सूत्र" else "Key Formulas", style = MaterialTheme.typography.titleSmall, color = physAccent)
                             Spacer(Modifier.height(8.dp))
                             topic.formulas.forEach { f ->
                                 Text(f, style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = TabularNumsFeature), fontWeight = FontWeight.Bold, color = t.textPrimary, modifier = Modifier.padding(vertical = 3.dp))
@@ -163,14 +167,14 @@ fun PhysicsTopicScreen(topicId: String, viewModel: MainViewModel, onBack: () -> 
                 item {
                     BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp, containerColor = t.chapterAmberBg, borderColor = t.chapterAmber.copy(alpha = 0.3f)) {
                         Column(modifier = Modifier.padding(18.dp)) {
-                            Text("MEMORY TRICK", style = MaterialTheme.typography.labelSmall, color = t.chapterAmber)
+                            Text(if (isHindi) "याद रखने की ट्रिक" else "MEMORY TRICK", style = MaterialTheme.typography.labelSmall, color = t.chapterAmber)
                             Spacer(Modifier.height(6.dp))
                             Text(topic.memoryTrick, style = MaterialTheme.typography.bodyMedium, color = t.textPrimary)
                         }
                     }
                 }
             }
-            item { Text("Practice Questions (${topic.questions.size})", style = MaterialTheme.typography.titleLarge, color = t.textPrimary) }
+            item { Text(if (isHindi) "अभ्यास प्रश्न (${topic.questions.size})" else "Practice Questions (${topic.questions.size})", style = MaterialTheme.typography.titleLarge, color = t.textPrimary) }
             items(topic.questions, key = { it.id }) { q ->
                 val sel = selected[q.id]
                 BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
@@ -191,7 +195,7 @@ fun PhysicsTopicScreen(topicId: String, viewModel: MainViewModel, onBack: () -> 
                             }
                         }
                         AnimatedVisibility(visible = sel != null) {
-                            Text("Explanation: ${q.explanation}", style = MaterialTheme.typography.bodySmall, color = t.accentLink, modifier = Modifier.padding(top = 8.dp))
+                            Text(if (isHindi) "व्याख्या: ${q.explanation}" else "Explanation: ${q.explanation}", style = MaterialTheme.typography.bodySmall, color = t.accentLink, modifier = Modifier.padding(top = 8.dp))
                         }
                     }
                 }
@@ -204,7 +208,7 @@ fun PhysicsTopicScreen(topicId: String, viewModel: MainViewModel, onBack: () -> 
             ) {
                 Icon(if (isCompleted) Icons.Rounded.Check else Icons.Outlined.CheckCircle, null, tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(if (isCompleted) "Completed ✓" else "Mark Topic as Done", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = if (t.isDark) Color.Black else Color.White)
+                Text(if (isCompleted) (if (isHindi) "पूर्ण ✓" else "Completed ✓") else (if (isHindi) "विषय पूर्ण चिह्नित करें" else "Mark Topic as Done"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = if (t.isDark) Color.Black else Color.White)
             }
         }
     }

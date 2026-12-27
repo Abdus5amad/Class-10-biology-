@@ -68,10 +68,12 @@ fun FlashcardStudyScreen(
     onBack: () -> Unit
 ) {
     val deckPair by viewModel.activeFlashcardDeck.collectAsState()
+    val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
     val t = BioSprintTokens.colors
+    val isHindi = settings.language.equals("Hindi", ignoreCase = true)
 
-    val title = deckPair?.first ?: "Flashcards"
+    val title = deckPair?.first ?: (if (isHindi) "फ़्लैशकार्ड्स" else "Flashcards")
     val cards = deckPair?.second.orEmpty()
 
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -271,7 +273,7 @@ fun FlashcardStudyScreen(
                     ) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
                             BioBadge(
-                                text = "QUESTION · $chapterTitle",
+                                text = if (isHindi) "प्रश्न · $chapterTitle" else "QUESTION · $chapterTitle",
                                 containerColor = t.elevated,
                                 contentColor = t.textSecondary
                             )
@@ -298,7 +300,7 @@ fun FlashcardStudyScreen(
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                text = "Tap card to reveal answer",
+                                text = if (isHindi) "उत्तर देखने के लिए कार्ड पर टैप करें" else "Tap card to reveal answer",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Normal,
                                 color = t.textTertiary
@@ -316,7 +318,7 @@ fun FlashcardStudyScreen(
                     ) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
                             BioBadge(
-                                text = "ANSWER",
+                                text = if (isHindi) "उत्तर" else "ANSWER",
                                 containerColor = t.accentTint,
                                 contentColor = t.accentLink
                             )
@@ -363,7 +365,7 @@ fun FlashcardStudyScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Show Answer",
+                            text = if (isHindi) "उत्तर देखें" else "Show Answer",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = invertedFg
@@ -391,7 +393,7 @@ fun FlashcardStudyScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Need Revision",
+                                text = if (isHindi) "दोहराना है" else "Need Revision",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = t.error,
@@ -423,7 +425,7 @@ fun FlashcardStudyScreen(
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                text = "Got It",
+                                text = if (isHindi) "याद है" else "Got It",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = if (t.isDark) Color.Black else Color.White,

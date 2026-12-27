@@ -4,6 +4,7 @@ import android.content.Context
 import com.biosprint.app.data.model.Flashcard
 import com.biosprint.app.data.model.PracticeQuestion
 import org.json.JSONArray
+import org.json.JSONObject
 
 data class PhysChapter(
     val id: String,
@@ -87,13 +88,79 @@ class PhysicsRepository(private val context: Context) {
     val flashcards: List<Flashcard> by lazy { loadFlashcards() }
     val definitions: List<PhysDefinition> by lazy { loadDefinitions() }
     val memoryTricks: List<PhysMemoryTrick> by lazy { loadTricks() }
+    private val topicsHiCache: Map<String, JSONObject> by lazy { loadHiMap("content/hi/phys_topics_hi.json") }
+    private val flashcardsHiCache: Map<String, JSONObject> by lazy { loadHiMap("content/hi/flashcards_hi.json") }
 
     fun getChapter(id: String): PhysChapter? = chapters.find { it.id == id }
     fun getTopicsForChapter(chId: String): List<PhysTopic> = topics.filter { it.chapterId == chId }.sortedBy { it.order }
+    fun getTopicsForChapter(chId: String, isHindi: Boolean): List<PhysTopic> =
+        getTopicsForChapter(chId).let { list -> if (isHindi) list.map { localizeTopic(it) } else list }
+    fun getTopics(isHindi: Boolean): List<PhysTopic> =
+        if (!isHindi) topics else topics.map { localizeTopic(it) }
     fun getTopic(id: String): PhysTopic? = topics.find { it.id == id }
+    fun getTopic(id: String, isHindi: Boolean): PhysTopic? {
+        val t = getTopic(id) ?: return null
+        return if (isHindi) localizeTopic(t) else t
+    }
     fun getQuestionsForChapter(chId: String): List<PracticeQuestion> = getTopicsForChapter(chId).flatMap { it.questions }
+    fun getQuestionsForChapter(chId: String, isHindi: Boolean): List<PracticeQuestion> =
+        getTopicsForChapter(chId, isHindi).flatMap { it.questions }
     fun getAllMcqs(): List<PracticeQuestion> = topics.flatMap { it.questions }
+    fun getAllMcqs(isHindi: Boolean): List<PracticeQuestion> = getTopics(isHindi).flatMap { it.questions }
     fun getFlashcardsForChapter(chId: String): List<Flashcard> = flashcards.filter { it.chapterId == chId }
+    fun getFlashcards(isHindi: Boolean): List<Flashcard> =
+        if (!isHindi) flashcards else flashcards.map { localizeFlashcard(it) }
+    fun getFlashcardsForChapter(chId: String, isHindi: Boolean): List<Flashcard> =
+        getFlashcards(isHindi).filter { it.chapterId == chId }
+
+    private fun localizeFlashcard(fc: Flashcard): Flashcard {
+        val hi = flashcardsHiCache[fc.id] ?: return fc
+        return fc.copy(
+            front = hi.optString("front_hi", fc.front).ifBlank { fc.front },
+            back = hi.optString("back_hi", fc.back).ifBlank { fc.back }
+        )
+    }
+
+    private fun localizeTopic(t: PhysTopic): PhysTopic {
+        val hi = topicsHiCache[t.id] ?: return t
+        val notesHi = hi.optJSONArray("notes_hi").toStrList()
+        val qHiMap = mutableMapOf<String, JSONObject>()
+        hi.optJSONArray("questions_hi")?.let { arr ->
+            for (i in 0 until arr.length()) {
+                val qo = arr.getJSONObject(i)
+                qHiMap[qo.getString("id")] = qo
+            }
+        }
+        val titleHi = hi.optString("title_hi", t.title).ifBlank { t.title }
+        val qsLocalized = t.questions.map { q ->
+            val qh = qHiMap[q.id] ?: return@map q.copy(topicTitle = titleHi)
+            val optsHi = qh.optJSONArray("options_hi").toStrList()
+            q.copy(
+                prompt = qh.optString("prompt_hi", q.prompt).ifBlank { q.prompt },
+                options = if (optsHi.isNotEmpty()) optsHi else q.options,
+                answer = qh.optString("answer_hi", q.answer).ifBlank { q.answer },
+                explanation = qh.optString("explanation_hi", q.explanation).ifBlank { q.explanation },
+                topicTitle = titleHi
+            )
+        }
+        return t.copy(
+            title = titleHi,
+            intro = hi.optString("intro_hi", t.intro).ifBlank { t.intro },
+            notes = if (notesHi.isNotEmpty()) notesHi else t.notes,
+            memoryTrick = hi.optString("memoryTrick_hi", t.memoryTrick).ifBlank { t.memoryTrick },
+            questions = qsLocalized
+        )
+    }
+
+    private fun loadHiMap(path: String): Map<String, JSONObject> = runCatching {
+        val arr = JSONArray(context.assets.open(path).bufferedReader().use { it.readText() })
+        val map = mutableMapOf<String, JSONObject>()
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            map[o.getString("id")] = o
+        }
+        map
+    }.getOrDefault(emptyMap())
 
     private fun readAsset(name: String): String =
         context.assets.open("content/physics/$name").bufferedReader().use { it.readText() }

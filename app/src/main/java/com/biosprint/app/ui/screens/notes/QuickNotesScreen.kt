@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.biosprint.app.data.model.BoardCurriculum
 import com.biosprint.app.ui.components.BioBadge
 import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.EmptyStateCard
@@ -76,13 +77,7 @@ fun QuickNotesScreen(
     var query by remember { mutableStateOf("") }
 
     val subject = settings.selectedSubject.uppercase()
-    val bioHindiMap = mapOf(
-        "ch05" to "जैव प्रक्रम (Life Processes)",
-        "ch06" to "नियंत्रण एवं समन्वय (Control & Coordination)",
-        "ch07" to "जीव जनन कैसे करते हैं? (Reproduction)",
-        "ch08" to "आनुवंशिकता (Heredity)",
-        "ch13" to "हमारा पर्यावरण (Our Environment)"
-    )
+    val isHindi = s.isHindi
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
@@ -91,10 +86,15 @@ fun QuickNotesScreen(
     val physAccent = if (t.isDark) Color(0xFF818CF8) else Color(0xFF4F46E5)
     val physBg = if (t.isDark) Color(0x1F818CF8) else Color(0x1A4F46E5)
 
+    val bioChapters = remember(isHindi) { viewModel.getChaptersLocalized(isHindi) }
+    val bioAllTopics = remember(isHindi) { viewModel.getAllTopicsLocalized(isHindi) }
+    val chemTopicsLoc = remember(isHindi) { viewModel.chemistryRepository.getTopics(isHindi) }
+    val physTopicsLoc = remember(isHindi) { viewModel.physicsRepository.getTopics(isHindi) }
+
     val subtitleText = when (subject) {
-        "CHEMISTRY" -> "Class 10 Chemistry · ${viewModel.chemistryRepository.chapters.size} Chapters · ${viewModel.chemistryRepository.topics.size} Topics"
-        "PHYSICS" -> "Class 10 Physics · ${viewModel.physicsRepository.chapters.size} Chapters · ${viewModel.physicsRepository.topics.size} Topics"
-        else -> "Class 10 Biology · ${viewModel.chapters.size} Chapters · ${viewModel.allTopics.size} Topics"
+        "CHEMISTRY" -> BoardCurriculum.subjectSubtitle("CHEMISTRY", settings.selectedBoard, viewModel.chemistryRepository.chapters.size, chemTopicsLoc.size, isHindi)
+        "PHYSICS" -> BoardCurriculum.subjectSubtitle("PHYSICS", settings.selectedBoard, viewModel.physicsRepository.chapters.size, physTopicsLoc.size, isHindi)
+        else -> BoardCurriculum.subjectSubtitle("BIOLOGY", settings.selectedBoard, bioChapters.size, bioAllTopics.size, isHindi)
     }
 
     LazyColumn(
@@ -125,9 +125,9 @@ fun QuickNotesScreen(
         item {
             val pillShape = RoundedCornerShape(999.dp)
             val placeholder = when (subject) {
-                "CHEMISTRY" -> "Search equations, pH, metals..."
-                "PHYSICS" -> "Search mirror, lens, Ohm's law..."
-                else -> "Search topics, nephron, auxin..."
+                "CHEMISTRY" -> if (isHindi) "समीकरण, pH, धातु खोजें..." else "Search equations, pH, metals..."
+                "PHYSICS" -> if (isHindi) "दर्पण, लेंस, ओम का नियम खोजें..." else "Search mirror, lens, Ohm's law..."
+                else -> if (isHindi) "विषय खोजें, नेफ्रॉन, ऑक्सिन..." else "Search topics, nephron, auxin..."
             }
             Row(
                 modifier = Modifier.fillMaxWidth().height(48.dp).clip(pillShape).background(t.card, pillShape).border(BorderStroke(1.dp, t.border), pillShape).padding(horizontal = 16.dp),
@@ -150,9 +150,15 @@ fun QuickNotesScreen(
             "CHEMISTRY" -> {
                 val repo = viewModel.chemistryRepository
                 if (query.isNotBlank()) {
-                    val hits = repo.topics.filter { it.title.contains(query, true) || it.intro.contains(query, true) }
+                    val hits = chemTopicsLoc.filter { it.title.contains(query, true) || it.intro.contains(query, true) }
                     if (hits.isEmpty()) {
-                        item { EmptyStateCard(Icons.Outlined.SearchOff, "No matching Chemistry topics", "Try searching pH, redox, covalent, or metals.") }
+                        item {
+                            EmptyStateCard(
+                                Icons.Outlined.SearchOff,
+                                if (isHindi) "कोई रसायन विषय नहीं मिला" else "No matching Chemistry topics",
+                                if (isHindi) "pH, रेडॉक्स, सहसंयोजक या धातु खोजें।" else "Try searching pH, redox, covalent, or metals."
+                            )
+                        }
                     } else {
                         items(hits, key = { it.id }) { topic ->
                             TopicSearchRow(topic.title, topic.intro, topic.id in stats.completedTopicIds, chemAccent, chemBg) { onOpenChemistryTopic(topic.id) }
@@ -160,19 +166,22 @@ fun QuickNotesScreen(
                     }
                 } else {
                     items(repo.chapters, key = { it.id }) { ch ->
-                        val chTopics = repo.getTopicsForChapter(ch.id)
+                        val chTopics = repo.getTopicsForChapter(ch.id, isHindi)
                         val done = chTopics.count { it.id in stats.completedTopicIds }
                         val prog = if (chTopics.isEmpty()) 0f else done.toFloat() / chTopics.size.toFloat()
+                        val bNote = BoardCurriculum.chapterBoardNote(ch.id, settings.selectedBoard)
+                        val badgeLabel = if (isHindi) bNote.boardLabelHi else bNote.boardLabelEn
                         ChapterNoteCard(
-                            badge = "${ch.number} · ${ch.badge}",
-                            title = if (s.isHindi && ch.hindiTitle.isNotBlank()) "${ch.hindiTitle} (${ch.title})" else ch.title,
-                            subtitle = ch.subtitle,
+                            badge = "${ch.number} · $badgeLabel",
+                            title = if (isHindi && ch.hindiTitle.isNotBlank()) ch.hindiTitle else ch.title,
+                            subtitle = if (isHindi) bNote.syllabusNoteHi else ch.subtitle,
                             done = done,
                             total = chTopics.size,
                             minutes = ch.estimatedMinutes,
                             progress = prog,
-                            accent = if (ch.isBoardExam) chemAccent else t.chapterAmber,
-                            accentBg = if (ch.isBoardExam) chemBg else t.chapterAmberBg,
+                            accent = if (ch.isBoardExam || BoardCurriculum.isBiharBoard(settings.selectedBoard)) chemAccent else t.chapterAmber,
+                            accentBg = if (ch.isBoardExam || BoardCurriculum.isBiharBoard(settings.selectedBoard)) chemBg else t.chapterAmberBg,
+                            isHindi = isHindi,
                             onClick = { onOpenChemistryChapter(ch.id) }
                         )
                     }
@@ -182,9 +191,15 @@ fun QuickNotesScreen(
             "PHYSICS" -> {
                 val repo = viewModel.physicsRepository
                 if (query.isNotBlank()) {
-                    val hits = repo.topics.filter { it.title.contains(query, true) || it.intro.contains(query, true) }
+                    val hits = physTopicsLoc.filter { it.title.contains(query, true) || it.intro.contains(query, true) }
                     if (hits.isEmpty()) {
-                        item { EmptyStateCard(Icons.Outlined.SearchOff, "No matching Physics topics", "Try searching mirror, lens, Ohm, or solenoid.") }
+                        item {
+                            EmptyStateCard(
+                                Icons.Outlined.SearchOff,
+                                if (isHindi) "कोई भौतिक विषय नहीं मिला" else "No matching Physics topics",
+                                if (isHindi) "दर्पण, लेंस, ओम या परिनालिका खोजें।" else "Try searching mirror, lens, Ohm, or solenoid."
+                            )
+                        }
                     } else {
                         items(hits, key = { it.id }) { topic ->
                             TopicSearchRow(topic.title, topic.intro, topic.id in stats.completedTopicIds, physAccent, physBg) { onOpenPhysicsTopic(topic.id) }
@@ -192,19 +207,22 @@ fun QuickNotesScreen(
                     }
                 } else {
                     items(repo.chapters, key = { it.id }) { ch ->
-                        val chTopics = repo.getTopicsForChapter(ch.id)
+                        val chTopics = repo.getTopicsForChapter(ch.id, isHindi)
                         val done = chTopics.count { it.id in stats.completedTopicIds }
                         val prog = if (chTopics.isEmpty()) 0f else done.toFloat() / chTopics.size.toFloat()
+                        val bNote = BoardCurriculum.chapterBoardNote(ch.id, settings.selectedBoard)
+                        val badgeLabel = if (isHindi) bNote.boardLabelHi else bNote.boardLabelEn
                         ChapterNoteCard(
-                            badge = "${ch.number} · Board Exam",
-                            title = if (s.isHindi && ch.hindiTitle.isNotBlank()) "${ch.hindiTitle} (${ch.title})" else ch.title,
-                            subtitle = ch.subtitle,
+                            badge = "${ch.number} · $badgeLabel",
+                            title = if (isHindi && ch.hindiTitle.isNotBlank()) ch.hindiTitle else ch.title,
+                            subtitle = if (isHindi) bNote.syllabusNoteHi else ch.subtitle,
                             done = done,
                             total = chTopics.size,
                             minutes = ch.estimatedMinutes,
                             progress = prog,
                             accent = physAccent,
                             accentBg = physBg,
+                            isHindi = isHindi,
                             onClick = { onOpenPhysicsChapter(ch.id) }
                         )
                     }
@@ -213,25 +231,32 @@ fun QuickNotesScreen(
 
             else -> {
                 if (query.isNotBlank()) {
-                    val hits = viewModel.allTopics.filter {
+                    val hits = bioAllTopics.filter {
                         it.title.contains(query, true) || it.intro.contains(query, true) || it.terminology.any { term -> term.contains(query, true) }
                     }
                     if (hits.isEmpty()) {
-                        item { EmptyStateCard(Icons.Outlined.SearchOff, "No matching Biology topics", "Try searching photosynthesis, heart, or Mendel.") }
+                        item {
+                            EmptyStateCard(
+                                Icons.Outlined.SearchOff,
+                                if (isHindi) "कोई जीव विज्ञान विषय नहीं मिला" else "No matching Biology topics",
+                                if (isHindi) "प्रकाश संश्लेषण, हृदय या मेंडल खोजें।" else "Try searching photosynthesis, heart, or Mendel."
+                            )
+                        }
                     } else {
                         items(hits, key = { it.id }) { topic ->
                             TopicSearchRow(topic.title, topic.intro, topic.id in stats.completedTopicIds, t.accent, t.accentTint) { onOpenTopic(topic.id) }
                         }
                     }
                 } else {
-                    items(viewModel.chapters, key = { it.id }) { ch ->
+                    items(bioChapters, key = { it.id }) { ch ->
                         val (accent, accentBg) = chapterAccentPair(ch.accentColor)
-                        val chTopics = viewModel.getTopicsForChapter(ch.id)
+                        val chTopics = viewModel.getTopicsForChapterLocalized(ch.id, isHindi)
                         val done = chTopics.count { it.id in stats.completedTopicIds }
                         val prog = if (chTopics.isEmpty()) 0f else done.toFloat() / chTopics.size.toFloat()
+                        val bNote = BoardCurriculum.chapterBoardNote(ch.id, settings.selectedBoard)
                         ChapterNoteCard(
-                            badge = "${ch.number} · ${ch.ncertUnit.substringBefore(":")}",
-                            title = if (s.isHindi) bioHindiMap[ch.id] ?: ch.title else ch.title,
+                            badge = "${ch.number} · ${if (isHindi) bNote.boardLabelHi else ch.ncertUnit.substringBefore(":")}",
+                            title = ch.title,
                             subtitle = ch.subtitle,
                             done = done,
                             total = chTopics.size,
@@ -239,6 +264,7 @@ fun QuickNotesScreen(
                             progress = prog,
                             accent = accent,
                             accentBg = accentBg,
+                            isHindi = isHindi,
                             onClick = { onOpenChapter(ch.id) }
                         )
                     }
@@ -259,6 +285,7 @@ private fun ChapterNoteCard(
     progress: Float,
     accent: Color,
     accentBg: Color,
+    isHindi: Boolean = false,
     onClick: () -> Unit
 ) {
     val t = BioSprintTokens.colors
@@ -266,7 +293,7 @@ private fun ChapterNoteCard(
         Column(modifier = Modifier.padding(20.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 BioBadge(text = badge, containerColor = accentBg, contentColor = accent)
-                Text("$done/$total done", style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = TabularNumsFeature), color = t.textSecondary, maxLines = 1, softWrap = false)
+                Text(if (isHindi) "$done/$total पूर्ण" else "$done/$total done", style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = TabularNumsFeature), color = t.textSecondary, maxLines = 1, softWrap = false)
             }
             Spacer(Modifier.height(14.dp))
             Text(title, style = MaterialTheme.typography.titleLarge, color = t.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -276,8 +303,8 @@ private fun ChapterNoteCard(
             ProgressBarLine(progress = progress, color = accent, height = 6.dp)
             Spacer(Modifier.height(12.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("$total topics · ~$minutes min", style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = TabularNumsFeature), fontWeight = FontWeight.Normal, color = t.textTertiary)
-                Text("Open →", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = accent)
+                Text(if (isHindi) "$total विषय · ~$minutes मिनट" else "$total topics · ~$minutes min", style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = TabularNumsFeature), fontWeight = FontWeight.Normal, color = t.textTertiary)
+                Text(if (isHindi) "खोलें →" else "Open →", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = accent)
             }
         }
     }

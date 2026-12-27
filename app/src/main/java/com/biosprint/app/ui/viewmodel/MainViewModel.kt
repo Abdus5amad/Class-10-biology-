@@ -46,10 +46,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _activeFlashcardDeck = MutableStateFlow<Pair<String, List<Flashcard>>?>(null)
     val activeFlashcardDeck: StateFlow<Pair<String, List<Flashcard>>?> = _activeFlashcardDeck.asStateFlow()
 
-    fun getChapter(id: String): Chapter? = repository.getChapter(id)
-    fun getTopicsForChapter(chapterId: String): List<Topic> = repository.getTopicsForChapter(chapterId)
-    fun getTopic(id: String): Topic? = repository.getTopic(id)
-    fun getFlashcardsForChapter(chapterId: String): List<Flashcard> = repository.getFlashcardsForChapter(chapterId)
+    private val isHindiNow: Boolean
+        get() = _settings.value.language.equals("Hindi", ignoreCase = true)
+
+    fun getChapter(id: String): Chapter? = repository.getChapter(id, isHindiNow)
+    fun getChaptersLocalized(isHindi: Boolean): List<Chapter> = repository.getChapters(isHindi)
+    fun getChapterLocalized(id: String, isHindi: Boolean): Chapter? = repository.getChapter(id, isHindi)
+    fun getTopicsForChapter(chapterId: String): List<Topic> = repository.getTopicsForChapter(chapterId, isHindiNow)
+    fun getTopicsForChapterLocalized(chapterId: String, isHindi: Boolean): List<Topic> = repository.getTopicsForChapter(chapterId, isHindi)
+    fun getAllTopicsLocalized(isHindi: Boolean): List<Topic> = repository.getAllTopics(isHindi)
+    fun getAllQuestionsLocalized(isHindi: Boolean): List<PracticeQuestion> = repository.getAllQuestions(isHindi)
+    fun getTopic(id: String): Topic? = repository.getTopic(id, isHindiNow)
+    fun getTopicLocalized(id: String, isHindi: Boolean): Topic? = repository.getTopic(id, isHindi)
+    fun getFlashcardsForChapter(chapterId: String): List<Flashcard> = repository.getFlashcardsForChapter(chapterId, isHindiNow)
+    fun getFlashcardsLocalized(isHindi: Boolean): List<Flashcard> = repository.getFlashcards(isHindi)
+    fun getFlashcardsForChapterLocalized(chapterId: String, isHindi: Boolean): List<Flashcard> = repository.getFlashcardsForChapter(chapterId, isHindi)
 
     fun refreshStats() {
         _stats.value = repository.getStudyStats()
@@ -137,30 +148,35 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun startChapterQuiz(chapterId: String, timedMinutes: Int = 10) {
-        val ch = getChapter(chapterId) ?: return
-        val qs = repository.getQuestionsForChapter(chapterId).filter { it.options.isNotEmpty() }.shuffled()
+        val hi = isHindiNow
+        val ch = getChapterLocalized(chapterId, hi) ?: return
+        val qs = repository.getQuestionsForChapter(chapterId, hi).filter { it.options.isNotEmpty() }.shuffled()
         val chosen = if (qs.size > 12) qs.take(12) else qs
         startQuiz("${ch.number}: ${ch.title}", chosen, timedMinutes)
     }
 
     fun startFullMockTest() {
-        val mcqs = allQuestions.filter { it.options.isNotEmpty() }.shuffled().take(20)
-        startQuiz("Full Syllabus Mock Test", mcqs, timedMinutes = 20)
+        val hi = isHindiNow
+        val mcqs = getAllQuestionsLocalized(hi).filter { it.options.isNotEmpty() }.shuffled().take(20)
+        startQuiz(if (hi) "पूर्ण पाठ्यक्रम मॉक टेस्ट" else "Full Syllabus Mock Test", mcqs, timedMinutes = 20)
     }
 
     fun startMistakeReviewQuiz() {
+        val hi = isHindiNow
         val ids = _stats.value.mistakeQuestionIds
-        val qs = allQuestions.filter { it.id in ids }
-        startQuiz("Mistake Notebook Review", qs, timedMinutes = 0)
+        val qs = (getAllQuestionsLocalized(hi) + chemistryRepository.getAllMcqs(hi) + physicsRepository.getAllMcqs(hi)).filter { it.id in ids }
+        startQuiz(if (hi) "गलतियों की पुनरावृत्ति" else "Mistake Notebook Review", qs, timedMinutes = 0)
     }
 
     fun startRandomPracticeQuiz(count: Int = 15) {
-        val qs = allQuestions.filter { it.options.isNotEmpty() }.shuffled().take(count)
-        startQuiz("Random Practice", qs, timedMinutes = 0)
+        val hi = isHindiNow
+        val qs = getAllQuestionsLocalized(hi).filter { it.options.isNotEmpty() }.shuffled().take(count)
+        startQuiz(if (hi) "यादृच्छिक अभ्यास" else "Random Practice", qs, timedMinutes = 0)
     }
 
     fun startTopicQuiz(topicId: String) {
-        val topic = getTopic(topicId) ?: return
+        val hi = isHindiNow
+        val topic = getTopicLocalized(topicId, hi) ?: return
         val qs = topic.questions.filter { it.options.isNotEmpty() }.ifEmpty { topic.questions }
         startQuiz(topic.title, qs, timedMinutes = 0)
     }
@@ -225,14 +241,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun startChemistryChapterQuiz(chapterId: String) {
+        val hi = isHindiNow
         val ch = chemistryRepository.getChapter(chapterId) ?: return
-        val qs = chemistryRepository.getQuestionsForChapter(chapterId).shuffled()
-        startQuiz("${ch.number}: ${ch.title}", qs, timedMinutes = 10)
+        val qs = chemistryRepository.getQuestionsForChapter(chapterId, hi).shuffled()
+        val title = if (hi && ch.hindiTitle.isNotBlank()) ch.hindiTitle else "${ch.number}: ${ch.title}"
+        startQuiz(title, qs, timedMinutes = 10)
     }
 
     fun startChemistryFullMockTest() {
-        val qs = chemistryRepository.getAllMcqs().shuffled().take(20)
-        startQuiz("Chemistry Full Mock Test", qs, timedMinutes = 20)
+        val hi = isHindiNow
+        val qs = chemistryRepository.getAllMcqs(hi).shuffled().take(20)
+        startQuiz(if (hi) "रसायन विज्ञान मॉक टेस्ट" else "Chemistry Full Mock Test", qs, timedMinutes = 20)
     }
 
     // --- Independent Physics progress helpers ---
@@ -249,20 +268,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun startPhysicsChapterQuiz(chapterId: String) {
+        val hi = isHindiNow
         val ch = physicsRepository.getChapter(chapterId) ?: return
-        val qs = physicsRepository.getQuestionsForChapter(chapterId).shuffled()
-        startQuiz("${ch.number}: ${ch.title}", qs, timedMinutes = 10)
+        val qs = physicsRepository.getQuestionsForChapter(chapterId, hi).shuffled()
+        val title = if (hi && ch.hindiTitle.isNotBlank()) ch.hindiTitle else "${ch.number}: ${ch.title}"
+        startQuiz(title, qs, timedMinutes = 10)
     }
 
     fun startPhysicsFullMockTest() {
-        val qs = physicsRepository.getAllMcqs().shuffled().take(20)
-        startQuiz("Physics Full Mock Test", qs, timedMinutes = 20)
+        val hi = isHindiNow
+        val qs = physicsRepository.getAllMcqs(hi).shuffled().take(20)
+        startQuiz(if (hi) "भौतिक विज्ञान मॉक टेस्ट" else "Physics Full Mock Test", qs, timedMinutes = 20)
     }
 
     fun startFullScienceMockTest() {
-        val bio = allQuestions.filter { it.options.isNotEmpty() }.shuffled().take(8)
-        val chem = chemistryRepository.getAllMcqs().shuffled().take(6)
-        val phys = physicsRepository.getAllMcqs().shuffled().take(6)
-        startQuiz("Full Class 10 Science Mock Test", (bio + chem + phys).shuffled(), timedMinutes = 25)
+        val hi = isHindiNow
+        val bio = getAllQuestionsLocalized(hi).filter { it.options.isNotEmpty() }.shuffled().take(8)
+        val chem = chemistryRepository.getAllMcqs(hi).shuffled().take(6)
+        val phys = physicsRepository.getAllMcqs(hi).shuffled().take(6)
+        startQuiz(if (hi) "पूर्ण कक्षा 10 विज्ञान मॉक टेस्ट" else "Full Class 10 Science Mock Test", (bio + chem + phys).shuffled(), timedMinutes = 25)
     }
 }

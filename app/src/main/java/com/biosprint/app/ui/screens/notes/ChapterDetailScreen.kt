@@ -41,6 +41,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,8 +63,10 @@ fun ChapterDetailScreen(
     onStartChapterQuiz: (String) -> Unit,
     onStartChapterFlashcards: (String) -> Unit
 ) {
-    val chapter = viewModel.getChapter(chapterId) ?: return
-    val topics = viewModel.getTopicsForChapter(chapterId)
+    val settings by viewModel.settings.collectAsState()
+    val isHindi = settings.language.equals("Hindi", ignoreCase = true)
+    val chapter = remember(chapterId, isHindi) { viewModel.getChapterLocalized(chapterId, isHindi) } ?: return
+    val topics = remember(chapterId, isHindi) { viewModel.getTopicsForChapterLocalized(chapterId, isHindi) }
     val stats by viewModel.stats.collectAsState()
     val accent = chapterAccentColor(chapter.accentColor)
     val done = topics.count { it.id in stats.completedTopicIds }
@@ -107,8 +110,8 @@ fun ChapterDetailScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("Progress", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                            Text("$done / ${topics.size} topics", style = MaterialTheme.typography.labelLarge, color = accent, fontWeight = FontWeight.Bold)
+                            Text(if (isHindi) "प्रगति" else "Progress", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                            Text(if (isHindi) "$done / ${topics.size} विषय" else "$done / ${topics.size} topics", style = MaterialTheme.typography.labelLarge, color = accent, fontWeight = FontWeight.Bold)
                         }
                         Spacer(Modifier.height(6.dp))
                         ProgressBarLine(progress = progress, color = accent)
@@ -121,7 +124,7 @@ fun ChapterDetailScreen(
                             ) {
                                 Icon(Icons.Rounded.Quiz, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Chapter Test")
+                                Text(if (isHindi) "अध्याय टेस्ट" else "Chapter Test")
                             }
                             OutlinedButton(
                                 onClick = { onStartChapterFlashcards(chapterId) },
@@ -130,7 +133,7 @@ fun ChapterDetailScreen(
                             ) {
                                 Icon(Icons.Rounded.Style, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Flashcards")
+                                Text(if (isHindi) "फ़्लैशकार्ड्स" else "Flashcards")
                             }
                         }
                     }
@@ -139,7 +142,7 @@ fun ChapterDetailScreen(
 
             item {
                 Text(
-                    text = "Topics (${topics.size})",
+                    text = if (isHindi) "विषय (${topics.size})" else "Topics (${topics.size})",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(top = 4.dp)
@@ -216,7 +219,7 @@ fun ChapterDetailScreen(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f))
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text("One-Page Chapter Revision", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(if (isHindi) "एक-पृष्ठ अध्याय पुनरावृत्ति" else "One-Page Chapter Revision", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(8.dp))
                         chapter.onePageSummary.forEach { bullet ->
                             Row(modifier = Modifier.padding(vertical = 3.dp)) {

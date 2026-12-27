@@ -165,9 +165,10 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                     onOpenQuickNotes = { navigateTab(Routes.QUICK_NOTES) },
                     onOpenFlashcards = { navigateTab(Routes.FLASHCARDS) },
                     onStartDailyChallenge = {
+                        val hi = viewModel.settings.value.language.equals("Hindi", ignoreCase = true)
                         viewModel.startFlashcardDeck(
-                            "Daily 10-Card Challenge",
-                            viewModel.allFlashcards.shuffled().take(10)
+                            if (hi) "दैनिक 10-कार्ड चुनौती" else "Daily 10-Card Challenge",
+                            viewModel.getFlashcardsLocalized(hi).shuffled().take(10)
                         )
                         navController.navigate(Routes.FLASHCARD_STUDY)
                     },
@@ -372,7 +373,11 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                     onOpenTricks = { navController.navigate(Routes.CHEMISTRY_TRICKS) },
                     onOpenDiagrams = { navController.navigate(Routes.CHEMISTRY_DIAGRAMS) },
                     onOpenFlashcards = {
-                        viewModel.startFlashcardDeck("Chemistry Flashcards", viewModel.chemistryRepository.flashcards)
+                        val hi = viewModel.settings.value.language.equals("Hindi", ignoreCase = true)
+                        viewModel.startFlashcardDeck(
+                            if (hi) "रसायन विज्ञान फ़्लैशकार्ड्स" else "Chemistry Flashcards",
+                            viewModel.chemistryRepository.getFlashcards(hi)
+                        )
                         navController.navigate(Routes.FLASHCARD_STUDY)
                     },
                     onStartMockTest = {
@@ -398,10 +403,12 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                         navController.navigate(Routes.QUIZ_PLAYER)
                     },
                     onStartFlashcards = { id ->
+                        val hi = viewModel.settings.value.language.equals("Hindi", ignoreCase = true)
                         val ch = viewModel.chemistryRepository.getChapter(id)
+                        val title = if (hi && ch?.hindiTitle?.isNotBlank() == true) ch.hindiTitle else (ch?.title ?: "Chemistry Cards")
                         viewModel.startFlashcardDeck(
-                            ch?.title ?: "Chemistry Cards",
-                            viewModel.chemistryRepository.getFlashcardsForChapter(id)
+                            title,
+                            viewModel.chemistryRepository.getFlashcardsForChapter(id, hi)
                         )
                         navController.navigate(Routes.FLASHCARD_STUDY)
                     }
@@ -455,7 +462,11 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                     onOpenTricks = { navController.navigate(Routes.PHYSICS_TRICKS) },
                     onOpenDiagrams = { navController.navigate(Routes.PHYSICS_DIAGRAMS) },
                     onOpenFlashcards = {
-                        viewModel.startFlashcardDeck("Physics Flashcards", viewModel.physicsRepository.flashcards)
+                        val hi = viewModel.settings.value.language.equals("Hindi", ignoreCase = true)
+                        viewModel.startFlashcardDeck(
+                            if (hi) "भौतिक विज्ञान फ़्लैशकार्ड्स" else "Physics Flashcards",
+                            viewModel.physicsRepository.getFlashcards(hi)
+                        )
                         navController.navigate(Routes.FLASHCARD_STUDY)
                     },
                     onStartMockTest = {
@@ -481,8 +492,10 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                         navController.navigate(Routes.QUIZ_PLAYER)
                     },
                     onStartFlashcards = { id ->
+                        val hi = viewModel.settings.value.language.equals("Hindi", ignoreCase = true)
                         val ch = viewModel.physicsRepository.getChapter(id)
-                        viewModel.startFlashcardDeck(ch?.title ?: "Physics Cards", viewModel.physicsRepository.getFlashcardsForChapter(id))
+                        val title = if (hi && ch?.hindiTitle?.isNotBlank() == true) ch.hindiTitle else (ch?.title ?: "Physics Cards")
+                        viewModel.startFlashcardDeck(title, viewModel.physicsRepository.getFlashcardsForChapter(id, hi))
                         navController.navigate(Routes.FLASHCARD_STUDY)
                     }
                 )

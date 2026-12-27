@@ -247,20 +247,28 @@ object BioSprintAiEngine {
         }
 
         // Search strictly inside selected subject (or all 3 when "ALL")
+        // Uses localized content when isHindi == true AND still checks English titles so Hinglish/English queries work!
         if (preferredSubject == "ALL" || preferredSubject == "BIOLOGY") {
-            for (t in viewModel.allTopics) {
-                val sc = scoreText(t.title, t.intro, t.notes, t.terminology)
+            val enTopics = viewModel.allTopics
+            val locTopics = if (isHindi) viewModel.getAllTopicsLocalized(true) else enTopics
+            for (i in enTopics.indices) {
+                val tEn = enTopics[i]
+                val tLoc = locTopics.getOrElse(i) { tEn }
+                val sc = maxOf(
+                    scoreText(tEn.title, tEn.intro, tEn.notes, tEn.terminology),
+                    if (isHindi) scoreText(tLoc.title, tLoc.intro, tLoc.notes, tLoc.terminology) else 0
+                )
                 if (sc > 0) {
                     candidates.add(
                         ScoredCandidate(
                             score = sc,
-                            subject = "Biology",
-                            title = t.title,
-                            intro = t.intro,
-                            notes = t.notes,
-                            formulaOrTip = t.examPoints.firstOrNull(),
-                            example = t.dailyExamples.firstOrNull(),
-                            sourceNote = "Verified from BioSprint Biology Quick Notes"
+                            subject = if (isHindi) "जीव विज्ञान" else "Biology",
+                            title = tLoc.title,
+                            intro = tLoc.intro,
+                            notes = tLoc.notes,
+                            formulaOrTip = tLoc.examPoints.firstOrNull(),
+                            example = tLoc.dailyExamples.firstOrNull(),
+                            sourceNote = if (isHindi) "BioSprint जीव विज्ञान सत्यापित हिंदी नोट्स से" else "Verified from BioSprint Biology Quick Notes"
                         )
                     )
                 }
@@ -268,19 +276,26 @@ object BioSprintAiEngine {
         }
 
         if (preferredSubject == "ALL" || preferredSubject == "CHEMISTRY") {
-            for (t in viewModel.chemistryRepository.topics) {
-                val sc = scoreText(t.title, t.intro, t.notes, t.equations)
+            val enTopics = viewModel.chemistryRepository.topics
+            val locTopics = if (isHindi) viewModel.chemistryRepository.getTopics(true) else enTopics
+            for (i in enTopics.indices) {
+                val tEn = enTopics[i]
+                val tLoc = locTopics.getOrElse(i) { tEn }
+                val sc = maxOf(
+                    scoreText(tEn.title, tEn.intro, tEn.notes, tEn.equations),
+                    if (isHindi) scoreText(tLoc.title, tLoc.intro, tLoc.notes, tLoc.equations) else 0
+                )
                 if (sc > 0) {
                     candidates.add(
                         ScoredCandidate(
                             score = sc,
-                            subject = "Chemistry",
-                            title = t.title,
-                            intro = t.intro,
-                            notes = t.notes,
-                            formulaOrTip = t.equations.firstOrNull() ?: t.memoryTrick.takeIf { it.isNotBlank() },
-                            example = t.equations.getOrNull(1),
-                            sourceNote = "Verified from BioSprint Chemistry Quick Notes"
+                            subject = if (isHindi) "रसायन विज्ञान" else "Chemistry",
+                            title = tLoc.title,
+                            intro = tLoc.intro,
+                            notes = tLoc.notes,
+                            formulaOrTip = tLoc.equations.firstOrNull() ?: tLoc.memoryTrick.takeIf { it.isNotBlank() },
+                            example = tLoc.equations.getOrNull(1),
+                            sourceNote = if (isHindi) "BioSprint रसायन विज्ञान सत्यापित हिंदी नोट्स से" else "Verified from BioSprint Chemistry Quick Notes"
                         )
                     )
                 }
@@ -288,19 +303,26 @@ object BioSprintAiEngine {
         }
 
         if (preferredSubject == "ALL" || preferredSubject == "PHYSICS") {
-            for (t in viewModel.physicsRepository.topics) {
-                val sc = scoreText(t.title, t.intro, t.notes, t.formulas)
+            val enTopics = viewModel.physicsRepository.topics
+            val locTopics = if (isHindi) viewModel.physicsRepository.getTopics(true) else enTopics
+            for (i in enTopics.indices) {
+                val tEn = enTopics[i]
+                val tLoc = locTopics.getOrElse(i) { tEn }
+                val sc = maxOf(
+                    scoreText(tEn.title, tEn.intro, tEn.notes, tEn.formulas),
+                    if (isHindi) scoreText(tLoc.title, tLoc.intro, tLoc.notes, tLoc.formulas) else 0
+                )
                 if (sc > 0) {
                     candidates.add(
                         ScoredCandidate(
                             score = sc,
-                            subject = "Physics",
-                            title = t.title,
-                            intro = t.intro,
-                            notes = t.notes,
-                            formulaOrTip = t.formulas.firstOrNull() ?: t.memoryTrick.takeIf { it.isNotBlank() },
-                            example = t.formulas.getOrNull(1),
-                            sourceNote = "Verified from BioSprint Physics Quick Notes"
+                            subject = if (isHindi) "भौतिक विज्ञान" else "Physics",
+                            title = tLoc.title,
+                            intro = tLoc.intro,
+                            notes = tLoc.notes,
+                            formulaOrTip = tLoc.formulas.firstOrNull() ?: tLoc.memoryTrick.takeIf { it.isNotBlank() },
+                            example = tLoc.formulas.getOrNull(1),
+                            sourceNote = if (isHindi) "BioSprint भौतिक विज्ञान सत्यापित हिंदी नोट्स से" else "Verified from BioSprint Physics Quick Notes"
                         )
                     )
                 }
@@ -323,10 +345,18 @@ object BioSprintAiEngine {
             ) to context
         }
 
-        val body = if (explainLikeIm10) {
-            "Simple explanation:\n${best.intro}\n\nQuick takeaways:\n${best.notes.take(2).joinToString("\n") { "• $it" }}"
+        val body = if (isHindi) {
+            if (explainLikeIm10) {
+                "सरल व्याख्या:\n${best.intro}\n\nमुख्य बिंदु:\n${best.notes.take(2).joinToString("\n") { "• $it" }}"
+            } else {
+                "${best.intro}\n\nमुख्य बिंदु:\n${best.notes.take(4).joinToString("\n") { "• $it" }}"
+            }
         } else {
-            "${best.intro}\n\nKey points:\n${best.notes.take(4).joinToString("\n") { "• $it" }}"
+            if (explainLikeIm10) {
+                "Simple explanation:\n${best.intro}\n\nQuick takeaways:\n${best.notes.take(2).joinToString("\n") { "• $it" }}"
+            } else {
+                "${best.intro}\n\nKey points:\n${best.notes.take(4).joinToString("\n") { "• $it" }}"
+            }
         }
 
         val newCtx = TutorConversationContext(
