@@ -475,7 +475,7 @@ fun ProfileScreen(
 
         item {
             Text(
-                text = "BioSprint · Developed by Abdus Samad · BootScreenCircleLabs",
+                text = "BioSprint · Developed by Abdus Samad · BootScreen Labs",
                 style = MaterialTheme.typography.labelSmall,
                 color = t.textTertiary,
                 modifier = Modifier.padding(top = 4.dp)

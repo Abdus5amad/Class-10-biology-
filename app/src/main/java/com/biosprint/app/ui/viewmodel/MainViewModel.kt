@@ -177,7 +177,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             appendLine("Bookmarks: ${s.bookmarkedTopicIds.size} topics, ${s.savedQuestionIds.size} questions")
             appendLine("Mistake Notebook: ${s.mistakeQuestionIds.size} questions")
             appendLine()
-            appendLine("Developed by Abdus Samad · BootScreenCircleLabs")
+            appendLine("Developed by Abdus Samad · BootScreen Labs")
         }
     }
 

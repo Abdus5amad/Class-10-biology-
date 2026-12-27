@@ -117,55 +117,58 @@ fun HomeScreen(
             start = 20.dp,
             end = 20.dp,
             top = statusBarTop + 16.dp,
-            bottom = navBarBottom + 100.dp
+            bottom = navBarBottom + 112.dp
         ),
         verticalArrangement = Arrangement.spacedBy(22.dp)
     ) {
-        // Header
+        // Header — full width greeting (never truncated) + Settings gear icon
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                     Text(
-                        text = "$greeting, ${settings.studentName}",
+                        text = "$greeting,",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = t.textSecondary,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                    Text(
+                        text = settings.studentName,
                         style = MaterialTheme.typography.headlineMedium,
                         color = t.textPrimary,
-                        maxLines = 2,
+                        maxLines = 1,
+                        softWrap = false,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(2.dp))
                     Text(
                         text = "Class 10 Biology · ${settings.selectedBoard}",
                         style = MaterialTheme.typography.bodySmall,
                         color = t.textSecondary,
                         maxLines = 1,
+                        softWrap = false,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .tactileClickable(onClick = onOpenSettings)
+                        .clip(CircleShape)
+                        .background(t.card)
+                        .border(BorderStroke(1.dp, t.border), CircleShape),
+                    contentAlignment = Alignment.Center
                 ) {
-                    OfflineReadyPill()
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .tactileClickable(onClick = onOpenSettings)
-                            .clip(CircleShape)
-                            .background(t.card)
-                            .border(BorderStroke(1.dp, t.border), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Settings,
-                            contentDescription = "Settings",
-                            tint = t.textPrimary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Outlined.Settings,
+                        contentDescription = "Settings",
+                        tint = t.textPrimary,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
         }
@@ -312,21 +315,21 @@ fun HomeScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(16.dp),
+                            .padding(horizontal = 12.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         CircularProgressRing(
                             progress = goalProgress,
-                            size = 52.dp,
-                            strokeWidth = 6.dp,
+                            size = 44.dp,
+                            strokeWidth = 5.dp,
                             activeColor = t.chapterAmber,
                             centerLabel = "${(goalProgress * 100).toInt()}%"
                         )
-                        Spacer(Modifier.width(12.dp))
+                        Spacer(Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Daily Goal",
-                                style = MaterialTheme.typography.titleSmall,
+                                text = s.dailyGoal,
+                                style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.5.sp),
                                 color = t.textPrimary,
                                 maxLines = 1,
                                 softWrap = false
@@ -335,6 +338,7 @@ fun HomeScreen(
                             Text(
                                 text = "$todayMinutes/${settings.dailyGoalMinutes} min",
                                 style = MaterialTheme.typography.labelMedium.copy(
+                                    fontSize = 11.5.sp,
                                     fontFeatureSettings = TabularNumsFeature
                                 ),
                                 fontWeight = FontWeight.Medium,
@@ -355,21 +359,21 @@ fun HomeScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(16.dp),
+                            .padding(horizontal = 12.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         CircularProgressRing(
                             progress = overallProgress,
-                            size = 52.dp,
-                            strokeWidth = 6.dp,
+                            size = 44.dp,
+                            strokeWidth = 5.dp,
                             activeColor = t.accent,
                             centerLabel = "${(overallProgress * 100).toInt()}%"
                         )
-                        Spacer(Modifier.width(12.dp))
+                        Spacer(Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Syllabus",
-                                style = MaterialTheme.typography.titleSmall,
+                                text = s.syllabus,
+                                style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.5.sp),
                                 color = t.textPrimary,
                                 maxLines = 1,
                                 softWrap = false
@@ -378,6 +382,7 @@ fun HomeScreen(
                             Text(
                                 text = "$completedTopics/$totalTopics topics",
                                 style = MaterialTheme.typography.labelMedium.copy(
+                                    fontSize = 11.5.sp,
                                     fontFeatureSettings = TabularNumsFeature
                                 ),
                                 fontWeight = FontWeight.Medium,

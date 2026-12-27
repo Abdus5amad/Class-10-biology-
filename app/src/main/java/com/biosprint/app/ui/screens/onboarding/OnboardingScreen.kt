@@ -363,7 +363,6 @@ private fun LanguageStep(selected: String, onSelect: (String) -> Unit) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PrioritiesStep(selected: List<String>, onToggle: (String) -> Unit) {
     val t = BioSprintTokens.colors
@@ -380,32 +379,52 @@ private fun PrioritiesStep(selected: List<String>, onToggle: (String) -> Unit) {
         Text("Choose your study priorities", style = MaterialTheme.typography.headlineMedium, color = t.textPrimary)
         Spacer(Modifier.height(6.dp))
         Text("Pick one or more areas to focus on first.", style = MaterialTheme.typography.bodySmall, color = t.textSecondary)
-        Spacer(Modifier.height(24.dp))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+        Spacer(Modifier.height(22.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items.forEach { item ->
                 val isSelected = item in selected
                 Row(
                     modifier = Modifier
-                        .height(48.dp)
+                        .fillMaxWidth()
+                        .height(52.dp)
                         .tactileClickable { onToggle(item) }
-                        .clip(RoundedCornerShape(999.dp))
+                        .clip(RoundedCornerShape(18.dp))
                         .background(if (isSelected) t.accentTint else t.card)
-                        .border(BorderStroke(if (isSelected) 1.5.dp else 1.dp, if (isSelected) t.accent else t.border), RoundedCornerShape(999.dp))
+                        .border(
+                            BorderStroke(if (isSelected) 1.5.dp else 1.dp, if (isSelected) t.accent else t.border),
+                            RoundedCornerShape(18.dp)
+                        )
                         .padding(horizontal = 18.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    if (isSelected) {
-                        Icon(Icons.Rounded.Check, contentDescription = null, tint = t.accent, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                    }
                     Text(
                         text = item,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = if (isSelected) t.accentLink else t.textPrimary
+                        style = MaterialTheme.typography.titleSmall,
+                        color = if (isSelected) t.textPrimary else t.textSecondary,
+                        maxLines = 1
                     )
+                    // Fixed-width circle slot — zero layout shift on toggle
+                    Box(
+                        modifier = Modifier
+                            .size(22.dp)
+                            .clip(CircleShape)
+                            .background(if (isSelected) t.accent else Color.Transparent)
+                            .border(
+                                BorderStroke(1.5.dp, if (isSelected) t.accent else t.border),
+                                CircleShape
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (isSelected) {
+                            Icon(
+                                imageVector = Icons.Rounded.Check,
+                                contentDescription = null,
+                                tint = if (t.isDark) Color.Black else Color.White,
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
+                    }
                 }
             }
         }

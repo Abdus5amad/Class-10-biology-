@@ -143,7 +143,7 @@ fun AboutScreen(
                     Column(modifier = Modifier.padding(20.dp)) {
                         AboutDetailRow("Developed by", "Abdus Samad")
                         HorizontalDivider(modifier = Modifier.padding(vertical = 14.dp), thickness = 1.dp, color = t.divider)
-                        AboutDetailRow("Development Studio", "BootScreenCircleLabs")
+                        AboutDetailRow("Development Studio", "BootScreen Labs")
                         HorizontalDivider(modifier = Modifier.padding(vertical = 14.dp), thickness = 1.dp, color = t.divider)
                         AboutDetailRow("Curriculum", "CBSE NCERT Class 10 Biology")
                         HorizontalDivider(modifier = Modifier.padding(vertical = 14.dp), thickness = 1.dp, color = t.divider)

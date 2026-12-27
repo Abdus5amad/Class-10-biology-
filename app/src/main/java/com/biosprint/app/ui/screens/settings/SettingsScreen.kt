@@ -33,19 +33,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.CleaningServices
-import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.LocalCafe
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.OfflinePin
 import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Send
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -179,18 +179,11 @@ fun SettingsScreen(
 
                         Text("Default Study Screen", style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
                         Spacer(Modifier.height(10.dp))
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            listOf("HOME" to "Home", "QUICK_NOTES" to "Notes", "FLASHCARDS" to "Cards", "PRACTICE" to "Practice").forEach { (key, label) ->
-                                OptionChip(
-                                    label = label,
-                                    selected = settings.defaultStartTab == key,
-                                    onClick = { viewModel.updateSettings(settings.copy(defaultStartTab = key)) }
-                                )
-                            }
-                        }
+                        SegmentedPillRow(
+                            options = listOf("HOME" to "Home", "QUICK_NOTES" to "Notes", "FLASHCARDS" to "Cards", "PRACTICE" to "Practice"),
+                            selectedKey = settings.defaultStartTab,
+                            onSelect = { viewModel.updateSettings(settings.copy(defaultStartTab = it)) }
+                        )
 
                         Spacer(Modifier.height(16.dp))
                         HorizontalDivider(thickness = 1.dp, color = t.divider)
@@ -210,16 +203,41 @@ fun SettingsScreen(
 
                         Text("Preparation Level", style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
                         Spacer(Modifier.height(10.dp))
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("Beginner", "Regular Student", "Board Exam Preparation", "Intensive Preparation").forEach { level ->
-                                OptionChip(
-                                    label = level,
-                                    selected = settings.preparationLevel == level,
-                                    onClick = { viewModel.updateSettings(settings.copy(preparationLevel = level)) }
-                                )
+                                val selected = settings.preparationLevel == level
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(46.dp)
+                                        .tactileClickable { viewModel.updateSettings(settings.copy(preparationLevel = level)) }
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(if (selected) t.accentTint else t.elevated)
+                                        .border(
+                                            BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) t.accent else t.border),
+                                            RoundedCornerShape(14.dp)
+                                        )
+                                        .padding(horizontal = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = level,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = if (selected) t.accentLink else t.textSecondary,
+                                        maxLines = 1
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .size(18.dp)
+                                            .clip(CircleShape)
+                                            .background(if (selected) t.accent else Color.Transparent)
+                                            .border(
+                                                BorderStroke(1.5.dp, if (selected) t.accent else t.border),
+                                                CircleShape
+                                            )
+                                    )
+                                }
                             }
                         }
                     }
@@ -234,34 +252,20 @@ fun SettingsScreen(
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text("Daily Study Goal", style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
                         Spacer(Modifier.height(10.dp))
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            listOf(15, 30, 45, 60, 90).forEach { mins ->
-                                OptionChip(
-                                    label = "${mins}m",
-                                    selected = settings.dailyGoalMinutes == mins,
-                                    onClick = { viewModel.updateSettings(settings.copy(dailyGoalMinutes = mins)) }
-                                )
-                            }
-                        }
+                        EqualRowChips(
+                            options = listOf(15 to "15m", 30 to "30m", 45 to "45m", 60 to "60m", 90 to "90m"),
+                            selectedValue = settings.dailyGoalMinutes,
+                            onSelect = { viewModel.updateSettings(settings.copy(dailyGoalMinutes = it)) }
+                        )
 
                         Spacer(Modifier.height(16.dp))
-                        Text("Daily Flashcard Target", style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
+                        Text("Daily Flashcard Target (cards)", style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
                         Spacer(Modifier.height(10.dp))
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            listOf(5, 10, 15, 20, 30).forEach { count ->
-                                OptionChip(
-                                    label = "$count cards",
-                                    selected = settings.dailyFlashcardTarget == count,
-                                    onClick = { viewModel.updateSettings(settings.copy(dailyFlashcardTarget = count)) }
-                                )
-                            }
-                        }
+                        EqualRowChips(
+                            options = listOf(5 to "5", 10 to "10", 15 to "15", 20 to "20", 30 to "30"),
+                            selectedValue = settings.dailyFlashcardTarget,
+                            onSelect = { viewModel.updateSettings(settings.copy(dailyFlashcardTarget = it)) }
+                        )
 
                         Spacer(Modifier.height(16.dp))
                         Text("Reading Text Size", style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
@@ -432,7 +436,7 @@ fun SettingsScreen(
                         SettingsActionRow(
                             icon = Icons.Outlined.Info,
                             title = "About BioSprint",
-                            subtitle = "Version $appVersion · BootScreenCircleLabs",
+                            subtitle = "Version $appVersion · BootScreen Labs",
                             onClick = onOpenAbout
                         )
                         HorizontalDivider(thickness = 1.dp, color = t.divider)
@@ -443,33 +447,45 @@ fun SettingsScreen(
                             onClick = {
                                 val share = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, "Check out BioSprint — Understand Biology. Remember Faster. A clean offline Class 10 NCERT Biology app by BootScreenCircleLabs!")
+                                    putExtra(Intent.EXTRA_TEXT, "Check out BioSprint — Understand Biology. Remember Faster. A clean offline Class 10 NCERT Biology app by BootScreen Labs!")
                                 }
                                 context.startActivity(Intent.createChooser(share, "Share BioSprint"))
                             }
                         )
                         HorizontalDivider(thickness = 1.dp, color = t.divider)
                         SettingsActionRow(
-                            icon = Icons.Outlined.Email,
+                            icon = Icons.Outlined.Send,
                             title = "Contact developer",
-                            subtitle = "Abdus Samad · BootScreenCircleLabs",
+                            subtitle = "Abdus Samad · BootScreen Labs",
                             onClick = {
-                                val email = Intent(Intent.ACTION_SENDTO).apply {
-                                    data = Uri.parse("mailto:support@bootscreencirclel.abs")
-                                    putExtra(Intent.EXTRA_SUBJECT, "BioSprint Feedback ($appVersion)")
-                                }
-                                runCatching { context.startActivity(email) }.onFailure {
-                                    Toast.makeText(context, "Developed by Abdus Samad (BootScreenCircleLabs)", Toast.LENGTH_SHORT).show()
+                                val tg = Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/Abdus70047"))
+                                runCatching { context.startActivity(tg) }.onFailure {
+                                    Toast.makeText(context, "Unable to open Telegram link", Toast.LENGTH_SHORT).show()
                                 }
                             }
                         )
                         HorizontalDivider(thickness = 1.dp, color = t.divider)
                         SettingsActionRow(
-                            icon = Icons.Outlined.StarOutline,
-                            title = "Rate application",
-                            subtitle = "Support BioSprint on Google Play",
+                            icon = Icons.Outlined.Campaign,
+                            title = "Announcement Channel",
+                            subtitle = "t.me/BootScreenLabs",
                             onClick = {
-                                Toast.makeText(context, "Thank you for supporting BioSprint!", Toast.LENGTH_SHORT).show()
+                                val channel = Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/BootScreenLabs"))
+                                runCatching { context.startActivity(channel) }.onFailure {
+                                    Toast.makeText(context, "Unable to open channel link", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        )
+                        HorizontalDivider(thickness = 1.dp, color = t.divider)
+                        SettingsActionRow(
+                            icon = Icons.Outlined.LocalCafe,
+                            title = "Buy me a coffee",
+                            subtitle = "Support BioSprint development",
+                            onClick = {
+                                val coffee = Intent(Intent.ACTION_VIEW, Uri.parse("https://buymeacoffee.com/RahilAnwar"))
+                                runCatching { context.startActivity(coffee) }.onFailure {
+                                    Toast.makeText(context, "Unable to open support link", Toast.LENGTH_SHORT).show()
+                                }
                             }
                         )
                         HorizontalDivider(thickness = 1.dp, color = t.divider)
@@ -489,17 +505,7 @@ fun SettingsScreen(
                             subtitle = "Educational use guidelines",
                             onClick = {
                                 infoDialogTitle = "Terms & Conditions"
-                                infoDialogBody = "BioSprint is designed as an independent educational study companion for Class 10 Biology (CBSE NCERT). All explanations, flashcards, vector diagrams, and practice questions are provided for learning and revision purposes. Developed by Abdus Samad at BootScreenCircleLabs."
-                            }
-                        )
-                        HorizontalDivider(thickness = 1.dp, color = t.divider)
-                        SettingsActionRow(
-                            icon = Icons.Outlined.Code,
-                            title = "Open-source licences",
-                            subtitle = "Kotlin, Jetpack Compose, Material 3, AndroidX",
-                            onClick = {
-                                infoDialogTitle = "Open-Source Licences"
-                                infoDialogBody = "BioSprint uses open-source libraries licensed under Apache 2.0:\n• Kotlin & Kotlin Coroutines\n• AndroidX Core KTX, Lifecycle & Navigation\n• Jetpack Compose & Material 3\n• Material Icons Extended"
+                                infoDialogBody = "BioSprint is designed as an independent educational study companion for Class 10 Biology (CBSE NCERT). All explanations, flashcards, vector diagrams, and practice questions are provided for learning and revision purposes. Developed by Abdus Samad at BootScreen Labs."
                             }
                         )
                     }
@@ -608,25 +614,41 @@ private fun SegmentedPillRow(
 }
 
 @Composable
-private fun OptionChip(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun EqualRowChips(
+    options: List<Pair<Int, String>>,
+    selectedValue: Int,
+    onSelect: (Int) -> Unit
+) {
     val t = BioSprintTokens.colors
-    Box(
-        modifier = Modifier
-            .height(38.dp)
-            .tactileClickable(onClick = onClick)
-            .clip(RoundedCornerShape(999.dp))
-            .background(if (selected) t.accentTint else t.elevated)
-            .border(BorderStroke(1.dp, if (selected) t.accent else t.border), RoundedCornerShape(999.dp))
-            .padding(horizontal = 14.dp),
-        contentAlignment = Alignment.Center
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = TabularNumsFeature),
-            color = if (selected) t.accentLink else t.textSecondary,
-            maxLines = 1,
-            softWrap = false
-        )
+        options.forEach { (value, label) ->
+            val selected = selectedValue == value
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(40.dp)
+                    .tactileClickable { onSelect(value) }
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(if (selected) t.accentTint else t.elevated)
+                    .border(
+                        BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) t.accent else t.border),
+                        RoundedCornerShape(999.dp)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = TabularNumsFeature),
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    color = if (selected) t.accentLink else t.textSecondary,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        }
     }
 }
 
