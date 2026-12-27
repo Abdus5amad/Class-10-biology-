@@ -1,0 +1,75 @@
+[
+  {
+    "chapter": "Ch. 1",
+    "title": "Balancing Order Rule",
+    "formula": "M → N → H → O",
+    "points": [
+      "Balance Metals first, then Non-metals, then Hydrogen, and Oxygen last.",
+      "Never change chemical subscripts — only adjust front coefficients."
+    ]
+  },
+  {
+    "chapter": "Ch. 1",
+    "title": "Redox: OIL RIG",
+    "formula": "Oxidation Is Loss · Reduction Is Gain",
+    "points": [
+      "Gain of Oxygen = Oxidation; Loss of Oxygen = Reduction.",
+      "Oxidising agent gets reduced itself; reducing agent gets oxidised."
+    ]
+  },
+  {
+    "chapter": "Ch. 2",
+    "title": "Litmus Colour Shortcut",
+    "formula": "B → R = Acid  |  R → B = Base",
+    "points": [
+      "Blue to Red = Acid (remember: 'Acid turns red').",
+      "Phenolphthalein: Pink in Base, colourless in Acid."
+    ]
+  },
+  {
+    "chapter": "Ch. 2",
+    "title": "Important Salt Formulas",
+    "formula": "POP = ½H2O  |  Gypsum = 2H2O  |  Washing Soda = 10H2O",
+    "points": [
+      "Bleaching powder: CaOCl2.",
+      "Baking soda: NaHCO3 (H for hydrogen)."
+    ]
+  },
+  {
+    "chapter": "Ch. 3",
+    "title": "Reactivity Series Mnemonic",
+    "formula": "K Na Ca Mg Al Zn Fe Pb [H] Cu Ag Au",
+    "points": [
+      "'Please Stop Calling Me A Zebra Instead Try Learning How Copper Saves Gold.'",
+      "Everything above [H] displaces hydrogen from dilute acids."
+    ]
+  },
+  {
+    "chapter": "Ch. 3",
+    "title": "Roasting vs Calcination",
+    "formula": "S → Roast (O2)  |  CO3 → Calcine (no air)",
+    "points": [
+      "Sulphide ores undergo Roasting in excess oxygen.",
+      "Carbonate ores undergo Calcination in limited air."
+    ]
+  },
+  {
+    "chapter": "Ch. 4",
+    "title": "Hydrocarbon Formula Pattern",
+    "formula": "Alkane (+2) · Alkene (0) · Alkyne (-2)",
+    "points": [
+      "Alkanes: CnH2n+2 (single bond).",
+      "Alkenes: CnH2n (double bond).",
+      "Alkynes: CnH2n-2 (triple bond)."
+    ]
+  },
+  {
+    "chapter": "Ch. 4",
+    "title": "Soap Micelle Trick",
+    "formula": "Tail = Oil lover  |  Head = Water lover",
+    "points": [
+      "Hydrophobic hydrocarbon tail traps oily dirt inside the micelle.",
+      "Hydrophilic ionic head faces water so grease washes away."
+    ]
+  }
+]

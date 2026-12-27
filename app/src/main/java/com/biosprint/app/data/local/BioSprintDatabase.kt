@@ -88,7 +88,8 @@ class BioSprintDatabase(context: Context) :
         defaultStartTab = prefs.getString("default_start_tab", "HOME") ?: "HOME",
         language = prefs.getString("app_language", "English") ?: "English",
         preparationLevel = prefs.getString("preparation_level", "Regular Student") ?: "Regular Student",
-        studyPriorities = prefs.getString("study_priorities", "Quick Notes,Previous Year Questions") ?: "Quick Notes,Previous Year Questions"
+        studyPriorities = prefs.getString("study_priorities", "Quick Notes,Previous Year Questions") ?: "Quick Notes,Previous Year Questions",
+        selectedSubject = prefs.getString("selected_subject", "BIOLOGY") ?: "BIOLOGY"
     )
 
     fun saveSettings(settings: UserSettings) {
@@ -112,6 +113,7 @@ class BioSprintDatabase(context: Context) :
             .putString("app_language", settings.language)
             .putString("preparation_level", settings.preparationLevel)
             .putString("study_priorities", settings.studyPriorities)
+            .putString("selected_subject", settings.selectedSubject)
             .apply()
     }
 

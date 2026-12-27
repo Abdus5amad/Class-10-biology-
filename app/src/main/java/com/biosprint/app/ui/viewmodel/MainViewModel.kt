@@ -11,6 +11,7 @@ import com.biosprint.app.data.model.StudyStats
 import com.biosprint.app.data.model.TestResultRecord
 import com.biosprint.app.data.model.Topic
 import com.biosprint.app.data.model.UserSettings
+import com.biosprint.app.data.repository.ChemistryRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,6 +24,7 @@ data class ActiveQuizSession(
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = (application as BioSprintApplication).repository
+    val chemistryRepository = ChemistryRepository(application)
 
     val chapters: List<Chapter> = repository.getChapters()
     val allTopics: List<Topic> = repository.getAllTopics()
@@ -198,5 +200,36 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun resetAllProgress() {
         repository.resetAllProgress()
         refreshStats()
+    }
+
+    // --- Independent Chemistry progress helpers (never mixed with Biology stats) ---
+    fun chemistryCompletedCount(): Int =
+        chemistryRepository.topics.count { it.id in _stats.value.completedTopicIds }
+
+    fun chemistryChapterCompletedCount(chapterId: String): Int =
+        chemistryRepository.getTopicsForChapter(chapterId).count { it.id in _stats.value.completedTopicIds }
+
+    fun chemistryCompletionPercent(): Int {
+        val total = chemistryRepository.topics.size
+        if (total == 0) return 0
+        return (chemistryCompletedCount() * 100) / total
+    }
+
+    fun biologyCompletionPercent(): Int {
+        val bioIds = allTopics.map { it.id }.toSet()
+        if (bioIds.isEmpty()) return 0
+        val done = _stats.value.completedTopicIds.count { it in bioIds }
+        return (done * 100) / bioIds.size
+    }
+
+    fun startChemistryChapterQuiz(chapterId: String) {
+        val ch = chemistryRepository.getChapter(chapterId) ?: return
+        val qs = chemistryRepository.getQuestionsForChapter(chapterId).shuffled()
+        startQuiz("${ch.number}: ${ch.title}", qs, timedMinutes = 10)
+    }
+
+    fun startChemistryFullMockTest() {
+        val qs = chemistryRepository.getAllMcqs().shuffled().take(20)
+        startQuiz("Chemistry Full Mock Test", qs, timedMinutes = 20)
     }
 }

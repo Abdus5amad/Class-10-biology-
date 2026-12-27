@@ -1,0 +1,52 @@
+[
+  {
+    "id": "chem_ch01",
+    "number": "Chapter 1",
+    "title": "Chemical Reactions and Equations",
+    "hindiTitle": "रासायनिक अभिक्रियाएँ एवं समीकरण",
+    "subtitle": "Balancing, reaction types, redox & everyday reactions",
+    "isBoardExam": true,
+    "badge": "Board Exam",
+    "estimatedMinutes": 45
+  },
+  {
+    "id": "chem_ch02",
+    "number": "Chapter 2",
+    "title": "Acids, Bases and Salts",
+    "hindiTitle": "अम्ल, क्षारक एवं लवण",
+    "subtitle": "Indicators, pH scale, neutralisation & important salts",
+    "isBoardExam": true,
+    "badge": "Board Exam",
+    "estimatedMinutes": 50
+  },
+  {
+    "id": "chem_ch03",
+    "number": "Chapter 3",
+    "title": "Metals and Non-Metals",
+    "hindiTitle": "धातु एवं अधातु",
+    "subtitle": "Properties, reactivity series, ionic bonds & corrosion",
+    "isBoardExam": true,
+    "badge": "Board Exam",
+    "estimatedMinutes": 50
+  },
+  {
+    "id": "chem_ch04",
+    "number": "Chapter 4",
+    "title": "Carbon and Its Compounds",
+    "hindiTitle": "कार्बन एवं उसके यौगिक",
+    "subtitle": "Covalent bonding, hydrocarbons, functional groups & soaps",
+    "isBoardExam": true,
+    "badge": "Board Exam",
+    "estimatedMinutes": 55
+  },
+  {
+    "id": "chem_extra",
+    "number": "Module 5",
+    "title": "Periodic Classification of Elements",
+    "hindiTitle": "तत्वों का आवर्त वर्गीकरण",
+    "subtitle": "Enrichment module — Modern Periodic Table trends (Non-Board)",
+    "isBoardExam": false,
+    "badge": "Extra Learning",
+    "estimatedMinutes": 25
+  }
+]

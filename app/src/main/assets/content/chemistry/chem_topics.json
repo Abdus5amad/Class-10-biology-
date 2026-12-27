@@ -1,0 +1,1168 @@
+[
+  {
+    "id": "chem_c1_t1",
+    "chapterId": "chem_ch01",
+    "order": 1,
+    "title": "Chemical Reactions & Balanced Equations",
+    "readingTime": "4 min",
+    "intro": "A chemical reaction transforms reactants into new substances (products) with different properties while obeying the Law of Conservation of Mass.",
+    "notes": [
+      "Signs of reaction: change in state, change in colour, evolution of gas, or change in temperature.",
+      "Word equation: Magnesium + Oxygen → Magnesium oxide.",
+      "Balanced equation has equal number of atoms of each element on both LHS and RHS.",
+      "State symbols: (s) solid, (l) liquid, (g) gas, (aq) aqueous solution."
+    ],
+    "equations": [
+      "2Mg(s) + O2(g) → 2MgO(s)",
+      "3Fe(s) + 4H2O(g) → Fe3O4(s) + 4H2(g)",
+      "Zn(s) + H2SO4(aq) → ZnSO4(aq) + H2(g)"
+    ],
+    "memoryTrick": "Balance in order: Metals → Non-metals → Hydrogen → Oxygen (M-N-H-O).",
+    "examPoint": "Always write physical states (s), (l), (g), (aq) and balance using coefficients, never subscripts.",
+    "questions": [
+      {
+        "id": "cc1_t1_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which law requires every chemical equation to be balanced?",
+        "options": [
+          "Law of conservation of mass",
+          "Ohm's law",
+          "Boyle's law",
+          "Mendel's law"
+        ],
+        "answer": "Law of conservation of mass",
+        "explanation": "Mass can neither be created nor destroyed in a chemical reaction, so atoms stay equal on both sides."
+      },
+      {
+        "id": "cc1_t1_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "What is the coefficient of O2 in balanced: __Mg + __O2 → 2MgO?",
+        "options": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "answer": "1",
+        "explanation": "2Mg + O2 → 2MgO balances both Mg (2) and O (2)."
+      },
+      {
+        "id": "cc1_t1_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "What does the symbol (aq) denote?",
+        "options": [
+          "Gas",
+          "Solid",
+          "Dissolved in water",
+          "Molten"
+        ],
+        "answer": "Dissolved in water",
+        "explanation": "Aqueous (aq) indicates a substance is present as a solution in water."
+      },
+      {
+        "id": "cc1_t1_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which observation confirms hydrogen gas evolution when Zn reacts with dilute acid?",
+        "options": [
+          "Turns limewater milky",
+          "Pop sound with burning splinter",
+          "Green flame",
+          "Blue precipitate"
+        ],
+        "answer": "Pop sound with burning splinter",
+        "explanation": "Hydrogen burns rapidly with a characteristic pop sound."
+      }
+    ]
+  },
+  {
+    "id": "chem_c1_t2",
+    "chapterId": "chem_ch01",
+    "order": 2,
+    "title": "Combination & Decomposition Reactions",
+    "readingTime": "4 min",
+    "intro": "Combination joins two or more reactants into one product; decomposition splits a single reactant into two or more simpler products.",
+    "notes": [
+      "Combination (A + B → AB): Quicklime (CaO) + Water forms slaked lime Ca(OH)2 and releases heat (exothermic).",
+      "Thermal decomposition: heating CaCO3 produces CaO + CO2.",
+      "Electrolytic decomposition: passing electricity through water yields H2 (cathode) and O2 (anode) in 2:1 volume ratio.",
+      "Photolytic decomposition: sunlight breaks AgCl into Ag + Cl2 (used in black-and-white photography)."
+    ],
+    "equations": [
+      "CaO(s) + H2O(l) → Ca(OH)2(aq) + Heat",
+      "CaCO3(s) —heat→ CaO(s) + CO2(g)",
+      "2H2O(l) —electricity→ 2H2(g) + O2(g)",
+      "2AgCl(s) —sunlight→ 2Ag(s) + Cl2(g)"
+    ],
+    "memoryTrick": "T-E-P Decomposition: Thermal (heat), Electrolytic (current), Photolytic (light).",
+    "examPoint": "Respiration is exothermic because glucose oxidation releases energy.",
+    "questions": [
+      {
+        "id": "cc1_t2_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Whitewashing uses slaked lime formed by reacting CaO with:",
+        "options": [
+          "CO2",
+          "H2O",
+          "O2",
+          "HCl"
+        ],
+        "answer": "H2O",
+        "explanation": "CaO + H2O → Ca(OH)2 (exothermic combination)."
+      },
+      {
+        "id": "cc1_t2_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "During electrolysis of water, the volume ratio of H2 to O2 collected is:",
+        "options": [
+          "1:2",
+          "2:1",
+          "1:1",
+          "3:1"
+        ],
+        "answer": "2:1",
+        "explanation": "Water has 2 hydrogen atoms per oxygen atom, giving 2:1 H2:O2 volume."
+      },
+      {
+        "id": "cc1_t2_q3",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "Which reaction is used in black-and-white photography?",
+        "options": [
+          "2AgCl → 2Ag + Cl2",
+          "CaO + H2O → Ca(OH)2",
+          "Zn + CuSO4 → ZnSO4 + Cu",
+          "NaOH + HCl → NaCl + H2O"
+        ],
+        "answer": "2AgCl → 2Ag + Cl2",
+        "explanation": "AgCl undergoes photolytic decomposition in sunlight."
+      },
+      {
+        "id": "cc1_t2_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Decomposition reactions that absorb energy are called:",
+        "options": [
+          "Exothermic",
+          "Endothermic",
+          "Neutralisation",
+          "Precipitation"
+        ],
+        "answer": "Endothermic",
+        "explanation": "Energy (heat, light, or electricity) is absorbed to break bonds."
+      }
+    ]
+  },
+  {
+    "id": "chem_c1_t3",
+    "chapterId": "chem_ch01",
+    "order": 3,
+    "title": "Displacement, Double Displacement & Precipitation",
+    "readingTime": "4 min",
+    "intro": "A more reactive element displaces a less reactive one; double displacement swaps ions between two aqueous compounds.",
+    "notes": [
+      "Displacement (A + BC → AC + B): Iron nail in blue CuSO4 turns solution pale green (FeSO4) and deposits brown Cu.",
+      "Double displacement (AB + CD → AD + CB): Sodium sulphate + barium chloride forms white insoluble BaSO4 precipitate.",
+      "Any reaction producing an insoluble solid (precipitate) is a precipitation reaction."
+    ],
+    "equations": [
+      "Fe(s) + CuSO4(aq) → FeSO4(aq) + Cu(s)",
+      "Na2SO4(aq) + BaCl2(aq) → BaSO4(s)↓ + 2NaCl(aq)"
+    ],
+    "memoryTrick": "Single swap = Displacement; Partner swap = Double Displacement.",
+    "examPoint": "BaSO4 precipitate is white and insoluble in water.",
+    "questions": [
+      {
+        "id": "cc1_t3_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Why does blue CuSO4 turn green when an iron nail is dipped in it?",
+        "options": [
+          "Fe displaces Cu",
+          "Cu displaces Fe",
+          "Oxidation of water",
+          "Evaporation"
+        ],
+        "answer": "Fe displaces Cu",
+        "explanation": "Iron is more reactive than copper and forms green FeSO4."
+      },
+      {
+        "id": "cc1_t3_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "What is the colour of BaSO4 precipitate?",
+        "options": [
+          "Blue",
+          "Yellow",
+          "White",
+          "Brown"
+        ],
+        "answer": "White",
+        "explanation": "Na2SO4 + BaCl2 yields white insoluble BaSO4."
+      },
+      {
+        "id": "cc1_t3_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Reactions that exchange ions between two compounds are:",
+        "options": [
+          "Combination",
+          "Double displacement",
+          "Decomposition",
+          "Redox only"
+        ],
+        "answer": "Double displacement",
+        "explanation": "AB + CD → AD + CB swaps ions between reactants."
+      },
+      {
+        "id": "cc1_t3_q4",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "Which metal cannot displace hydrogen from dilute acid?",
+        "options": [
+          "Zinc",
+          "Iron",
+          "Copper",
+          "Magnesium"
+        ],
+        "answer": "Copper",
+        "explanation": "Copper lies below hydrogen in the reactivity series."
+      }
+    ]
+  },
+  {
+    "id": "chem_c1_t4",
+    "chapterId": "chem_ch01",
+    "order": 4,
+    "title": "Oxidation, Reduction & Redox Reactions",
+    "readingTime": "4 min",
+    "intro": "Oxidation is gain of oxygen or loss of hydrogen; reduction is loss of oxygen or gain of hydrogen. Together they form redox reactions.",
+    "notes": [
+      "When black CuO is heated with H2 gas, brown Cu metal forms: CuO is reduced, H2 is oxidised.",
+      "Oxidising agent supplies oxygen (gets reduced itself). Reducing agent removes oxygen (gets oxidised itself).",
+      "Everyday effects: Corrosion (rusting of iron) and Rancidity (oxidation of fats/oils prevented by nitrogen flushing & antioxidants)."
+    ],
+    "equations": [
+      "2Cu(s) + O2(g) —heat→ 2CuO(s)",
+      "CuO(s) + H2(g) —heat→ Cu(s) + H2O(l)"
+    ],
+    "memoryTrick": "OIL RIG: Oxidation Is Loss (H/e⁻), Reduction Is Gain (H/e⁻).",
+    "examPoint": "Chips packets are flushed with unreactive Nitrogen gas to prevent rancidity.",
+    "questions": [
+      {
+        "id": "cc1_t4_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "In CuO + H2 → Cu + H2O, which substance is reduced?",
+        "options": [
+          "H2",
+          "CuO",
+          "H2O",
+          "Cu"
+        ],
+        "answer": "CuO",
+        "explanation": "CuO loses oxygen to form Cu, so CuO is reduced."
+      },
+      {
+        "id": "cc1_t4_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which gas prevents rancidity in chips packets?",
+        "options": [
+          "Oxygen",
+          "Nitrogen",
+          "Chlorine",
+          "CO2"
+        ],
+        "answer": "Nitrogen",
+        "explanation": "Nitrogen is unreactive and displaces oxygen to prevent oxidation of oil."
+      },
+      {
+        "id": "cc1_t4_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "What is the colour of copper(II) oxide (CuO)?",
+        "options": [
+          "Black",
+          "Green",
+          "Blue",
+          "White"
+        ],
+        "answer": "Black",
+        "explanation": "Heating brown copper powder in air forms black CuO."
+      },
+      {
+        "id": "cc1_t4_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Rusting of iron is chemically a type of:",
+        "options": [
+          "Neutralisation",
+          "Oxidation / Corrosion",
+          "Precipitation",
+          "Sublimation"
+        ],
+        "answer": "Oxidation / Corrosion",
+        "explanation": "Iron reacts slowly with oxygen and moisture to form hydrated iron(III) oxide."
+      }
+    ]
+  },
+  {
+    "id": "chem_c2_t1",
+    "chapterId": "chem_ch02",
+    "order": 1,
+    "title": "Acids, Bases & Indicators",
+    "readingTime": "4 min",
+    "intro": "Acids taste sour and release H⁺ ions in water; bases taste bitter, feel soapy, and release OH⁻ ions in water.",
+    "notes": [
+      "Natural indicators: Litmus (acid: blue→red; base: red→blue), Turmeric (yellow→reddish-brown in base).",
+      "Synthetic indicators: Phenolphthalein (acid: colourless; base: pink), Methyl orange (acid: red; base: yellow).",
+      "Olfactory indicators: Onion, vanilla, clove oil lose smell in bases.",
+      "Always add acid slowly to water (never water to acid) because dilution is highly exothermic."
+    ],
+    "equations": [
+      "HCl(aq) → H⁺(aq) + Cl⁻(aq)",
+      "NaOH(aq) → Na⁺(aq) + OH⁻(aq)"
+    ],
+    "memoryTrick": "Blue litmus turns Red = Acid (B→R = Acid).",
+    "examPoint": "Dry HCl gas does not turn dry blue litmus red because ions form only in aqueous solution.",
+    "questions": [
+      {
+        "id": "cc2_t1_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Phenolphthalein turns which colour in a basic solution?",
+        "options": [
+          "Colourless",
+          "Pink",
+          "Red",
+          "Blue"
+        ],
+        "answer": "Pink",
+        "explanation": "Phenolphthalein stays colourless in acid/neutral and turns pink in base."
+      },
+      {
+        "id": "cc2_t1_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which is an olfactory indicator?",
+        "options": [
+          "Turmeric",
+          "Litmus",
+          "Vanilla essence",
+          "Methyl orange"
+        ],
+        "answer": "Vanilla essence",
+        "explanation": "Olfactory indicators change odour in acidic vs basic media."
+      },
+      {
+        "id": "cc2_t1_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "How should concentrated acid be diluted safely?",
+        "options": [
+          "Add water to acid",
+          "Add acid slowly to water",
+          "Mix rapidly",
+          "Heat first"
+        ],
+        "answer": "Add acid slowly to water",
+        "explanation": "Water absorbs exothermic heat safely; adding water to acid causes splashing."
+      },
+      {
+        "id": "cc2_t1_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Turmeric stain turns reddish-brown with soap because soap is:",
+        "options": [
+          "Acidic",
+          "Basic",
+          "Neutral",
+          "Gaseous"
+        ],
+        "answer": "Basic",
+        "explanation": "Turmeric turns reddish-brown in alkaline/basic solutions."
+      }
+    ]
+  },
+  {
+    "id": "chem_c2_t2",
+    "chapterId": "chem_ch02",
+    "order": 2,
+    "title": "Chemical Reactions & Neutralisation",
+    "readingTime": "4 min",
+    "intro": "Acids react with metals to release H2, with carbonates to release CO2, and with bases to form salt and water.",
+    "notes": [
+      "Acid + Metal → Salt + Hydrogen gas.",
+      "Acid + Metal carbonate → Salt + CO2 + Water (CO2 turns limewater milky).",
+      "Neutralisation: Acid + Base → Salt + Water."
+    ],
+    "equations": [
+      "NaOH(aq) + HCl(aq) → NaCl(aq) + H2O(l)",
+      "Na2CO3(s) + 2HCl(aq) → 2NaCl(aq) + H2O(l) + CO2(g)",
+      "Ca(OH)2(aq) + CO2(g) → CaCO3(s)↓ + H2O(l)"
+    ],
+    "memoryTrick": "Acid + Base = Salt + Water (Neutralisation!).",
+    "examPoint": "Excess CO2 passed through milky limewater turns it clear again by forming soluble Ca(HCO3)2.",
+    "questions": [
+      {
+        "id": "cc2_t2_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which gas turns limewater milky?",
+        "options": [
+          "H2",
+          "O2",
+          "CO2",
+          "N2"
+        ],
+        "answer": "CO2",
+        "explanation": "CO2 forms insoluble white CaCO3 precipitate in limewater."
+      },
+      {
+        "id": "cc2_t2_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Acid + Base produces:",
+        "options": [
+          "Salt + H2",
+          "Salt + Water",
+          "Acid + CO2",
+          "Only gas"
+        ],
+        "answer": "Salt + Water",
+        "explanation": "H⁺ combines with OH⁻ to form H2O during neutralisation."
+      },
+      {
+        "id": "cc2_t2_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Acids react with metal carbonates to evolve:",
+        "options": [
+          "H2",
+          "Cl2",
+          "CO2",
+          "NH3"
+        ],
+        "answer": "CO2",
+        "explanation": "Metal carbonates/bicarbonates always produce salt + H2O + CO2."
+      },
+      {
+        "id": "cc2_t2_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Antacids relieve acidity using:",
+        "options": [
+          "Strong acid",
+          "Mild base",
+          "Pure salt",
+          "Oil"
+        ],
+        "answer": "Mild base",
+        "explanation": "Mild bases like Mg(OH)2 (milk of magnesia) neutralise excess stomach HCl."
+      }
+    ]
+  },
+  {
+    "id": "chem_c2_t3",
+    "chapterId": "chem_ch02",
+    "order": 3,
+    "title": "The pH Scale & Everyday Importance",
+    "readingTime": "4 min",
+    "intro": "The pH scale measures hydrogen ion concentration from 0 (strongly acidic) to 14 (strongly basic), with 7 as neutral.",
+    "notes": [
+      "pH < 7: Acidic · pH = 7: Neutral · pH > 7: Basic (alkaline).",
+      "Human blood/body functions smoothly between pH 7.0 and 7.8.",
+      "Tooth decay begins when mouth pH drops below 5.5 (enamel is calcium hydroxyapatite).",
+      "Acid rain has pH < 5.6; nettle sting injects methanoic acid (remedied by baking soda)."
+    ],
+    "equations": [
+      "pH < 7 (More H⁺)  |  pH = 7 (Neutral)  |  pH > 7 (More OH⁻)"
+    ],
+    "memoryTrick": "0–6 Acid · 7 Neutral · 8–14 Base.",
+    "examPoint": "Tooth decay starts below pH 5.5; acid rain is below pH 5.6.",
+    "questions": [
+      {
+        "id": "cc2_t3_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "A solution has pH 2. It is:",
+        "options": [
+          "Strongly acidic",
+          "Weakly basic",
+          "Neutral",
+          "Strongly basic"
+        ],
+        "answer": "Strongly acidic",
+        "explanation": "Lower pH indicates higher H⁺ concentration and stronger acidity."
+      },
+      {
+        "id": "cc2_t3_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Tooth decay begins when mouth pH falls below:",
+        "options": [
+          "7.0",
+          "6.5",
+          "5.5",
+          "8.0"
+        ],
+        "answer": "5.5",
+        "explanation": "Acids produced by mouth bacteria corrode tooth enamel below pH 5.5."
+      },
+      {
+        "id": "cc2_t3_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which acid is present in bee and nettle stings?",
+        "options": [
+          "Acetic acid",
+          "Methanoic acid",
+          "Hydrochloric acid",
+          "Citric acid"
+        ],
+        "answer": "Methanoic acid",
+        "explanation": "Methanoic (formic) acid causes burning pain; mild base relieves it."
+      },
+      {
+        "id": "cc2_t3_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Acid rain occurs when rainwater pH drops below:",
+        "options": [
+          "7.0",
+          "5.6",
+          "4.0",
+          "8.2"
+        ],
+        "answer": "5.6",
+        "explanation": "Acidic oxides like SO2 and NO2 lower rainwater pH below 5.6."
+      }
+    ]
+  },
+  {
+    "id": "chem_c2_t4",
+    "chapterId": "chem_ch02",
+    "order": 4,
+    "title": "Important Salts & Plaster of Paris",
+    "readingTime": "5 min",
+    "intro": "Common salt (NaCl) is the raw material for key industrial chemicals: NaOH, bleaching powder, baking soda, and washing soda.",
+    "notes": [
+      "Chlor-alkali process: Electrolysis of brine (NaCl + H2O) makes NaOH, Cl2, and H2.",
+      "Bleaching powder (CaOCl2): made by passing Cl2 over dry slaked lime Ca(OH)2.",
+      "Baking soda (NaHCO3): used in baking cakes & antacids (releases CO2 on heating).",
+      "Washing soda (Na2CO3·10H2O): used to remove permanent hardness of water.",
+      "Plaster of Paris (CaSO4·½H2O): made by heating gypsum (CaSO4·2H2O) at 373 K."
+    ],
+    "equations": [
+      "2NaCl + 2H2O → 2NaOH + Cl2 + H2",
+      "Ca(OH)2 + Cl2 → CaOCl2 + H2O",
+      "CaSO4·2H2O —373K→ CaSO4·½H2O + 1½H2O"
+    ],
+    "memoryTrick": "POP = ½H2O (half water); Gypsum = 2H2O (two waters).",
+    "examPoint": "Store Plaster of Paris in a moisture-proof container or it sets back into hard gypsum.",
+    "questions": [
+      {
+        "id": "cc2_t4_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Chemical formula of Plaster of Paris is:",
+        "options": [
+          "CaSO4·2H2O",
+          "CaSO4·½H2O",
+          "Na2CO3·10H2O",
+          "CaOCl2"
+        ],
+        "answer": "CaSO4·½H2O",
+        "explanation": "Calcium sulphate hemihydrate is Plaster of Paris."
+      },
+      {
+        "id": "cc2_t4_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which salt removes permanent hardness of water?",
+        "options": [
+          "Baking soda",
+          "Washing soda",
+          "Common salt",
+          "Bleaching powder"
+        ],
+        "answer": "Washing soda",
+        "explanation": "Sodium carbonate decahydrate (Na2CO3·10H2O) precipitates Ca²⁺/Mg²⁺ ions."
+      },
+      {
+        "id": "cc2_t4_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Chemical name of baking soda is:",
+        "options": [
+          "Sodium carbonate",
+          "Sodium hydrogen carbonate",
+          "Calcium oxychloride",
+          "Sodium hydroxide"
+        ],
+        "answer": "Sodium hydrogen carbonate",
+        "explanation": "Baking soda is NaHCO3."
+      },
+      {
+        "id": "cc2_t4_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Heating gypsum at 373 K yields:",
+        "options": [
+          "Bleaching powder",
+          "Washing soda",
+          "Plaster of Paris",
+          "Quicklime"
+        ],
+        "answer": "Plaster of Paris",
+        "explanation": "Controlled heating drives off 1.5 molecules of water of crystallisation."
+      }
+    ]
+  },
+  {
+    "id": "chem_c3_t1",
+    "chapterId": "chem_ch03",
+    "order": 1,
+    "title": "Physical & Chemical Properties of Metals & Non-Metals",
+    "readingTime": "4 min",
+    "intro": "Metals are generally lustrous, malleable, ductile, and good conductors; non-metals are dull, brittle, and poor conductors (except exceptions).",
+    "notes": [
+      "Exceptions: Mercury is a liquid metal; Sodium/Potassium are soft metals; Graphite conducts electricity; Iodine is lustrous.",
+      "Metal oxides are basic; Amphoteric oxides (Al2O3, ZnO) react with both acids AND bases.",
+      "Non-metal oxides are generally acidic or neutral."
+    ],
+    "equations": [
+      "Al2O3 + 6HCl → 2AlCl3 + 3H2O",
+      "Al2O3 + 2NaOH → 2NaAlO2 + H2O"
+    ],
+    "memoryTrick": "Amphoteric pair: Al2O3 and ZnO (react with both Acid & Base).",
+    "examPoint": "Gold is the most ductile metal; Copper and Silver are the best electrical conductors.",
+    "questions": [
+      {
+        "id": "cc3_t1_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which metal is liquid at room temperature?",
+        "options": [
+          "Iron",
+          "Mercury",
+          "Sodium",
+          "Copper"
+        ],
+        "answer": "Mercury",
+        "explanation": "Mercury (Hg) is the only metal liquid at room temperature."
+      },
+      {
+        "id": "cc3_t1_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which pair are amphoteric oxides?",
+        "options": [
+          "Na2O, K2O",
+          "Al2O3, ZnO",
+          "CO2, SO2",
+          "CaO, MgO"
+        ],
+        "answer": "Al2O3, ZnO",
+        "explanation": "Aluminium oxide and zinc oxide react with both acids and bases."
+      },
+      {
+        "id": "cc3_t1_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which non-metal conducts electricity?",
+        "options": [
+          "Sulphur",
+          "Graphite (carbon)",
+          "Phosphorus",
+          "Iodine"
+        ],
+        "answer": "Graphite (carbon)",
+        "explanation": "Delocalised electrons in graphite allow electrical conduction."
+      },
+      {
+        "id": "cc3_t1_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Property of beating metals into thin sheets is:",
+        "options": [
+          "Ductility",
+          "Malleability",
+          "Sonority",
+          "Lustre"
+        ],
+        "answer": "Malleability",
+        "explanation": "Malleability = sheets; Ductility = wires."
+      }
+    ]
+  },
+  {
+    "id": "chem_c3_t2",
+    "chapterId": "chem_ch03",
+    "order": 2,
+    "title": "Reactivity Series & Displacement",
+    "readingTime": "4 min",
+    "intro": "The reactivity series ranks metals from most reactive (Potassium) to least reactive (Gold).",
+    "notes": [
+      "Order: K > Na > Ca > Mg > Al > Zn > Fe > Pb > [H] > Cu > Hg > Ag > Au.",
+      "K and Na react violently with cold water and are stored under kerosene.",
+      "Metals above H displace hydrogen from dilute acids; Cu, Ag, Au do not."
+    ],
+    "equations": [
+      "2Na(s) + 2H2O(l) → 2NaOH(aq) + H2(g) + Heat"
+    ],
+    "memoryTrick": "Please Stop Calling Me A Zebra Instead Try Learning How Copper Saves Gold (K Na Ca Mg Al Zn Fe Pb H Cu Ag Au).",
+    "examPoint": "Gold and Platinum are found in free (native) state due to very low reactivity.",
+    "questions": [
+      {
+        "id": "cc3_t2_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Why are sodium and potassium stored under kerosene oil?",
+        "options": [
+          "They react violently with air and water",
+          "To make them lustrous",
+          "They dissolve in oil",
+          "They are non-metals"
+        ],
+        "answer": "They react violently with air and water",
+        "explanation": "Kerosene cuts off contact with moisture and oxygen."
+      },
+      {
+        "id": "cc3_t2_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which metal is the most reactive in the NCERT series?",
+        "options": [
+          "Gold",
+          "Iron",
+          "Potassium",
+          "Copper"
+        ],
+        "answer": "Potassium",
+        "explanation": "Potassium (K) sits at the top of the reactivity series."
+      },
+      {
+        "id": "cc3_t2_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which metal is found in free state in nature?",
+        "options": [
+          "Sodium",
+          "Gold",
+          "Calcium",
+          "Magnesium"
+        ],
+        "answer": "Gold",
+        "explanation": "Gold is least reactive and does not easily combine with oxygen/water."
+      },
+      {
+        "id": "cc3_t2_q4",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "Which metal floats on water due to H2 bubbles sticking to it?",
+        "options": [
+          "Calcium",
+          "Gold",
+          "Copper",
+          "Lead"
+        ],
+        "answer": "Calcium",
+        "explanation": "Ca + 2H2O → Ca(OH)2 + H2; hydrogen bubbles lift calcium to the surface."
+      }
+    ]
+  },
+  {
+    "id": "chem_c3_t3",
+    "chapterId": "chem_ch03",
+    "order": 3,
+    "title": "Ionic Compounds, Metallurgy & Corrosion",
+    "readingTime": "5 min",
+    "intro": "Ionic bonds form by electron transfer from metals to non-metals; corrosion damages metals and is prevented by protective coatings or alloying.",
+    "notes": [
+      "Ionic compounds (e.g. NaCl, MgO): high melting/boiling points, brittle, dissolve in water, conduct electricity in molten/aqueous state.",
+      "Extraction: High reactivity → electrolysis; Medium reactivity → roasting (sulphides) / calcination (carbonates) + reduction; Low reactivity → heating.",
+      "Rusting needs both oxygen and water; prevented by painting, oiling, galvanisation (zinc coating), and alloying (stainless steel)."
+    ],
+    "equations": [
+      "Na → Na⁺ + e⁻  ;  Cl + e⁻ → Cl⁻  ⇒  NaCl",
+      "2ZnS + 3O2 —heat→ 2ZnO + 2SO2 (Roasting)",
+      "ZnCO3 —heat→ ZnO + CO2 (Calcination)"
+    ],
+    "memoryTrick": "Roasting = Sulphide (O2 rich) | Calcination = Carbonate (limited air).",
+    "examPoint": "Galvanisation protects iron using a thin zinc coat even if scratched.",
+    "questions": [
+      {
+        "id": "cc3_t3_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Why do ionic compounds have high melting points?",
+        "options": [
+          "Strong electrostatic attraction between ions",
+          "Weak covalent bonds",
+          "Low density",
+          "Liquid state"
+        ],
+        "answer": "Strong electrostatic attraction between ions",
+        "explanation": "A large amount of energy is needed to break strong inter-ionic forces."
+      },
+      {
+        "id": "cc3_t3_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Coating iron with zinc to prevent rusting is called:",
+        "options": [
+          "Roasting",
+          "Galvanisation",
+          "Calcination",
+          "Alloying"
+        ],
+        "answer": "Galvanisation",
+        "explanation": "Zinc corrodes preferentially to protect underlying iron."
+      },
+      {
+        "id": "cc3_t3_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Heating a carbonate ore in limited air is known as:",
+        "options": [
+          "Roasting",
+          "Calcination",
+          "Electrolysis",
+          "Redox"
+        ],
+        "answer": "Calcination",
+        "explanation": "Carbonate ores decompose to metal oxide + CO2 during calcination."
+      },
+      {
+        "id": "cc3_t3_q4",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "Solid NaCl does not conduct electricity because:",
+        "options": [
+          "Ions are fixed in a rigid lattice",
+          "It has no ions",
+          "It is a non-metal",
+          "It is volatile"
+        ],
+        "answer": "Ions are fixed in a rigid lattice",
+        "explanation": "Ions become free to move only when molten or dissolved in water."
+      }
+    ]
+  },
+  {
+    "id": "chem_c4_t1",
+    "chapterId": "chem_ch04",
+    "order": 1,
+    "title": "Covalent Bonding, Catenation & Tetravalency",
+    "readingTime": "4 min",
+    "intro": "Carbon forms strong covalent bonds by sharing electrons, creating millions of compounds through catenation and tetravalency.",
+    "notes": [
+      "Atomic number of Carbon = 6 (2, 4). It has 4 valence electrons.",
+      "Catenation: unique ability of carbon atoms to link with each other forming chains, branched chains, and rings.",
+      "Tetravalency: valency of 4 lets carbon bond with H, O, N, S, Cl, and other C atoms.",
+      "Covalent compounds have low melting/boiling points and are poor electrical conductors."
+    ],
+    "equations": [
+      "CH4 (Methane — 4 single covalent bonds)",
+      "O=O (double bond)  |  N≡N (triple bond)"
+    ],
+    "memoryTrick": "Carbon = 4 hands (Tetravalency) + loves holding hands (Catenation).",
+    "examPoint": "Carbon neither loses 4e⁻ (needs huge energy) nor gains 4e⁻ (6 protons can't hold 10e⁻).",
+    "questions": [
+      {
+        "id": "cc4_t1_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Self-linking property of carbon atoms is called:",
+        "options": [
+          "Isomerism",
+          "Catenation",
+          "Allotropy",
+          "Combustion"
+        ],
+        "answer": "Catenation",
+        "explanation": "Carbon forms exceptionally strong C–C bonds enabling long chains and rings."
+      },
+      {
+        "id": "cc4_t1_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "How many covalent bonds exist in one methane (CH4) molecule?",
+        "options": [
+          "2",
+          "3",
+          "4",
+          "6"
+        ],
+        "answer": "4",
+        "explanation": "One carbon shares electrons with four hydrogen atoms."
+      },
+      {
+        "id": "cc4_t1_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Covalent compounds are generally poor conductors of electricity because:",
+        "options": [
+          "They lack free ions",
+          "They are metals",
+          "They are ionic",
+          "They contain water"
+        ],
+        "answer": "They lack free ions",
+        "explanation": "Sharing electrons produces neutral molecules without mobile ions."
+      },
+      {
+        "id": "cc4_t1_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Electronic configuration of Carbon (Z=6) is:",
+        "options": [
+          "2, 4",
+          "2, 6",
+          "2, 8, 2",
+          "2, 2"
+        ],
+        "answer": "2, 4",
+        "explanation": "K shell holds 2 electrons and L shell holds 4 valence electrons."
+      }
+    ]
+  },
+  {
+    "id": "chem_c4_t2",
+    "chapterId": "chem_ch04",
+    "order": 2,
+    "title": "Hydrocarbons, Homologous Series & Functional Groups",
+    "readingTime": "5 min",
+    "intro": "Hydrocarbons contain only C and H; a homologous series shares a general formula and differs by a –CH2– unit (14 u mass).",
+    "notes": [
+      "Alkanes (saturated, single bond): CnH2n+2 (e.g., Methane CH4, Ethane C2H6).",
+      "Alkenes (unsaturated, double bond): CnH2n (e.g., Ethene C2H4).",
+      "Alkynes (unsaturated, triple bond): CnH2n-2 (e.g., Ethyne C2H2).",
+      "Functional groups: Alcohol (–OH), Aldehyde (–CHO), Ketone (>C=O), Carboxylic acid (–COOH), Halo (–Cl/–Br)."
+    ],
+    "equations": [
+      "Alkane: CnH2n+2  |  Alkene: CnH2n  |  Alkyne: CnH2n-2",
+      "Successive difference: –CH2– (14 u)"
+    ],
+    "memoryTrick": "a-e-y = +2, 0, -2 (Alkanes +2, Alkenes 0, Alkynes -2).",
+    "examPoint": "Consecutive members of a homologous series always differ by –CH2– and 14 u molecular mass.",
+    "questions": [
+      {
+        "id": "cc4_t2_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "General formula of alkenes is:",
+        "options": [
+          "CnH2n+2",
+          "CnH2n",
+          "CnH2n-2",
+          "CnH2n+1"
+        ],
+        "answer": "CnH2n",
+        "explanation": "Alkenes have one C=C double bond and formula CnH2n."
+      },
+      {
+        "id": "cc4_t2_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Consecutive members of a homologous series differ by:",
+        "options": [
+          "–CH3",
+          "–CH2– (14 u)",
+          "–OH",
+          "–CO–"
+        ],
+        "answer": "–CH2– (14 u)",
+        "explanation": "Each successive member adds one carbon (12 u) and two hydrogens (2 u)."
+      },
+      {
+        "id": "cc4_t2_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which functional group is present in ethanol (C2H5OH)?",
+        "options": [
+          "–CHO",
+          "–OH",
+          "–COOH",
+          ">C=O"
+        ],
+        "answer": "–OH",
+        "explanation": "Alcohols contain the hydroxyl (–OH) functional group."
+      },
+      {
+        "id": "cc4_t2_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which hydrocarbon is unsaturated?",
+        "options": [
+          "CH4",
+          "C2H6",
+          "C2H4",
+          "C3H8"
+        ],
+        "answer": "C2H4",
+        "explanation": "Ethene (C2H4) contains a double bond making it unsaturated."
+      }
+    ]
+  },
+  {
+    "id": "chem_c4_t3",
+    "chapterId": "chem_ch04",
+    "order": 3,
+    "title": "Ethanol, Ethanoic Acid & Soaps",
+    "readingTime": "5 min",
+    "intro": "Ethanol and ethanoic acid are vital organic compounds; soaps clean oily dirt by forming spherical micelles.",
+    "notes": [
+      "Ethanol (C2H5OH): soluble in water; reacts with Na to give H2; dehydration with hot conc. H2SO4 forms ethene.",
+      "Ethanoic acid (CH3COOH): 5–8% solution is vinegar; reacts with ethanol to form sweet-smelling ester (esterification).",
+      "Soaps: sodium/potassium salts of long-chain fatty acids; hydrophobic tail dissolves in oil, hydrophilic head in water → micelle.",
+      "Detergents work effectively even in hard water (do not form scum)."
+    ],
+    "equations": [
+      "C2H5OH —hot conc. H2SO4→ C2H4 + H2O",
+      "CH3COOH + C2H5OH —acid→ CH3COOC2H5 (Ester) + H2O"
+    ],
+    "memoryTrick": "Soap tail hates water (loves oil); Soap head loves water.",
+    "examPoint": "Detergents clean in hard water because their Ca/Mg salts remain soluble (no scum).",
+    "questions": [
+      {
+        "id": "cc4_t3_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Sweet-smelling compounds formed from acid + alcohol are:",
+        "options": [
+          "Soaps",
+          "Esters",
+          "Alkanes",
+          "Ketones"
+        ],
+        "answer": "Esters",
+        "explanation": "Esterification produces fruity-smelling esters used in perfumes/flavouring."
+      },
+      {
+        "id": "cc4_t3_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Vinegar is a 5–8% aqueous solution of:",
+        "options": [
+          "Ethanol",
+          "Ethanoic acid",
+          "Methanoic acid",
+          "Acetone"
+        ],
+        "answer": "Ethanoic acid",
+        "explanation": "Dilute acetic (ethanoic) acid is vinegar."
+      },
+      {
+        "id": "cc4_t3_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "In a soap micelle, the part directed towards the oily dirt is:",
+        "options": [
+          "Hydrophilic ionic head",
+          "Hydrophobic hydrocarbon tail",
+          "Sodium ion",
+          "Water molecule"
+        ],
+        "answer": "Hydrophobic hydrocarbon tail",
+        "explanation": "The non-polar tail dissolves in grease/oil while the ionic head faces water."
+      },
+      {
+        "id": "cc4_t3_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Why are detergents preferred over soaps in hard water?",
+        "options": [
+          "Do not form insoluble scum",
+          "Are weaker",
+          "Smell sweeter",
+          "Freeze faster"
+        ],
+        "answer": "Do not form insoluble scum",
+        "explanation": "Detergents do not precipitate with Ca²⁺ and Mg²⁺ ions in hard water."
+      }
+    ]
+  },
+  {
+    "id": "chem_ext_t1",
+    "chapterId": "chem_extra",
+    "order": 1,
+    "title": "Modern Periodic Table (Non-Board Enrichment)",
+    "readingTime": "4 min",
+    "intro": "Henry Moseley's Modern Periodic Law arranges elements by atomic number (Z) into 18 groups and 7 periods. (Enrichment module — not in rationalised CBSE board exam.)",
+    "notes": [
+      "Across a period (left → right): atomic radius decreases, metallic character decreases, electronegativity increases.",
+      "Down a group (top → bottom): atomic radius increases, metallic character increases, valence electrons stay constant."
+    ],
+    "equations": [
+      "Modern Periodic Law: Properties are periodic functions of atomic number (Z)."
+    ],
+    "memoryTrick": "Down a group = Bigger size (more shells); Right across period = Smaller size (stronger pull).",
+    "examPoint": "Labelled clearly as Additional Enrichment Learning (outside current rationalised board syllabus).",
+    "questions": [
+      {
+        "id": "cext_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Modern Periodic Table arranges elements in order of increasing:",
+        "options": [
+          "Atomic mass",
+          "Atomic number",
+          "Density",
+          "Neutrons"
+        ],
+        "answer": "Atomic number",
+        "explanation": "Henry Moseley showed atomic number (Z) is the more fundamental property."
+      },
+      {
+        "id": "cext_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "How many vertical groups are in the Modern Periodic Table?",
+        "options": [
+          "7",
+          "8",
+          "18",
+          "12"
+        ],
+        "answer": "18",
+        "explanation": "There are 18 vertical groups and 7 horizontal periods."
+      },
+      {
+        "id": "cext_q3",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Moving left to right across a period, atomic radius:",
+        "options": [
+          "Increases",
+          "Decreases",
+          "Remains constant",
+          "Doubles"
+        ],
+        "answer": "Decreases",
+        "explanation": "Increased nuclear charge pulls the same shell of electrons closer."
+      },
+      {
+        "id": "cext_q4",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Elements in the same group have the same number of:",
+        "options": [
+          "Shells",
+          "Valence electrons",
+          "Neutrons",
+          "Mass number"
+        ],
+        "answer": "Valence electrons",
+        "explanation": "Same valence electrons give elements in a group similar chemical properties."
+      }
+    ]
+  }
+]

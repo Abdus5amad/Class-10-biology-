@@ -1,0 +1,122 @@
+[
+  {
+    "id": "cf_01",
+    "chapterId": "chem_ch01",
+    "front": "Law of Conservation of Mass",
+    "back": "Mass can neither be created nor destroyed; atoms of each element stay equal on both sides."
+  },
+  {
+    "id": "cf_02",
+    "chapterId": "chem_ch01",
+    "front": "Quicklime + Water equation",
+    "back": "CaO + H2O → Ca(OH)2 + Heat (Exothermic combination)"
+  },
+  {
+    "id": "cf_03",
+    "chapterId": "chem_ch01",
+    "front": "H2 : O2 ratio in water electrolysis",
+    "back": "2 : 1 by volume (H2 at cathode, O2 at anode)."
+  },
+  {
+    "id": "cf_04",
+    "chapterId": "chem_ch01",
+    "front": "Colour of BaSO4 precipitate",
+    "back": "White insoluble precipitate (Na2SO4 + BaCl2 → BaSO4↓ + 2NaCl)."
+  },
+  {
+    "id": "cf_05",
+    "chapterId": "chem_ch01",
+    "front": "Why flush chips packets with Nitrogen?",
+    "back": "Nitrogen is unreactive and prevents oxidation (rancidity) of fats and oils."
+  },
+  {
+    "id": "cf_06",
+    "chapterId": "chem_ch02",
+    "front": "Phenolphthalein colour in base",
+    "back": "Turns Pink (colourless in acid and neutral solutions)."
+  },
+  {
+    "id": "cf_07",
+    "chapterId": "chem_ch02",
+    "front": "pH threshold for tooth decay",
+    "back": "Starts below pH 5.5 when mouth bacteria produce acid."
+  },
+  {
+    "id": "cf_08",
+    "chapterId": "chem_ch02",
+    "front": "Formula of Plaster of Paris",
+    "back": "CaSO4·½H2O (calcium sulphate hemihydrate)."
+  },
+  {
+    "id": "cf_09",
+    "chapterId": "chem_ch02",
+    "front": "Formula of Washing Soda",
+    "back": "Na2CO3·10H2O — removes permanent hardness of water."
+  },
+  {
+    "id": "cf_10",
+    "chapterId": "chem_ch02",
+    "front": "Formula of Bleaching Powder",
+    "back": "CaOCl2 — formed by passing Cl2 over dry slaked lime Ca(OH)2."
+  },
+  {
+    "id": "cf_11",
+    "chapterId": "chem_ch02",
+    "front": "Safe rule for diluting strong acid",
+    "back": "Always add acid slowly to water with constant stirring."
+  },
+  {
+    "id": "cf_12",
+    "chapterId": "chem_ch03",
+    "front": "Name two amphoteric oxides",
+    "back": "Al2O3 (aluminium oxide) and ZnO (zinc oxide) — react with both acids & bases."
+  },
+  {
+    "id": "cf_13",
+    "chapterId": "chem_ch03",
+    "front": "Liquid metal at room temperature",
+    "back": "Mercury (Hg)."
+  },
+  {
+    "id": "cf_14",
+    "chapterId": "chem_ch03",
+    "front": "Non-metal that conducts electricity",
+    "back": "Graphite (an allotrope of carbon)."
+  },
+  {
+    "id": "cf_15",
+    "chapterId": "chem_ch03",
+    "front": "Roasting vs Calcination",
+    "back": "Roasting: sulphide ores heated in excess O2. Calcination: carbonate ores heated in limited air."
+  },
+  {
+    "id": "cf_16",
+    "chapterId": "chem_ch03",
+    "front": "What is Galvanisation?",
+    "back": "Coating iron or steel with a protective thin layer of zinc to prevent rusting."
+  },
+  {
+    "id": "cf_17",
+    "chapterId": "chem_ch04",
+    "front": "What is Catenation?",
+    "back": "Self-linking property of carbon atoms to form long chains, branches, and rings."
+  },
+  {
+    "id": "cf_18",
+    "chapterId": "chem_ch04",
+    "front": "General formula: Alkane, Alkene, Alkyne",
+    "back": "Alkane: CnH2n+2  |  Alkene: CnH2n  |  Alkyne: CnH2n-2"
+  },
+  {
+    "id": "cf_19",
+    "chapterId": "chem_ch04",
+    "front": "Difference between consecutive homologues",
+    "back": "–CH2– unit (molecular mass difference = 14 u)."
+  },
+  {
+    "id": "cf_20",
+    "chapterId": "chem_ch04",
+    "front": "Esterification reaction",
+    "back": "Ethanoic acid + Ethanol → Sweet-smelling Ester + Water (in presence of acid catalyst)."
+  }
+]

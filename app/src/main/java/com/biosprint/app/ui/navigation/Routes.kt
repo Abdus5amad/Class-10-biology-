@@ -21,6 +21,17 @@ object Routes {
     const val DIAGRAMS = "diagrams"
     const val MEMORY_TRICKS = "memory_tricks"
 
+    // Chemistry subject routes
+    const val CHEMISTRY_HOME = "chemistry_home"
+    const val CHEMISTRY_CHAPTER = "chemistry_chapter/{chapterId}"
+    const val CHEMISTRY_TOPIC = "chemistry_topic/{topicId}"
+    const val CHEMISTRY_BANK = "chemistry_bank"
+    const val CHEMISTRY_DEFINITIONS = "chemistry_definitions"
+    const val CHEMISTRY_TRICKS = "chemistry_tricks"
+    const val CHEMISTRY_DIAGRAMS = "chemistry_diagrams"
+
     fun chapterDetail(chapterId: String) = "chapter/$chapterId"
     fun topicDetail(topicId: String) = "topic/$topicId"
+    fun chemistryChapter(chapterId: String) = "chemistry_chapter/$chapterId"
+    fun chemistryTopic(topicId: String) = "chemistry_topic/$topicId"
 }

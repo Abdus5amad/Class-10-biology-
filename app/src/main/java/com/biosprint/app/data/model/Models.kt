@@ -132,7 +132,8 @@ data class UserSettings(
     val defaultStartTab: String = "HOME",
     val language: String = "English",
     val preparationLevel: String = "Regular Student",
-    val studyPriorities: String = "Quick Notes,Previous Year Questions"
+    val studyPriorities: String = "Quick Notes,Previous Year Questions",
+    val selectedSubject: String = "BIOLOGY" // BIOLOGY or CHEMISTRY
 )
 
 data class StudyStats(

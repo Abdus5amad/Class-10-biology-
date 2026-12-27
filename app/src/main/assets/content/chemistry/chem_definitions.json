@@ -1,0 +1,149 @@
+[
+  {
+    "term": "Chemical Reaction",
+    "hindi": "रासायनिक अभिक्रिया",
+    "chapter": "Ch. 1",
+    "definition": "Process in which reactants transform into new products with different properties.",
+    "example": "2Mg + O2 → 2MgO"
+  },
+  {
+    "term": "Reactant",
+    "hindi": "अभिकारक",
+    "chapter": "Ch. 1",
+    "definition": "Substance that undergoes chemical change (written on LHS).",
+    "example": "Mg and O2"
+  },
+  {
+    "term": "Product",
+    "hindi": "उत्पाद",
+    "chapter": "Ch. 1",
+    "definition": "New substance formed during a chemical reaction (written on RHS).",
+    "example": "MgO"
+  },
+  {
+    "term": "Oxidation",
+    "hindi": "ऑक्सीकरण",
+    "chapter": "Ch. 1",
+    "definition": "Gain of oxygen or loss of hydrogen during a reaction.",
+    "example": "2Cu + O2 → 2CuO"
+  },
+  {
+    "term": "Reduction",
+    "hindi": "अपचयन",
+    "chapter": "Ch. 1",
+    "definition": "Loss of oxygen or gain of hydrogen during a reaction.",
+    "example": "CuO + H2 → Cu + H2O"
+  },
+  {
+    "term": "Precipitation",
+    "hindi": "अवक्षेपण",
+    "chapter": "Ch. 1",
+    "definition": "Reaction producing an insoluble solid (precipitate) in aqueous solution.",
+    "example": "BaSO4 white ppt"
+  },
+  {
+    "term": "Acid",
+    "hindi": "अम्ल",
+    "chapter": "Ch. 2",
+    "definition": "Substance tasting sour that releases H⁺ ions in water and turns blue litmus red.",
+    "example": "HCl, H2SO4, CH3COOH"
+  },
+  {
+    "term": "Base",
+    "hindi": "क्षारक",
+    "chapter": "Ch. 2",
+    "definition": "Substance tasting bitter, soapy to touch, releasing OH⁻ ions in water.",
+    "example": "NaOH, KOH, Ca(OH)2"
+  },
+  {
+    "term": "Indicator",
+    "hindi": "सूचक",
+    "chapter": "Ch. 2",
+    "definition": "Substance that changes colour or odour in acidic vs basic media.",
+    "example": "Litmus, turmeric, phenolphthalein"
+  },
+  {
+    "term": "Neutralisation",
+    "hindi": "उदासीनीकरण",
+    "chapter": "Ch. 2",
+    "definition": "Reaction between acid and base forming salt and water.",
+    "example": "NaOH + HCl → NaCl + H2O"
+  },
+  {
+    "term": "pH Scale",
+    "hindi": "pH स्केल",
+    "chapter": "Ch. 2",
+    "definition": "Scale from 0 to 14 measuring hydrogen ion concentration in a solution.",
+    "example": "pH 7 = neutral water"
+  },
+  {
+    "term": "Salt",
+    "hindi": "लवण",
+    "chapter": "Ch. 2",
+    "definition": "Ionic compound formed by neutralisation of an acid and a base.",
+    "example": "NaCl, Na2CO3"
+  },
+  {
+    "term": "Corrosion",
+    "hindi": "संक्षारण",
+    "chapter": "Ch. 3",
+    "definition": "Slow deterioration of metals by reaction with moisture, air, or acids.",
+    "example": "Rusting of iron"
+  },
+  {
+    "term": "Alloy",
+    "hindi": "मिश्र धातु",
+    "chapter": "Ch. 3",
+    "definition": "Homogeneous mixture of two or more metals (or a metal and a non-metal).",
+    "example": "Brass (Cu+Zn), Steel (Fe+C)"
+  },
+  {
+    "term": "Ionic Bond",
+    "hindi": "आयनिक बंध",
+    "chapter": "Ch. 3",
+    "definition": "Bond formed by complete transfer of electrons from metal to non-metal.",
+    "example": "NaCl, MgO"
+  },
+  {
+    "term": "Covalent Bond",
+    "hindi": "सहसंयोजी बंध",
+    "chapter": "Ch. 4",
+    "definition": "Bond formed by mutual sharing of electron pairs between atoms.",
+    "example": "CH4, H2O, CO2"
+  },
+  {
+    "term": "Tetravalency",
+    "hindi": "चतुर्संयोजकता",
+    "chapter": "Ch. 4",
+    "definition": "Ability of carbon (valency 4) to form four covalent bonds.",
+    "example": "Methane CH4"
+  },
+  {
+    "term": "Catenation",
+    "hindi": "श्रृंखलन",
+    "chapter": "Ch. 4",
+    "definition": "Self-linking ability of carbon atoms into chains, branches, and rings.",
+    "example": "Octane, benzene"
+  },
+  {
+    "term": "Hydrocarbon",
+    "hindi": "हाइड्रोकार्बन",
+    "chapter": "Ch. 4",
+    "definition": "Organic compound composed exclusively of carbon and hydrogen.",
+    "example": "Methane, ethene, ethyne"
+  },
+  {
+    "term": "Homologous Series",
+    "hindi": "समजातीय श्रेणी",
+    "chapter": "Ch. 4",
+    "definition": "Series of organic compounds sharing a functional group and differing by –CH2– (14 u).",
+    "example": "CH4, C2H6, C3H8"
+  },
+  {
+    "term": "Functional Group",
+    "hindi": "प्रकार्यात्मक समूह",
+    "chapter": "Ch. 4",
+    "definition": "Atom or group of atoms determining the chemical properties of an organic compound.",
+    "example": "–OH, –CHO, –COOH"
+  }
+]

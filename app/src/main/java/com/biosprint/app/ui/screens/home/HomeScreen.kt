@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material.icons.outlined.Schema
+import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.rounded.LocalFireDepartment
@@ -83,7 +84,8 @@ fun HomeScreen(
     onOpenPyqBank: () -> Unit,
     onOpenDefinitions: () -> Unit,
     onOpenDiagrams: () -> Unit,
-    onOpenMemoryTricks: () -> Unit
+    onOpenMemoryTricks: () -> Unit,
+    onOpenChemistry: () -> Unit
 ) {
     val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
@@ -169,6 +171,76 @@ fun HomeScreen(
                         tint = t.textPrimary,
                         modifier = Modifier.size(20.dp)
                     )
+                }
+            }
+        }
+
+        // CHOOSE YOUR SUBJECT — Dual-Subject Switcher (Biology & Chemistry)
+        item {
+            val bioPct = viewModel.biologyCompletionPercent()
+            val chemPct = viewModel.chemistryCompletionPercent()
+            val chemAccent = if (t.isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
+            val chemBg = if (t.isDark) Color(0x1F38BDF8) else Color(0x1A0284C7)
+            Column {
+                Text(
+                    text = "CHOOSE YOUR SUBJECT",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = t.textTertiary,
+                    modifier = Modifier.padding(bottom = 10.dp)
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    BioCard(
+                        modifier = Modifier.weight(1f),
+                        cornerRadius = 22.dp,
+                        containerColor = t.accentTint,
+                        borderColor = t.accent.copy(alpha = 0.45f),
+                        onClick = { viewModel.updateSettings(settings.copy(selectedSubject = "BIOLOGY")) }
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Box(
+                                modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(t.accent),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Outlined.MenuBook, contentDescription = "Biology", tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(20.dp))
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            Text("Biology", style = MaterialTheme.typography.titleMedium, color = t.textPrimary)
+                            Text(
+                                text = "$bioPct% done · Active",
+                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TabularNumsFeature),
+                                color = t.accentLink
+                            )
+                        }
+                    }
+                    BioCard(
+                        modifier = Modifier.weight(1f),
+                        cornerRadius = 22.dp,
+                        containerColor = chemBg,
+                        borderColor = chemAccent.copy(alpha = 0.45f),
+                        onClick = {
+                            viewModel.updateSettings(settings.copy(selectedSubject = "CHEMISTRY"))
+                            onOpenChemistry()
+                        }
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Box(
+                                modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(chemAccent),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Outlined.Science, contentDescription = "Chemistry", tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(20.dp))
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            Text("Chemistry", style = MaterialTheme.typography.titleMedium, color = t.textPrimary)
+                            Text(
+                                text = "$chemPct% done · Open →",
+                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TabularNumsFeature),
+                                color = chemAccent
+                            )
+                        }
+                    }
                 }
             }
         }

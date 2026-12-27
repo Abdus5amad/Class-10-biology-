@@ -47,6 +47,13 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.biosprint.app.ui.components.tactileClickable
 import com.biosprint.app.ui.screens.booster.ExamBoosterScreen
+import com.biosprint.app.ui.screens.chemistry.ChemistryBankScreen
+import com.biosprint.app.ui.screens.chemistry.ChemistryChapterScreen
+import com.biosprint.app.ui.screens.chemistry.ChemistryDefinitionsScreen
+import com.biosprint.app.ui.screens.chemistry.ChemistryDiagramsScreen
+import com.biosprint.app.ui.screens.chemistry.ChemistryHomeScreen
+import com.biosprint.app.ui.screens.chemistry.ChemistryTopicScreen
+import com.biosprint.app.ui.screens.chemistry.ChemistryTricksScreen
 import com.biosprint.app.ui.screens.flashcards.FlashcardStudyScreen
 import com.biosprint.app.ui.screens.flashcards.FlashcardsScreen
 import com.biosprint.app.ui.screens.home.HomeScreen
@@ -154,7 +161,8 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                     onOpenPyqBank = { navController.navigate(Routes.PYQ_BANK) },
                     onOpenDefinitions = { navController.navigate(Routes.DEFINITIONS) },
                     onOpenDiagrams = { navController.navigate(Routes.DIAGRAMS) },
-                    onOpenMemoryTricks = { navController.navigate(Routes.MEMORY_TRICKS) }
+                    onOpenMemoryTricks = { navController.navigate(Routes.MEMORY_TRICKS) },
+                    onOpenChemistry = { navController.navigate(Routes.CHEMISTRY_HOME) }
                 )
             }
 
@@ -310,6 +318,82 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                 MemoryTricksScreen(
                     onBack = { navController.popBackStack() }
                 )
+            }
+
+            // --- Chemistry Routes ---
+            composable(Routes.CHEMISTRY_HOME) {
+                ChemistryHomeScreen(
+                    viewModel = viewModel,
+                    onSwitchToBiology = { navController.popBackStack(Routes.HOME, inclusive = false) },
+                    onOpenChapter = { navController.navigate(Routes.chemistryChapter(it)) },
+                    onOpenTopic = { navController.navigate(Routes.chemistryTopic(it)) },
+                    onOpenBank = { navController.navigate(Routes.CHEMISTRY_BANK) },
+                    onOpenDefinitions = { navController.navigate(Routes.CHEMISTRY_DEFINITIONS) },
+                    onOpenTricks = { navController.navigate(Routes.CHEMISTRY_TRICKS) },
+                    onOpenDiagrams = { navController.navigate(Routes.CHEMISTRY_DIAGRAMS) },
+                    onOpenFlashcards = {
+                        viewModel.startFlashcardDeck("Chemistry Flashcards", viewModel.chemistryRepository.flashcards)
+                        navController.navigate(Routes.FLASHCARD_STUDY)
+                    },
+                    onStartMockTest = {
+                        viewModel.startChemistryFullMockTest()
+                        navController.navigate(Routes.QUIZ_PLAYER)
+                    },
+                    onOpenSettings = { navController.navigate(Routes.SETTINGS) }
+                )
+            }
+
+            composable(
+                route = Routes.CHEMISTRY_CHAPTER,
+                arguments = listOf(navArgument("chapterId") { type = NavType.StringType })
+            ) { entry ->
+                val chId = entry.arguments?.getString("chapterId") ?: return@composable
+                ChemistryChapterScreen(
+                    chapterId = chId,
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() },
+                    onOpenTopic = { navController.navigate(Routes.chemistryTopic(it)) },
+                    onStartQuiz = { id ->
+                        viewModel.startChemistryChapterQuiz(id)
+                        navController.navigate(Routes.QUIZ_PLAYER)
+                    },
+                    onStartFlashcards = { id ->
+                        val ch = viewModel.chemistryRepository.getChapter(id)
+                        viewModel.startFlashcardDeck(
+                            ch?.title ?: "Chemistry Cards",
+                            viewModel.chemistryRepository.getFlashcardsForChapter(id)
+                        )
+                        navController.navigate(Routes.FLASHCARD_STUDY)
+                    }
+                )
+            }
+
+            composable(
+                route = Routes.CHEMISTRY_TOPIC,
+                arguments = listOf(navArgument("topicId") { type = NavType.StringType })
+            ) { entry ->
+                val tId = entry.arguments?.getString("topicId") ?: return@composable
+                ChemistryTopicScreen(
+                    topicId = tId,
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.CHEMISTRY_BANK) {
+                ChemistryBankScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+            }
+
+            composable(Routes.CHEMISTRY_DEFINITIONS) {
+                ChemistryDefinitionsScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+            }
+
+            composable(Routes.CHEMISTRY_TRICKS) {
+                ChemistryTricksScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+            }
+
+            composable(Routes.CHEMISTRY_DIAGRAMS) {
+                ChemistryDiagramsScreen(onBack = { navController.popBackStack() })
             }
         }
 

@@ -1,0 +1,209 @@
+package com.biosprint.app.data.repository
+
+import android.content.Context
+import com.biosprint.app.data.model.Flashcard
+import com.biosprint.app.data.model.PracticeQuestion
+import org.json.JSONArray
+
+data class ChemChapter(
+    val id: String,
+    val number: String,
+    val title: String,
+    val hindiTitle: String,
+    val subtitle: String,
+    val isBoardExam: Boolean,
+    val badge: String,
+    val estimatedMinutes: Int
+)
+
+data class ChemTopic(
+    val id: String,
+    val chapterId: String,
+    val order: Int,
+    val title: String,
+    val readingTime: String,
+    val intro: String,
+    val notes: List<String>,
+    val equations: List<String>,
+    val memoryTrick: String,
+    val examPoint: String,
+    val questions: List<PracticeQuestion>
+)
+
+data class ChemBankItem(
+    val id: String,
+    val chapterId: String,
+    val chapterTitle: String,
+    val topic: String,
+    val type: String,
+    val marks: Int,
+    val difficulty: String,
+    val sourceLabel: String,
+    val prompt: String,
+    val answer: String,
+    val explanation: String
+)
+
+data class ChemDefinition(
+    val term: String,
+    val hindi: String,
+    val chapter: String,
+    val definition: String,
+    val example: String
+)
+
+data class ChemMemoryTrick(
+    val chapter: String,
+    val title: String,
+    val formula: String,
+    val points: List<String>
+)
+
+class ChemistryRepository(private val context: Context) {
+    val chapters: List<ChemChapter> by lazy { loadChapters() }
+    val topics: List<ChemTopic> by lazy { loadTopics() }
+    val bank: List<ChemBankItem> by lazy { loadBank() }
+    val flashcards: List<Flashcard> by lazy { loadFlashcards() }
+    val definitions: List<ChemDefinition> by lazy { loadDefinitions() }
+    val memoryTricks: List<ChemMemoryTrick> by lazy { loadTricks() }
+
+    fun getChapter(id: String): ChemChapter? = chapters.find { it.id == id }
+    fun getTopicsForChapter(chapterId: String): List<ChemTopic> =
+        topics.filter { it.chapterId == chapterId }.sortedBy { it.order }
+    fun getTopic(id: String): ChemTopic? = topics.find { it.id == id }
+    fun getQuestionsForChapter(chapterId: String): List<PracticeQuestion> =
+        getTopicsForChapter(chapterId).flatMap { it.questions }
+    fun getAllMcqs(): List<PracticeQuestion> = topics.flatMap { it.questions }
+    fun getFlashcardsForChapter(chapterId: String): List<Flashcard> =
+        flashcards.filter { it.chapterId == chapterId }
+
+    private fun readAsset(name: String): String =
+        context.assets.open("content/chemistry/$name").bufferedReader().use { it.readText() }
+
+    private fun loadChapters(): List<ChemChapter> = runCatching {
+        val arr = JSONArray(readAsset("chem_chapters.json"))
+        List(arr.length()) { i ->
+            val o = arr.getJSONObject(i)
+            ChemChapter(
+                id = o.getString("id"),
+                number = o.getString("number"),
+                title = o.getString("title"),
+                hindiTitle = o.optString("hindiTitle", ""),
+                subtitle = o.optString("subtitle", ""),
+                isBoardExam = o.optBoolean("isBoardExam", true),
+                badge = o.optString("badge", "Board Exam"),
+                estimatedMinutes = o.optInt("estimatedMinutes", 40)
+            )
+        }
+    }.getOrDefault(emptyList())
+
+    private fun loadTopics(): List<ChemTopic> = runCatching {
+        val arr = JSONArray(readAsset("chem_topics.json"))
+        List(arr.length()) { i ->
+            val o = arr.getJSONObject(i)
+            val chId = o.getString("chapterId")
+            val tId = o.getString("id")
+            val tTitle = o.getString("title")
+            val qArr = o.optJSONArray("questions")
+            val qs = mutableListOf<PracticeQuestion>()
+            if (qArr != null) {
+                for (j in 0 until qArr.length()) {
+                    val qo = qArr.getJSONObject(j)
+                    qs.add(
+                        PracticeQuestion(
+                            id = qo.getString("id"),
+                            type = qo.optString("type", "MCQ"),
+                            difficulty = qo.optString("difficulty", "Easy"),
+                            prompt = qo.getString("prompt"),
+                            options = qo.optJSONArray("options").toStrList(),
+                            answer = qo.getString("answer"),
+                            explanation = qo.optString("explanation", ""),
+                            chapterId = chId,
+                            topicId = tId,
+                            topicTitle = tTitle
+                        )
+                    )
+                }
+            }
+            ChemTopic(
+                id = tId,
+                chapterId = chId,
+                order = o.optInt("order", i + 1),
+                title = tTitle,
+                readingTime = o.optString("readingTime", "4 min"),
+                intro = o.optString("intro", ""),
+                notes = o.optJSONArray("notes").toStrList(),
+                equations = o.optJSONArray("equations").toStrList(),
+                memoryTrick = o.optString("memoryTrick", ""),
+                examPoint = o.optString("examPoint", ""),
+                questions = qs
+            )
+        }
+    }.getOrDefault(emptyList())
+
+    private fun loadBank(): List<ChemBankItem> = runCatching {
+        val arr = JSONArray(readAsset("chem_question_bank.json"))
+        List(arr.length()) { i ->
+            val o = arr.getJSONObject(i)
+            ChemBankItem(
+                id = o.getString("id"),
+                chapterId = o.getString("chapterId"),
+                chapterTitle = o.optString("chapterTitle", ""),
+                topic = o.optString("topic", ""),
+                type = o.optString("type", "MCQ"),
+                marks = o.optInt("marks", 2),
+                difficulty = o.optString("difficulty", "Medium"),
+                sourceLabel = o.optString("sourceLabel", "CBSE-Pattern Practice"),
+                prompt = o.getString("prompt"),
+                answer = o.optString("answer", ""),
+                explanation = o.optString("explanation", "")
+            )
+        }
+    }.getOrDefault(emptyList())
+
+    private fun loadFlashcards(): List<Flashcard> = runCatching {
+        val arr = JSONArray(readAsset("chem_flashcards.json"))
+        List(arr.length()) { i ->
+            val o = arr.getJSONObject(i)
+            Flashcard(
+                id = o.getString("id"),
+                chapterId = o.getString("chapterId"),
+                topicId = o.getString("chapterId"),
+                front = o.getString("front"),
+                back = o.getString("back")
+            )
+        }
+    }.getOrDefault(emptyList())
+
+    private fun loadDefinitions(): List<ChemDefinition> = runCatching {
+        val arr = JSONArray(readAsset("chem_definitions.json"))
+        List(arr.length()) { i ->
+            val o = arr.getJSONObject(i)
+            ChemDefinition(
+                term = o.getString("term"),
+                hindi = o.optString("hindi", ""),
+                chapter = o.optString("chapter", ""),
+                definition = o.optString("definition", ""),
+                example = o.optString("example", "")
+            )
+        }
+    }.getOrDefault(emptyList())
+
+    private fun loadTricks(): List<ChemMemoryTrick> = runCatching {
+        val arr = JSONArray(readAsset("chem_memory_tricks.json"))
+        List(arr.length()) { i ->
+            val o = arr.getJSONObject(i)
+            ChemMemoryTrick(
+                chapter = o.optString("chapter", ""),
+                title = o.getString("title"),
+                formula = o.optString("formula", ""),
+                points = o.optJSONArray("points").toStrList()
+            )
+        }
+    }.getOrDefault(emptyList())
+
+    private fun JSONArray?.toStrList(): List<String> {
+        if (this == null) return emptyList()
+        return List(length()) { optString(it, "") }
+    }
+}
