@@ -1,5 +1,6 @@
 package com.biosprint.app.ui.screens.ai
 
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,6 +25,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,8 +37,13 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.ThumbDown
+import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -57,6 +65,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -64,6 +75,7 @@ import com.biosprint.app.data.ai.AiTutorReply
 import com.biosprint.app.data.ai.AnswerEvaluation
 import com.biosprint.app.data.ai.BioSprintAiEngine
 import com.biosprint.app.data.ai.NumericalSolution
+import com.biosprint.app.data.ai.TutorConversationContext
 import com.biosprint.app.ui.components.BioBadge
 import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.tactileClickable
@@ -95,28 +107,18 @@ fun AiHubScreen(
             item {
                 BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp, containerColor = t.accentTint, borderColor = t.accent.copy(alpha = 0.28f)) {
                     Text(
-                        text = "Privacy-First Local AI: Runs directly on your device using BioSprint's verified NCERT Biology, Chemistry & Physics data. No personal data leaves your phone.",
+                        text = "Mode: OFFLINE VERIFIED NOTES — runs locally on your device with greeting detection, follow-up context, and strict relevance scoring. No API keys stored in the APK.",
                         style = MaterialTheme.typography.bodySmall,
                         color = t.textPrimary,
                         modifier = Modifier.padding(14.dp)
                     )
                 }
             }
-            item {
-                AiHubTile("AI Science Tutor", "Ask Biology, Chemistry or Physics · Explain Like I'm 10 mode", Icons.Outlined.AutoAwesome, t.accent, t.accentTint, onOpenTutor)
-            }
-            item {
-                AiHubTile("Numerical Solver", "Deterministic step-by-step calculator (Ohm, Power, Mirror, Lens)", Icons.Outlined.Calculate, t.chapterSky, t.chapterSkyBg, onOpenSolver)
-            }
-            item {
-                AiHubTile("Smart Study Planner", "Personalized daily plan from your real progress & mistakes", Icons.Outlined.CalendarToday, t.chapterAmber, t.chapterAmberBg, onOpenPlanner)
-            }
-            item {
-                AiHubTile("Written-Answer Evaluator", "Instant NCERT keyword check & estimated feedback", Icons.Outlined.EditNote, t.chapterViolet, t.chapterVioletBg, onOpenEvaluator)
-            }
-            item {
-                AiHubTile("AI Practice Quiz", "Generate a fresh 15-question mixed Science practice quiz", Icons.Outlined.Quiz, t.accent, t.accentTint, onGenerateAiQuiz)
-            }
+            item { AiHubTile("AI Science Tutor", "Biology, Chemistry & Physics · Greetings + Follow-ups + ELI10", Icons.Outlined.AutoAwesome, t.accent, t.accentTint, onOpenTutor) }
+            item { AiHubTile("Numerical Solver", "Deterministic step-by-step calculator (Ohm, Power, Mirror, Lens)", Icons.Outlined.Calculate, t.chapterSky, t.chapterSkyBg, onOpenSolver) }
+            item { AiHubTile("Smart Study Planner", "Personalized daily plan from your real progress & mistakes", Icons.Outlined.CalendarToday, t.chapterAmber, t.chapterAmberBg, onOpenPlanner) }
+            item { AiHubTile("Written-Answer Evaluator", "Instant NCERT keyword check & estimated feedback", Icons.Outlined.EditNote, t.chapterViolet, t.chapterVioletBg, onOpenEvaluator) }
+            item { AiHubTile("AI Practice Quiz", "Generate a fresh 20-question mixed Science practice quiz", Icons.Outlined.Quiz, t.accent, t.accentTint, onGenerateAiQuiz) }
         }
     }
 }
@@ -143,24 +145,58 @@ private fun AiHubTile(title: String, subtitle: String, icon: ImageVector, accent
 @Composable
 fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     val t = BioSprintTokens.colors
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
     val settings by viewModel.settings.collectAsState()
     val isHindi = settings.language.contains("हिंदी") || settings.language.equals("Hindi", ignoreCase = true)
+
     var input by remember { mutableStateOf("") }
     var subject by remember { mutableStateOf("ALL") }
     var eli10 by remember { mutableStateOf(false) }
+    var chatContext by remember { mutableStateOf(TutorConversationContext()) }
     val messages = remember { mutableStateListOf<Pair<String, AiTutorReply>>() }
+    val feedbackMap = remember { mutableStateMapOf<Int, Boolean>() }
+
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     fun send(text: String) {
-        if (text.isBlank()) return
-        val reply = BioSprintAiEngine.askTutor(text, subject, eli10, isHindi, viewModel)
+        val (reply, nextCtx) = BioSprintAiEngine.askTutor(text, subject, eli10, isHindi, viewModel, chatContext)
+        chatContext = nextCtx
         messages.add(text to reply)
         input = ""
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(t.canvas)) {
-        AiHeader("AI Science Tutor", "Grounded in verified BioSprint NCERT notes", statusBarTop, onBack)
+    Column(modifier = Modifier.fillMaxSize().background(t.canvas).imePadding()) {
+        // Header with Clear button
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = statusBarTop + 14.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(modifier = Modifier.size(40.dp).tactileClickable(onClick = onBack).clip(CircleShape).background(t.card).border(BorderStroke(1.dp, t.border), CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = t.textPrimary, modifier = Modifier.size(20.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text("AI Science Tutor", style = MaterialTheme.typography.titleLarge, color = t.textPrimary)
+                BioBadge(text = "OFFLINE VERIFIED NOTES", containerColor = t.accentTint, contentColor = t.accentLink)
+            }
+            if (messages.isNotEmpty()) {
+                Box(
+                    modifier = Modifier.size(38.dp).tactileClickable {
+                        messages.clear()
+                        feedbackMap.clear()
+                        chatContext = TutorConversationContext()
+                        Toast.makeText(context, "Conversation cleared", Toast.LENGTH_SHORT).show()
+                    }.clip(CircleShape).background(t.card).border(BorderStroke(1.dp, t.border), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Outlined.DeleteOutline, "Clear chat", tint = t.textSecondary, modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+
+        // Functional Subject Filter Chips
         Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("ALL" to "All", "BIOLOGY" to "Biology", "CHEMISTRY" to "Chemistry", "PHYSICS" to "Physics").forEach { (k, label) ->
                 val active = subject == k
@@ -169,7 +205,8 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 }
             }
         }
-        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+
+        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("Explain Like I'm 10 mode", style = MaterialTheme.typography.labelLarge, color = t.textPrimary)
             Switch(checked = eli10, onCheckedChange = { eli10 = it }, colors = SwitchDefaults.colors(checkedTrackColor = t.accent))
         }
@@ -179,7 +216,7 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Try asking:", style = MaterialTheme.typography.labelLarge, color = t.textSecondary)
-                        listOf("What is photosynthesis?", "Explain Ohm's law", "What is a covalent bond?", "Why does the sky appear blue?").forEach { prompt ->
+                        listOf("Hii", "What is photosynthesis?", "What is Ohm's law?", "Explain acids and bases", "Where does it occur?").forEach { prompt ->
                             BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 16.dp, onClick = { send(prompt) }) {
                                 Text(prompt, style = MaterialTheme.typography.bodyMedium, color = t.textPrimary, modifier = Modifier.padding(14.dp))
                             }
@@ -187,7 +224,7 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     }
                 }
             }
-            items(messages) { (question, reply) ->
+            itemsIndexed(messages) { idx, (question, reply) ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         Box(modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(t.accent).padding(horizontal = 14.dp, vertical = 10.dp)) {
@@ -196,7 +233,22 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     }
                     BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
                         Column(modifier = Modifier.padding(16.dp)) {
-                            BioBadge(text = "${reply.subject} · AI Local", containerColor = t.accentTint, contentColor = t.accentLink)
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                BioBadge(text = reply.subject, containerColor = t.accentTint, contentColor = t.accentLink)
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Icon(
+                                        Icons.Outlined.ContentCopy, "Copy", tint = t.textTertiary,
+                                        modifier = Modifier.size(18.dp).tactileClickable {
+                                            clipboard.setText(AnnotatedString("${reply.title}\n${reply.body}"))
+                                            Toast.makeText(context, "Copied!", Toast.LENGTH_SHORT).show()
+                                        }
+                                    )
+                                    Icon(
+                                        Icons.Outlined.Refresh, "Retry", tint = t.textTertiary,
+                                        modifier = Modifier.size(18.dp).tactileClickable { send(question) }
+                                    )
+                                }
+                            }
                             Spacer(Modifier.height(6.dp))
                             Text(reply.title, style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
                             Spacer(Modifier.height(6.dp))
@@ -205,14 +257,31 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                                 Spacer(Modifier.height(8.dp))
                                 Text("Key Tip / Formula: $it", style = MaterialTheme.typography.labelMedium, color = t.accentLink)
                             }
-                            Spacer(Modifier.height(6.dp))
-                            Text(reply.sourceNote, style = MaterialTheme.typography.labelSmall, color = t.textTertiary)
+                            Spacer(Modifier.height(8.dp))
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text(reply.sourceNote, style = MaterialTheme.typography.labelSmall, color = t.textTertiary, modifier = Modifier.weight(1f))
+                                if (!reply.isGreeting) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        Icon(
+                                            Icons.Outlined.ThumbUp, "Helpful",
+                                            tint = if (feedbackMap[idx] == true) t.accent else t.textTertiary,
+                                            modifier = Modifier.size(16.dp).tactileClickable { feedbackMap[idx] = true }
+                                        )
+                                        Icon(
+                                            Icons.Outlined.ThumbDown, "Not helpful",
+                                            tint = if (feedbackMap[idx] == false) t.error else t.textTertiary,
+                                            modifier = Modifier.size(16.dp).tactileClickable { feedbackMap[idx] = false }
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
         }
 
+        // Responsive keyboard-aware composer
         Row(
             modifier = Modifier.fillMaxWidth().background(t.navBar).padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = navBarBottom + 12.dp),
             verticalAlignment = Alignment.CenterVertically,
