@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="biosprint_emerald">#16A36A</color>
+    <color name="biosprint_emerald_dark">#0F7A4F</color>
+    <color name="biosprint_ivory">#F8FAF7</color>
+    <color name="biosprint_white">#FFFFFF</color>
+    <color name="biosprint_charcoal">#18221D</color>
+</resources>

@@ -1,0 +1,103 @@
+[
+  {
+    "id": "ch05",
+    "number": "Chapter 5",
+    "title": "Life Processes",
+    "subtitle": "Nutrition, respiration, transport & excretion in living organisms",
+    "assetFile": "ch05_life_processes.json",
+    "topicCount": 10,
+    "estimatedMinutes": 55,
+    "accentColor": "emerald",
+    "ncertUnit": "Unit II: World of Living",
+    "keyDiagramIds": ["photosynthesis", "amoeba_nutrition", "digestive_system", "respiratory_system", "heart_circulation", "nephron"],
+    "onePageSummary": [
+      "Life processes keep living organisms alive: Nutrition, Respiration, Transportation, and Excretion.",
+      "Photosynthesis equation: 6CO₂ + 12H₂O —(sunlight, chlorophyll)→ C₆H₁₂O₆ + 6O₂ + 6H₂O.",
+      "Human digestion breaks starch→maltose/glucose, proteins→amino acids, and fats→fatty acids + glycerol.",
+      "Aerobic respiration (in mitochondria) yields far more ATP than anaerobic respiration (in cytoplasm/muscle cells).",
+      "Human heart is 4-chambered with double circulation (pulmonary + systemic) to separate oxygenated and deoxygenated blood.",
+      "Xylem transports water & minerals upward (transpiration pull); phloem translocates food in both directions using ATP.",
+      "Nephrons are the structural & functional filtration units of the kidney (ultrafiltration → selective reabsorption → urine)."
+    ]
+  },
+  {
+    "id": "ch06",
+    "number": "Chapter 6",
+    "title": "Control and Coordination",
+    "subtitle": "Nervous system, brain, plant movements & human hormones",
+    "assetFile": "ch06_control_coordination.json",
+    "topicCount": 8,
+    "estimatedMinutes": 45,
+    "accentColor": "sky",
+    "ncertUnit": "Unit II: World of Living",
+    "keyDiagramIds": ["neuron", "reflex_arc", "human_brain"],
+    "onePageSummary": [
+      "Neurons carry electrical impulses (dendrite → cell body → axon → axon terminal) and pass signals chemically across synapses.",
+      "Reflex arc: Stimulus → Receptor → Sensory neuron → Spinal cord (relay neuron) → Motor neuron → Effector → Response.",
+      "Human brain has 3 parts: Forebrain (cerebrum — thinking/senses), Midbrain (involuntary responses), Hindbrain (cerebellum — posture/balance; medulla — BP, vomiting, breathing; pons).",
+      "Tropic movements are directional growth movements: phototropism, geotropism, hydrotropism, chemotropism, thigmotropism.",
+      "Plant hormones: Auxin (cell elongation), Gibberellins (stem growth), Cytokinins (cell division), Abscisic acid (growth inhibitor, wilting).",
+      "Endocrine glands secrete hormones directly into blood; feedback mechanisms maintain proper hormone levels (e.g. insulin regulates blood sugar)."
+    ]
+  },
+  {
+    "id": "ch07",
+    "number": "Chapter 7",
+    "title": "How do Organisms Reproduce?",
+    "subtitle": "Asexual & sexual reproduction in plants and human beings",
+    "assetFile": "ch07_reproduction.json",
+    "topicCount": 9,
+    "estimatedMinutes": 50,
+    "accentColor": "violet",
+    "ncertUnit": "Unit II: World of Living",
+    "keyDiagramIds": ["flower_structure", "male_reproductive", "female_reproductive"],
+    "onePageSummary": [
+      "DNA copying creates two identical copies with slight variations essential for species survival and evolution.",
+      "Asexual modes: Binary fission (Amoeba), Multiple fission (Plasmodium), Fragmentation (Spirogyra), Regeneration (Planaria), Budding (Hydra/Yeast), Spore formation (Rhizopus), Vegetative propagation (Bryophyllum, potato).",
+      "Flower parts: Sepals, petals, stamen (anther + filament — male), pistil/carpel (stigma + style + ovary — female).",
+      "Pollination transfers pollen from anther to stigma; double fertilisation in plants leads to zygote (embryo) and food tissue, ovary→fruit, ovule→seed.",
+      "Human fertilisation occurs in the fallopian tube (oviduct); the embryo embeds in the uterine wall and receives nourishment via the placenta.",
+      "Contraceptive methods include barrier (condoms), chemical (oral pills), IUCD (Copper-T), and surgical (vasectomy/tubectomy)."
+    ]
+  },
+  {
+    "id": "ch08",
+    "number": "Chapter 8",
+    "title": "Heredity",
+    "subtitle": "Variation, Mendel's laws, trait expression & sex determination",
+    "assetFile": "ch08_heredity.json",
+    "topicCount": 8,
+    "estimatedMinutes": 40,
+    "accentColor": "amber",
+    "ncertUnit": "Unit II: World of Living",
+    "keyDiagramIds": ["monohybrid_cross", "sex_determination"],
+    "onePageSummary": [
+      "Heredity is the transmission of traits from parents to offspring; variation helps species adapt to changing environments.",
+      "Mendel used garden pea (Pisum sativum) because of contrasting traits, short life cycle, and self-/cross-pollination.",
+      "Monohybrid cross (Tt × Tt): Phenotypic ratio 3 Tall : 1 Dwarf; Genotypic ratio 1 TT : 2 Tt : 1 tt.",
+      "Dihybrid cross (RrYy × RrYy): Phenotypic ratio 9 : 3 : 3 : 1 (independent assortment of traits).",
+      "Genes are segments of DNA that code for proteins (enzymes), which control visible characteristics.",
+      "Human sex determination: Female is XX, Male is XY. The father's sperm (X or Y) determines the sex of the child (50% chance each)."
+    ]
+  },
+  {
+    "id": "ch13",
+    "number": "Chapter 13",
+    "title": "Our Environment",
+    "subtitle": "Ecosystems, food chains, energy flow, ozone & waste management",
+    "assetFile": "ch13_our_environment.json",
+    "topicCount": 8,
+    "estimatedMinutes": 35,
+    "accentColor": "emerald",
+    "ncertUnit": "Unit V: Natural Resources",
+    "keyDiagramIds": ["food_chain_pyramid", "ozone_layer"],
+    "onePageSummary": [
+      "An ecosystem consists of biotic (living) and abiotic (non-living) components interacting together.",
+      "Trophic levels: Producers (autotrophs) → Primary consumers (herbivores) → Secondary consumers → Tertiary consumers.",
+      "10% Law: Only about 10% of energy is transferred from one trophic level to the next; energy flow is always unidirectional.",
+      "Biological magnification is the progressive increase in concentration of harmful non-biodegradable chemicals (e.g. DDT) at higher trophic levels.",
+      "Ozone (O₃) in the stratosphere shields Earth from harmful UV radiation; CFCs cause ozone depletion.",
+      "Biodegradable wastes are broken down by microbes (decomposers); non-biodegradable wastes persist and pollute the environment."
+    ]
+  }
+]

@@ -1,0 +1,653 @@
+[
+  {
+    "id": "ch07_t01",
+    "chapterId": "ch07",
+    "order": 1,
+    "title": "Importance of Variation & DNA Copying",
+    "readingTime": "4 min",
+    "difficulty": "Easy",
+    "intro": "Reproduction creates new organisms by copying DNA, while tiny copying variations help species survive environmental change.",
+    "notes": [
+      "DNA (Deoxyribonucleic Acid) in the cell nucleus carries the blueprint for building proteins and determining body design.",
+      "During reproduction, a cell makes a copy of its DNA before dividing so each daughter cell receives a complete blueprint.",
+      "No biochemical reaction is 100% reliable, so DNA copying always introduces subtle variations.",
+      "While variation may not matter much to a single individual, it is crucial for the survival of a SPECIES over time (e.g. if water temperature rises, heat-resistant bacteria survive)."
+    ],
+    "conceptExplanation": "Reproduction is not strictly necessary for an individual organism to stay alive, unlike nutrition or respiration. However, it ensures continuity of the species. DNA copying + cell division maintains body design, while small inherent variations act as raw material for evolution and adaptation.",
+    "diagramId": "none",
+    "diagramTitle": "DNA Copying & Variation",
+    "diagramCaption": "Parent cell DNA → Replication (with minor variations) → Two similar but slightly unique daughter cells.",
+    "definitions": [
+      {"term": "DNA Copying", "definition": "The process of creating an accurate duplicate of DNA inside the nucleus before cell division."},
+      {"term": "Variation", "definition": "Slight differences among individuals of the same species arising from DNA copying errors or sexual reproduction."}
+    ],
+    "terminology": ["DNA", "Variation", "Replication", "Species", "Adaptation"],
+    "dailyExamples": [
+      "If a pond suddenly heats up, most bacteria die, but a few variants with heat tolerance survive and rebuild the population."
+    ],
+    "examPoints": [
+      "State the importance of DNA copying in reproduction.",
+      "Explain why variation is beneficial to the species but not necessarily to the individual."
+    ],
+    "commonMistakes": [
+      "Saying reproduction is needed for an individual to survive — it is needed for SPECIES continuation."
+    ],
+    "questions": [
+      {
+        "id": "ch07_t01_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Where is DNA located inside a eukaryotic cell?",
+        "options": ["Cytoplasm", "Cell membrane", "Nucleus", "Vacuole"],
+        "answer": "Nucleus",
+        "explanation": "Chromosomes inside the nucleus contain DNA, the blueprint of life."
+      },
+      {
+        "id": "ch07_t01_q2",
+        "type": "CONCEPTUAL",
+        "difficulty": "Medium",
+        "prompt": "Why is variation beneficial to a species even if it may not help an individual?",
+        "options": [],
+        "answer": "When environmental conditions change drastically (like temperature), some variants may survive and keep the species from going extinct.",
+        "explanation": "Variation provides adaptability for long-term species survival."
+      },
+      {
+        "id": "ch07_t01_q3",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "Before dividing, a cell creates a duplicate copy of its ________.",
+        "options": [],
+        "answer": "DNA",
+        "explanation": "DNA copying ensures both daughter cells inherit genetic information."
+      },
+      {
+        "id": "ch07_t01_q4",
+        "type": "SHORT_ANSWER",
+        "difficulty": "Easy",
+        "prompt": "What is the main source of variations during asexual reproduction?",
+        "options": [],
+        "answer": "Minor inaccuracies that naturally occur during DNA copying.",
+        "explanation": "No biochemical copying reaction is absolutely error-free."
+      }
+    ]
+  },
+  {
+    "id": "ch07_t02",
+    "chapterId": "ch07",
+    "order": 2,
+    "title": "Fission, Fragmentation & Regeneration",
+    "readingTime": "5 min",
+    "difficulty": "Easy",
+    "intro": "Simple organisms can reproduce rapidly without gametes through splitting, breaking, or regrowing body parts.",
+    "notes": [
+      "Binary fission: A single cell divides into 2 equal daughter cells (Amoeba in any plane; Leishmania in a fixed longitudinal plane due to its whip-like flagellum).",
+      "Multiple fission: One cell divides into many daughter cells simultaneously inside a protective cyst (Plasmodium — malarial parasite).",
+      "Fragmentation: Simple multicellular organisms break into pieces upon maturation, and each piece grows into a new individual (Spirogyra).",
+      "Regeneration: Specialized cells proliferate to regrow a complete organism from cut body parts (Planaria, Hydra)."
+    ],
+    "conceptExplanation": "Fragmentation only works in simple organisms with uniform cell organization like Spirogyra. Complex multicellular organisms (like humans) have specialized tissues and organs arranged in intricate patterns, so they cannot simply regrow a whole body from a cut piece. Regeneration is NOT the same as reproduction because most organisms don't depend on being cut to reproduce.",
+    "diagramId": "none",
+    "diagramTitle": "Asexual Division Modes",
+    "diagramCaption": "Binary fission (Amoeba), Multiple fission (Plasmodium), Fragmentation (Spirogyra), Regeneration (Planaria).",
+    "definitions": [
+      {"term": "Binary Fission", "definition": "Division of a unicellular organism into two equal daughter cells."},
+      {"term": "Regeneration", "definition": "The ability of an organism to regrow lost or cut body parts into a full organism using specialized cells."}
+    ],
+    "terminology": ["Binary fission", "Multiple fission", "Fragmentation", "Regeneration", "Leishmania", "Plasmodium", "Planaria"],
+    "dailyExamples": [
+      "Green slimy algae (Spirogyra) spreads rapidly across ponds through fragmentation."
+    ],
+    "examPoints": [
+      "Distinguish between binary fission in Amoeba and Leishmania.",
+      "Compare binary fission (Amoeba) and multiple fission (Plasmodium).",
+      "Explain why complex multicellular organisms cannot reproduce by regeneration."
+    ],
+    "commonMistakes": [
+      "Confusing Plasmodium (multiple fission) with Planaria (regeneration)."
+    ],
+    "questions": [
+      {
+        "id": "ch07_t02_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which organism reproduces by multiple fission?",
+        "options": ["Amoeba", "Plasmodium", "Spirogyra", "Hydra"],
+        "answer": "Plasmodium",
+        "explanation": "The malarial parasite Plasmodium divides into many daughter cells at once."
+      },
+      {
+        "id": "ch07_t02_q2",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "Binary fission in Leishmania occurs in a definite orientation because it has a:",
+        "options": ["Thick cyst wall", "Whip-like structure (flagellum)", "Pseudopodia", "Multiple nuclei"],
+        "answer": "Whip-like structure (flagellum)",
+        "explanation": "Unlike Amoeba, Leishmania has a whip-like structure at one end, so it splits longitudinally."
+      },
+      {
+        "id": "ch07_t02_q3",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "Spirogyra breaks into smaller pieces upon maturation by the process of ________.",
+        "options": [],
+        "answer": "Fragmentation",
+        "explanation": "Each fragment of Spirogyra grows into a new filament."
+      },
+      {
+        "id": "ch07_t02_q4",
+        "type": "SHORT_ANSWER",
+        "difficulty": "Medium",
+        "prompt": "Give one example each of an organism showing regeneration and one showing multiple fission.",
+        "options": [],
+        "answer": "Regeneration: Planaria (or Hydra). Multiple fission: Plasmodium.",
+        "explanation": "Both are common NCERT exam examples."
+      }
+    ]
+  },
+  {
+    "id": "ch07_t03",
+    "chapterId": "ch07",
+    "order": 3,
+    "title": "Budding, Spore Formation & Vegetative Propagation",
+    "readingTime": "5 min",
+    "difficulty": "Easy",
+    "intro": "Plants and simple animals also reproduce through outgrowth buds, protective spores, or vegetative parts like roots, stems, and leaves.",
+    "notes": [
+      "Budding: A small outgrowth (bud) develops via repeated cell division at a specific site, matures, and detaches (Hydra, Yeast).",
+      "Spore Formation: Bread mould (Rhizopus) has thread-like hyphae and tiny blob-like sporangia containing spores. Thick walls protect spores until they land on a moist surface and grow.",
+      "Vegetative Propagation: New plants grow from roots, stems, or leaves — e.g. Bryophyllum (leaf buds in notches), potato (stem tubers), ginger, sugarcane, rose, jasmine.",
+      "Advantages: Plants flower/fruit earlier; genetically identical to parent; useful for seedless plants (banana, rose, orange, jasmine)."
+    ],
+    "conceptExplanation": "Tissue culture is a modern technique where a small piece of plant tissue grows into a callus inside a nutrient medium with hormones, producing disease-free plantlets rapidly. Vegetative propagation preserves desirable traits such as sweet fruit taste or flower colour exactly.",
+    "diagramId": "none",
+    "diagramTitle": "Buds, Spores & Leaf Propagation",
+    "diagramCaption": "Hydra (budding), Rhizopus (sporangia with spores), Bryophyllum (buds along leaf margin).",
+    "definitions": [
+      {"term": "Vegetative Propagation", "definition": "Asexual reproduction in plants where new plants develop from vegetative parts like roots, stems, or leaves."},
+      {"term": "Spores", "definition": "Tiny, light, thick-walled reproductive cells that survive harsh conditions and germinate on moist surfaces."}
+    ],
+    "terminology": ["Budding", "Hydra", "Rhizopus", "Sporangium", "Hyphae", "Bryophyllum", "Tissue culture"],
+    "dailyExamples": [
+      "Dark powdery mould on moist stale bread is Rhizopus releasing spores.",
+      "Farmers grow sugarcane and roses using stem cuttings."
+    ],
+    "examPoints": [
+      "List two advantages of vegetative propagation.",
+      "Explain why thick walls protect Rhizopus spores.",
+      "Give the classic example of leaf propagation: Bryophyllum."
+    ],
+    "commonMistakes": [
+      "Calling hyphae reproductive parts — hyphae are vegetative threads; SPORANGIA contain the reproductive spores."
+    ],
+    "questions": [
+      {
+        "id": "ch07_t03_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which plant reproduces naturally through buds produced in the notches of its leaves?",
+        "options": ["Rose", "Bryophyllum", "Sugarcane", "Pea"],
+        "answer": "Bryophyllum",
+        "explanation": "When a Bryophyllum leaf falls on moist soil, the marginal buds sprout into new plants."
+      },
+      {
+        "id": "ch07_t03_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "In Rhizopus (bread mould), spores are produced inside blob-like structures called:",
+        "options": ["Hyphae", "Sporangia", "Anthers", "Ovules"],
+        "answer": "Sporangia",
+        "explanation": "Sporangia hold and release thick-walled spores into the air."
+      },
+      {
+        "id": "ch07_t03_q3",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "Hydra uses regenerative cells at a specific site to form an outgrowth called a ________.",
+        "options": [],
+        "answer": "Bud",
+        "explanation": "The bud matures into a tiny new Hydra and detaches from the parent."
+      },
+      {
+        "id": "ch07_t03_q4",
+        "type": "SHORT_ANSWER",
+        "difficulty": "Medium",
+        "prompt": "Give two advantages of growing plants by vegetative propagation.",
+        "options": [],
+        "answer": "1. Plants bear flowers and fruits earlier than those grown from seeds. 2. Allows propagation of seedless plants like banana and rose (genetically identical).",
+        "explanation": "Desired traits of the parent plant are preserved unchanged."
+      }
+    ]
+  },
+  {
+    "id": "ch07_t04",
+    "chapterId": "ch07",
+    "order": 4,
+    "title": "Sexual Reproduction in Flowering Plants: Flower & Pollination",
+    "readingTime": "5 min",
+    "difficulty": "Medium",
+    "intro": "The flower is the reproductive organ of angiosperms, containing male stamens and female pistil/carpel.",
+    "notes": [
+      "Four main whorls: Sepals (protect bud), Petals (attract pollinators), Stamen (male), Pistil/Carpel (female).",
+      "Stamen = Anther (produces pollen grains) + Filament.",
+      "Pistil/Carpel = Stigma (sticky top receiving pollen) + Style (elongated tube) + Ovary (swollen base containing ovules with egg cells).",
+      "Unisexual flowers: Have EITHER stamen OR pistil (papaya, watermelon).",
+      "Bisexual flowers: Have BOTH stamen AND pistil (hibiscus, mustard).",
+      "Pollination: Transfer of pollen from anther to stigma.\n• Self-pollination: Within the same flower.\n• Cross-pollination: Between different flowers of the same species (via wind, water, insects)."
+    ],
+    "conceptExplanation": "Sexual reproduction combines DNA from two different individuals, generating far greater variation than asexual reproduction. Pollination is only the transfer step—fertilisation happens afterward inside the ovule.",
+    "diagramId": "flower_structure",
+    "diagramTitle": "Longitudinal Section of a Flower",
+    "diagramCaption": "Male part (stamen: anther + filament) and female part (pistil: stigma + style + ovary with ovule).",
+    "definitions": [
+      {"term": "Pollination", "definition": "The transfer of pollen grains from the anther of a stamen to the stigma of a pistil."},
+      {"term": "Bisexual Flower", "definition": "A flower containing both male (stamen) and female (pistil) reproductive parts."}
+    ],
+    "terminology": ["Stamen", "Anther", "Filament", "Pistil", "Stigma", "Style", "Ovary", "Ovule", "Self-pollination", "Cross-pollination"],
+    "dailyExamples": [
+      "Bright petals and nectar attract honeybees to hibiscus flowers, helping cross-pollination."
+    ],
+    "examPoints": [
+      "Name two unisexual (papaya, watermelon) and two bisexual flowers (hibiscus, mustard).",
+      "Distinguish between self-pollination and cross-pollination."
+    ],
+    "commonMistakes": [
+      "Confusing pollination (transfer of pollen) with fertilisation (fusion of gametes)."
+    ],
+    "questions": [
+      {
+        "id": "ch07_t04_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which of the following is a unisexual flower?",
+        "options": ["Hibiscus", "Mustard", "Papaya", "Pea"],
+        "answer": "Papaya",
+        "explanation": "Papaya and watermelon have unisexual flowers containing only stamens or only carpels."
+      },
+      {
+        "id": "ch07_t04_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "The swollen bottom part of the pistil containing ovules is the:",
+        "options": ["Stigma", "Style", "Ovary", "Anther"],
+        "answer": "Ovary",
+        "explanation": "The ovary encloses ovules, each containing a female germ cell (egg)."
+      },
+      {
+        "id": "ch07_t04_q3",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "Transfer of pollen grains from the anther to the stigma of the same flower is called ________.",
+        "options": [],
+        "answer": "Self-pollination",
+        "explanation": "Cross-pollination occurs between two different flowers."
+      },
+      {
+        "id": "ch07_t04_q4",
+        "type": "SHORT_ANSWER",
+        "difficulty": "Medium",
+        "prompt": "Name the three parts of the female reproductive organ (pistil) of a flower.",
+        "options": [],
+        "answer": "Stigma, Style, and Ovary.",
+        "explanation": "Stigma receives pollen, style guides the pollen tube, and ovary holds the ovules."
+      }
+    ]
+  },
+  {
+    "id": "ch07_t05",
+    "chapterId": "ch07",
+    "order": 5,
+    "title": "Fertilisation, Seed & Fruit Formation in Plants",
+    "readingTime": "4 min",
+    "difficulty": "Medium",
+    "intro": "After pollination, a pollen tube grows down to the ovule so the male germ cell can fuse with the female egg cell.",
+    "notes": [
+      "After landing on a suitable stigma, the pollen grain grows a pollen tube down the style to reach the ovule inside the ovary.",
+      "Male germ cell travels down the pollen tube and fuses with the female egg cell → forms a ZYGOTE (fertilisation).",
+      "Post-fertilisation changes:\n• Zygote divides repeatedly → Embryo.\n• Ovule develops a tough coat → SEED.\n• Ovary grows rapidly and ripens → FRUIT.\n• Petals, sepals, stamens, style, and stigma usually shrivel and fall off.",
+      "Seed parts: Cotyledons (store food), Plumule (future shoot), Radicle (future root).",
+      "Germination: Under suitable water, warmth, and oxygen, the embryo grows into a seedling."
+    ],
+    "conceptExplanation": "Pollination brings pollen to the stigma; fertilisation unites the male and female nuclei inside the ovule. The fruit protects the seeds and aids dispersal by wind, water, or animals.",
+    "diagramId": "flower_structure",
+    "diagramTitle": "From Ovule to Seed & Ovary to Fruit",
+    "diagramCaption": "Pollen tube carries male gamete into the ovule; ovary becomes fruit, ovule becomes seed.",
+    "definitions": [
+      {"term": "Germination", "definition": "The process by which a dormant seed develops into a new seedling under favourable conditions."}
+    ],
+    "terminology": ["Pollen tube", "Zygote", "Embryo", "Seed", "Fruit", "Cotyledon", "Plumule", "Radicle"],
+    "dailyExamples": [
+      "A soaked gram seed clearly splits into two cotyledons storing food for the tiny embryo inside."
+    ],
+    "examPoints": [
+      "Remember: Ovule → Seed; Ovary → Fruit.",
+      "Remember: Plumule → Future shoot; Radicle → Future root."
+    ],
+    "commonMistakes": [
+      "Swapping plumule and radicle — remember R for Radicle = Root!"
+    ],
+    "questions": [
+      {
+        "id": "ch07_t05_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "After fertilisation, the ovary of a flower develops into the:",
+        "options": ["Seed", "Fruit", "Embryo", "Pollen tube"],
+        "answer": "Fruit",
+        "explanation": "The ovary ripens into a fruit while the ovule becomes a seed."
+      },
+      {
+        "id": "ch07_t05_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which part of a seed develops into the future root?",
+        "options": ["Plumule", "Radicle", "Cotyledon", "Seed coat"],
+        "answer": "Radicle",
+        "explanation": "Radicle forms the root and plumule forms the shoot."
+      },
+      {
+        "id": "ch07_t05_q3",
+        "type": "FILL_BLANK",
+        "difficulty": "Medium",
+        "prompt": "Inside a seed, food for the developing embryo is stored in the ________.",
+        "options": [],
+        "answer": "Cotyledons",
+        "explanation": "Cotyledons nourish the seedling until it grows green leaves."
+      },
+      {
+        "id": "ch07_t05_q4",
+        "type": "SHORT_ANSWER",
+        "difficulty": "Medium",
+        "prompt": "What is the role of the pollen tube after pollination?",
+        "options": [],
+        "answer": "It grows out of the pollen grain and travels through the style to carry the male germ cell to the egg inside the ovule.",
+        "explanation": "Its growth toward the ovule is an example of chemotropism."
+      }
+    ]
+  },
+  {
+    "id": "ch07_t06",
+    "chapterId": "ch07",
+    "order": 6,
+    "title": "Puberty & Male Reproductive System",
+    "readingTime": "5 min",
+    "difficulty": "Medium",
+    "intro": "At puberty, hormonal changes mature the reproductive organs so humans can produce gametes.",
+    "notes": [
+      "Puberty changes in BOTH boys and girls: thick hair in armpits/genital area, oily skin/pimples, voice/body awareness.",
+      "Boys: facial hair, voice cracks/deepens, testes begin producing sperm under hormone testosterone.",
+      "Male reproductive organs:\n• Testes (pair, located outside abdominal cavity in SCROTUM because sperm formation needs 2–3°C lower temperature than body temperature).\n• Vas deferens (sperm duct): Carries sperms to the urethra.\n• Prostate gland & Seminal vesicles: Add fluid secretions that make transport easier and provide nutrition to sperms.\n• Urethra: Common passage for both sperms and urine.\n• Penis: Delivers sperms into the female reproductive tract."
+    ],
+    "conceptExplanation": "Sperms are tiny motile cells consisting mainly of genetic material (head) and a long tail to swim toward the egg. Keeping the testes outside the body inside the scrotal sac protects sperm production from normal core body heat (37°C).",
+    "diagramId": "male_reproductive",
+    "diagramTitle": "Human Male Reproductive System",
+    "diagramCaption": "Testes produce sperm in the scrotum; vas deferens, seminal vesicles & prostate connect to the urethra.",
+    "definitions": [
+      {"term": "Scrotum", "definition": "The muscular pouch outside the abdominal cavity holding the testes at a temperature lower than core body temperature."},
+      {"term": "Testosterone", "definition": "Male sex hormone secreted by testes that regulates sperm formation and puberty changes."}
+    ],
+    "terminology": ["Puberty", "Testes", "Scrotum", "Testosterone", "Vas deferens", "Seminal vesicle", "Prostate gland", "Urethra"],
+    "dailyExamples": [
+      "Facial hair growth and voice deepening during teenage years are driven by rising testosterone."
+    ],
+    "examPoints": [
+      "Explain why testes are located outside the abdominal cavity in the scrotum.",
+      "State the role of seminal vesicles and prostate gland."
+    ],
+    "commonMistakes": [
+      "Forgetting that the urethra is a common passage for BOTH urine and sperms in males."
+    ],
+    "questions": [
+      {
+        "id": "ch07_t06_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Why are testes located outside the abdominal cavity inside the scrotum?",
+        "options": ["To store urine", "Because sperm formation requires a lower temperature than normal body temperature", "To receive oxygen directly", "For faster digestion"],
+        "answer": "Because sperm formation requires a lower temperature than normal body temperature",
+        "explanation": "Scrotum keeps testes about 2–3°C cooler than core body temperature."
+      },
+      {
+        "id": "ch07_t06_q2",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "Which glands add fluid to nourish sperms and make their transport easier?",
+        "options": ["Thyroid and adrenal", "Seminal vesicles and prostate gland", "Liver and pancreas", "Pituitary and ovary"],
+        "answer": "Seminal vesicles and prostate gland",
+        "explanation": "Their secretions combine with sperm to form semen."
+      },
+      {
+        "id": "ch07_t06_q3",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "In males, the tube that delivers sperms from the testis to the urethra is the ________.",
+        "options": [],
+        "answer": "Vas deferens",
+        "explanation": "It is also known as the sperm duct."
+      },
+      {
+        "id": "ch07_t06_q4",
+        "type": "SHORT_ANSWER",
+        "difficulty": "Easy",
+        "prompt": "Name two functions of the testes in human males.",
+        "options": [],
+        "answer": "1. Production of male germ cells (sperms). 2. Secretion of testosterone hormone.",
+        "explanation": "Testosterone triggers secondary sexual characteristics at puberty."
+      }
+    ]
+  },
+  {
+    "id": "ch07_t07",
+    "chapterId": "ch07",
+    "order": 7,
+    "title": "Female Reproductive System & Fertilisation",
+    "readingTime": "5 min",
+    "difficulty": "Medium",
+    "intro": "The female reproductive system produces eggs, provides the site for fertilisation, and nurtures the developing baby.",
+    "notes": [
+      "Ovaries (pair): Produce female germ cells (eggs/ova) and secrete female hormones (oestrogen, progesterone). At puberty, one egg matures every month from either ovary.",
+      "Oviducts (Fallopian tubes): Thin tubes carrying the egg from the ovary to the uterus. SITE OF FERTILISATION!",
+      "Uterus (womb): Elastic muscular bag where the two oviducts unite; site of embryo implantation and development.",
+      "Cervix: Lower narrow neck of the uterus opening into the vagina.",
+      "Vagina: Muscular canal receiving sperms during intercourse."
+    ],
+    "conceptExplanation": "During sexual intercourse, sperms travel up through the vagina and uterus into the fallopian tubes (oviducts). If a mature egg is present in the oviduct, one sperm fuses with it to form a zygote. The zygote begins dividing into an embryo as it moves down to implant in the thickened inner wall of the uterus.",
+    "diagramId": "female_reproductive",
+    "diagramTitle": "Human Female Reproductive System",
+    "diagramCaption": "Ovaries release eggs into the fallopian tubes (site of fertilisation); embryo implants inside the uterus.",
+    "definitions": [
+      {"term": "Implantation", "definition": "The attachment and embedding of the developing embryo into the thickened lining of the uterus."}
+    ],
+    "terminology": ["Ovary", "Oviduct", "Fallopian tube", "Uterus", "Cervix", "Vagina", "Implantation", "Oestrogen"],
+    "dailyExamples": [
+      "Doctors often monitor the fallopian tube during fertility evaluations because fertilisation occurs there."
+    ],
+    "examPoints": [
+      "State the exact site of: (a) egg production (ovary), (b) fertilisation (oviduct/fallopian tube), (c) embryo development (uterus)."
+    ],
+    "commonMistakes": [
+      "Saying fertilisation occurs in the uterus — it occurs in the OVIDUCT (Fallopian tube)."
+    ],
+    "questions": [
+      {
+        "id": "ch07_t07_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Where does fertilisation of egg by sperm take place in human females?",
+        "options": ["Uterus", "Ovary", "Oviduct (Fallopian tube)", "Vagina"],
+        "answer": "Oviduct (Fallopian tube)",
+        "explanation": "The zygote forms in the oviduct and then travels to the uterus to implant."
+      },
+      {
+        "id": "ch07_t07_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Where does the human embryo get implanted and grow?",
+        "options": ["Ovary", "Uterus", "Cervix", "Oviduct"],
+        "answer": "Uterus",
+        "explanation": "The uterine lining thickens every month with blood vessels to nourish an embryo."
+      },
+      {
+        "id": "ch07_t07_q3",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "The pair of organs that produce female germ cells (eggs) are the ________.",
+        "options": [],
+        "answer": "Ovaries",
+        "explanation": "Ovaries also secrete oestrogen."
+      },
+      {
+        "id": "ch07_t07_q4",
+        "type": "SHORT_ANSWER",
+        "difficulty": "Medium",
+        "prompt": "Name the three main sites for egg production, fertilisation, and embryo growth in humans.",
+        "options": [],
+        "answer": "Egg production: Ovary. Fertilisation: Oviduct (Fallopian tube). Embryo growth: Uterus.",
+        "explanation": "Knowing these exact locations is a frequent board exam question."
+      }
+    ]
+  },
+  {
+    "id": "ch07_t08",
+    "chapterId": "ch07",
+    "order": 8,
+    "title": "Placenta, Gestation & Menstruation",
+    "readingTime": "4 min",
+    "difficulty": "Medium",
+    "intro": "The placenta connects mother and developing baby for nourishment and waste removal; if no egg is fertilised, menstruation occurs.",
+    "notes": [
+      "Placenta: A special disc-like tissue embedded in the uterine wall connecting mother's blood with embryo's blood.",
+      "Placenta contains villi on the embryo's side and blood spaces on the mother's side → huge surface area for glucose & oxygen to pass TO the embryo, and wastes (CO₂, urea) to pass FROM the embryo.",
+      "Gestation period in humans is about 9 months (until childbirth).",
+      "Menstruation: If the egg is NOT fertilised, it lives for about 1 day. Since the thickened uterine lining is no longer needed, it slowly breaks down and leaves through the vagina as blood and mucus (lasts about 2–8 days every month)."
+    ],
+    "conceptExplanation": "The mother's blood and baby's blood do not mix directly; exchange happens across the thin placenta membrane. Every month the uterus prepares a soft, vascular cushion anticipating pregnancy—menstruation is simply the natural shedding of that unused lining.",
+    "diagramId": "female_reproductive",
+    "diagramTitle": "Nourishment via Placenta",
+    "diagramCaption": "Nutrients & O₂ flow mother → embryo; wastes & CO₂ flow embryo → mother through placenta.",
+    "definitions": [
+      {"term": "Placenta", "definition": "The specialized disc-like tissue inside the uterus that nourishes the developing embryo and removes its wastes."},
+      {"term": "Menstruation", "definition": "The monthly shedding of the thickened uterine lining along with blood and mucus when the egg is not fertilised."}
+    ],
+    "terminology": ["Placenta", "Villi", "Gestation", "Menstruation", "Uterine lining"],
+    "dailyExamples": [
+      "Healthy maternal nutrition is vital during pregnancy because glucose and oxygen pass directly through the placenta."
+    ],
+    "examPoints": [
+      "Explain the structure and role of the placenta in human embryo development.",
+      "Explain what happens if the egg is NOT fertilised."
+    ],
+    "commonMistakes": [
+      "Writing that the mother's and baby's blood mix directly — they only exchange materials across the placenta."
+    ],
+    "questions": [
+      {
+        "id": "ch07_t08_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "What is the role of the placenta during pregnancy?",
+        "options": ["Produces eggs", "Provides glucose and oxygen to the embryo and removes its wastes", "Prevents sperm entry", "Stores urine"],
+        "answer": "Provides glucose and oxygen to the embryo and removes its wastes",
+        "explanation": "The placenta acts as the lifeline between mother and developing foetus."
+      },
+      {
+        "id": "ch07_t08_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "What happens in the uterus if the released egg is NOT fertilised?",
+        "options": ["It turns into a placenta", "The thickened uterine lining breaks down and is shed as menstruation", "It remains for 9 months", "Another uterus forms"],
+        "answer": "The thickened uterine lining breaks down and is shed as menstruation",
+        "explanation": "Menstruation lasts roughly 2–8 days each month."
+      },
+      {
+        "id": "ch07_t08_q3",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "The development of a human child inside the mother's uterus takes approximately ________ months.",
+        "options": [],
+        "answer": "9",
+        "explanation": "This period is called gestation."
+      },
+      {
+        "id": "ch07_t08_q4",
+        "type": "SHORT_ANSWER",
+        "difficulty": "Medium",
+        "prompt": "How is the placenta structurally adapted for efficient exchange of substances?",
+        "options": [],
+        "answer": "It has villi on the embryo side surrounded by maternal blood spaces, providing a large surface area for diffusion of glucose, oxygen, and wastes.",
+        "explanation": "Large surface area speeds up exchange without mixing blood."
+      }
+    ]
+  },
+  {
+    "id": "ch07_t09",
+    "chapterId": "ch07",
+    "order": 9,
+    "title": "Reproductive Health & Contraception",
+    "readingTime": "4 min",
+    "difficulty": "Easy",
+    "intro": "Reproductive health includes protection against sexually transmitted diseases (STDs) and safe family planning through contraception.",
+    "notes": [
+      "Examples of STDs:\n• Bacterial: Gonorrhoea, Syphilis.\n• Viral: Warts, HIV-AIDS.",
+      "Contraceptive methods:\n1. Mechanical barrier: Condoms (also help prevent STDs!).\n2. Chemical/Hormonal: Oral contraceptive pills (alter hormonal balance so eggs are not released; may have side effects).\n3. Intra-Uterine Contraceptive Device (IUCD): Copper-T or loop placed in the uterus (prevents pregnancy; can irritate uterus).\n4. Surgical methods: Blocking vas deferens in males (vasectomy) or fallopian tube in females (tubectomy) — permanent and safe.",
+      "Female foeticide (illegal prenatal sex-selective abortion) disturbs the healthy male-female sex ratio in society."
+    ],
+    "conceptExplanation": "Among all contraceptive methods, ONLY mechanical barriers like condoms reduce the risk of transmitting STDs during sexual contact. Responsible family planning protects maternal health and promotes a balanced, healthy society.",
+    "diagramId": "none",
+    "diagramTitle": "Contraceptive Categories",
+    "diagramCaption": "Barrier (condoms), Hormonal (pills), IUCD (Copper-T), Surgical (vasectomy & tubectomy).",
+    "definitions": [
+      {"term": "Contraception", "definition": "Methods used to prevent unwanted pregnancy."},
+      {"term": "STDs", "definition": "Sexually Transmitted Diseases spread through sexual contact, such as gonorrhoea, syphilis, warts, and HIV-AIDS."}
+    ],
+    "terminology": ["STDs", "HIV-AIDS", "Barrier method", "Condom", "Oral pills", "Copper-T", "Vasectomy", "Tubectomy"],
+    "dailyExamples": [
+      "Prenatal sex determination is strictly banned by law in India to prevent female foeticide."
+    ],
+    "examPoints": [
+      "Classify bacterial vs viral STDs.",
+      "Explain why Copper-T cannot protect against STDs.",
+      "Name all four categories of contraception with examples."
+    ],
+    "commonMistakes": [
+      "Saying oral pills or Copper-T protect against HIV/AIDS — only barrier methods (condoms) reduce STD transmission."
+    ],
+    "questions": [
+      {
+        "id": "ch07_t09_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which of the following is a bacterial sexually transmitted disease?",
+        "options": ["HIV-AIDS", "Warts", "Syphilis", "Malaria"],
+        "answer": "Syphilis",
+        "explanation": "Gonorrhoea and syphilis are bacterial STDs; warts and HIV-AIDS are viral."
+      },
+      {
+        "id": "ch07_t09_q2",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "If a woman is using Copper-T, will it help protect her from sexually transmitted diseases?",
+        "options": ["Yes, completely", "Yes, against viral STDs only", "No, it only prevents pregnancy", "Yes, against bacterial STDs only"],
+        "answer": "No, it only prevents pregnancy",
+        "explanation": "Copper-T sits in the uterus and does not stop direct contact between body fluids."
+      },
+      {
+        "id": "ch07_t09_q3",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "Surgical blocking of the fallopian tubes in females is called ________.",
+        "options": [],
+        "answer": "Tubectomy",
+        "explanation": "Blocking the vas deferens in males is called vasectomy."
+      },
+      {
+        "id": "ch07_t09_q4",
+        "type": "SHORT_ANSWER",
+        "difficulty": "Easy",
+        "prompt": "Which contraceptive method helps prevent both pregnancy and STDs?",
+        "options": [],
+        "answer": "Mechanical barrier methods such as condoms.",
+        "explanation": "Condoms prevent both sperm entry and direct exchange of infectious fluids."
+      }
+    ]
+  }
+]

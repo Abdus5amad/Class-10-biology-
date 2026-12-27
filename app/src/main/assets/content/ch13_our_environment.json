@@ -1,0 +1,568 @@
+[
+  {
+    "id": "ch13_t01",
+    "chapterId": "ch13",
+    "order": 1,
+    "title": "Ecosystem & Its Components",
+    "readingTime": "4 min",
+    "difficulty": "Easy",
+    "intro": "An ecosystem is a self-sustaining unit formed by all living organisms interacting with their physical environment.",
+    "notes": [
+      "Two components:\n• Biotic (living): Plants, animals, microorganisms.\n• Abiotic (non-living): Temperature, rainfall, wind, soil, minerals, sunlight.",
+      "Natural ecosystems: Forests, ponds, lakes, grasslands.",
+      "Artificial (man-made) ecosystems: Gardens, crop fields, aquariums."
+    ],
+    "conceptExplanation": "A pond or forest stays balanced naturally because decomposers continuously recycle nutrients back into soil and water. An aquarium lacks enough natural decomposers and requires human cleaning and feeding to stay healthy.",
+    "diagramId": "none",
+    "diagramTitle": "Components of an Ecosystem",
+    "diagramCaption": "Biotic (living) + Abiotic (non-living) components interact continuously.",
+    "definitions": [
+      {"term": "Ecosystem", "definition": "All interacting living organisms in an area together with the non-living constituents of the environment."}
+    ],
+    "terminology": ["Ecosystem", "Biotic", "Abiotic", "Natural ecosystem", "Artificial ecosystem"],
+    "dailyExamples": [
+      "A home aquarium must be cleaned regularly because it lacks natural waste recycling."
+    ],
+    "examPoints": [
+      "Give 2 examples each of natural and artificial ecosystems.",
+      "Explain why we don't need to clean ponds or lakes like we clean aquariums."
+    ],
+    "commonMistakes": [
+      "Listing soil or sunlight as biotic — they are ABIOTIC (non-living)."
+    ],
+    "questions": [
+      {
+        "id": "ch13_t01_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which of the following is an artificial (man-made) ecosystem?",
+        "options": ["Forest", "Pond", "Aquarium", "Grassland"],
+        "answer": "Aquarium",
+        "explanation": "Aquariums, gardens, and crop fields are created and maintained by humans."
+      },
+      {
+        "id": "ch13_t01_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which of the following is an abiotic component of an ecosystem?",
+        "options": ["Bacteria", "Frog", "Temperature", "Grass"],
+        "answer": "Temperature",
+        "explanation": "Temperature, rainfall, soil, and sunlight are non-living factors."
+      },
+      {
+        "id": "ch13_t01_q3",
+        "type": "CONCEPTUAL",
+        "difficulty": "Medium",
+        "prompt": "Why do we not need to clean natural ponds or lakes, whereas aquariums need regular cleaning?",
+        "options": [],
+        "answer": "Natural ponds contain decomposers that break down dead matter and recycle nutrients; aquariums lack sufficient natural decomposers.",
+        "explanation": "Ponds are self-sustaining ecosystems."
+      },
+      {
+        "id": "ch13_t01_q4",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "Living organisms in an ecosystem form its ________ component.",
+        "options": [],
+        "answer": "Biotic",
+        "explanation": "Non-living factors form the abiotic component."
+      }
+    ]
+  },
+  {
+    "id": "ch13_t02",
+    "chapterId": "ch13",
+    "order": 2,
+    "title": "Producers, Consumers & Decomposers",
+    "readingTime": "4 min",
+    "difficulty": "Easy",
+    "intro": "Every living organism in an ecosystem plays one of three feeding roles: producer, consumer, or decomposer.",
+    "notes": [
+      "Producers (Autotrophs): Green plants and certain blue-green algae that make food using sunlight (photosynthesis).",
+      "Consumers (Heterotrophs): Depend directly or indirectly on producers. Categories: Herbivores, Carnivores, Omnivores, Parasites.",
+      "Decomposers (Bacteria & Fungi): Break down dead remains and wastes into simple inorganic substances that return to soil for plants to reuse."
+    ],
+    "conceptExplanation": "Decomposers act as nature's cleanup crew. Without them, dead bodies and organic waste would pile up everywhere, and soil would quickly run out of essential minerals like nitrogen and phosphorus.",
+    "diagramId": "food_chain_pyramid",
+    "diagramTitle": "Roles in an Ecosystem",
+    "diagramCaption": "Producers capture solar energy; consumers eat organisms; decomposers recycle dead matter back to soil.",
+    "definitions": [
+      {"term": "Decomposers", "definition": "Microorganisms (bacteria and fungi) that break down dead plants, animals, and wastes into simple inorganic nutrients."}
+    ],
+    "terminology": ["Producer", "Consumer", "Herbivore", "Carnivore", "Omnivore", "Decomposer"],
+    "dailyExamples": [
+      "Fallen autumn leaves disappear within weeks due to soil bacteria and fungi."
+    ],
+    "examPoints": [
+      "State two important roles of decomposers in an ecosystem."
+    ],
+    "commonMistakes": [
+      "Forgetting that blue-green algae are producers, not decomposers."
+    ],
+    "questions": [
+      {
+        "id": "ch13_t02_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which organisms break down complex dead organic matter into simple inorganic substances?",
+        "options": ["Producers", "Herbivores", "Decomposers", "Parasites"],
+        "answer": "Decomposers",
+        "explanation": "Bacteria and fungi recycle nutrients back into the ecosystem."
+      },
+      {
+        "id": "ch13_t02_q2",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "Green plants and blue-green algae are called ________ because they make their own food.",
+        "options": [],
+        "answer": "Producers",
+        "explanation": "They form the base of every food chain."
+      },
+      {
+        "id": "ch13_t02_q3",
+        "type": "SHORT_ANSWER",
+        "difficulty": "Medium",
+        "prompt": "What is the role of decomposers in an ecosystem?",
+        "options": [],
+        "answer": "1. Clean the environment by removing dead remains and waste. 2. Replenish soil nutrients so plants can reuse them.",
+        "explanation": "Without decomposers, nutrient cycling would halt."
+      },
+      {
+        "id": "ch13_t02_q4",
+        "type": "CONCEPTUAL",
+        "difficulty": "Easy",
+        "prompt": "What would happen to Earth if all decomposers were eliminated?",
+        "options": [],
+        "answer": "Dead bodies and garbage would pile up, and soil would lose essential nutrients needed by plants.",
+        "explanation": "Both cleanliness and plant growth depend on decomposers."
+      }
+    ]
+  },
+  {
+    "id": "ch13_t03",
+    "chapterId": "ch13",
+    "order": 3,
+    "title": "Food Chains & Trophic Levels",
+    "readingTime": "4 min",
+    "difficulty": "Easy",
+    "intro": "A food chain shows who eats whom—each feeding step represents a trophic level.",
+    "notes": [
+      "Trophic levels:\n• 1st Trophic Level: Producers (plants/grass).\n• 2nd Trophic Level: Primary consumers (herbivores — deer, grasshopper).\n• 3rd Trophic Level: Secondary consumers (small carnivores — frog).\n• 4th Trophic Level: Tertiary consumers (top carnivores — snake, eagle).",
+      "Example grassland chain: Grass → Grasshopper → Frog → Snake → Eagle.",
+      "Food chains generally have only 3 or 4 steps because very little usable energy remains after the 4th level."
+    ],
+    "conceptExplanation": "Every transfer of food also transfers energy. Because most energy at each step is lost as heat and used in life processes (digestion, movement, growth), there simply isn't enough energy left to support a 5th or 6th trophic level.",
+    "diagramId": "food_chain_pyramid",
+    "diagramTitle": "Food Chain & Trophic Pyramid",
+    "diagramCaption": "Energy decreases sharply moving upward: Producers (10,000 J) → Herbivores (1,000 J) → Carnivores (100 J) → Top (10 J).",
+    "definitions": [
+      {"term": "Food Chain", "definition": "A linear sequence showing the flow of energy and food from producers to successive consumers."},
+      {"term": "Trophic Level", "definition": "Each step or feeding level in a food chain."}
+    ],
+    "terminology": ["Food chain", "Trophic level", "Primary consumer", "Secondary consumer", "Tertiary consumer"],
+    "dailyExamples": [
+      "Aquatic chain: Algae → Small insect larva → Small fish → Big fish."
+    ],
+    "examPoints": [
+      "Identify the trophic level of each organism in a given food chain.",
+      "Explain why food chains rarely exceed 4 trophic levels."
+    ],
+    "commonMistakes": [
+      "Counting herbivores as the 1st trophic level — PRODUCERS are always the 1st trophic level!"
+    ],
+    "questions": [
+      {
+        "id": "ch13_t03_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "In the food chain Grass → Deer → Lion, which organism occupies the second trophic level?",
+        "options": ["Grass", "Deer", "Lion", "Decomposers"],
+        "answer": "Deer",
+        "explanation": "Producers (grass) = 1st; primary consumer (deer) = 2nd; lion = 3rd."
+      },
+      {
+        "id": "ch13_t03_q2",
+        "type": "CONCEPTUAL",
+        "difficulty": "Medium",
+        "prompt": "Why do most food chains have only 3 or 4 trophic levels?",
+        "options": [],
+        "answer": "Because so much energy is lost as heat at each step that very little usable energy remains after the fourth level.",
+        "explanation": "Only about 10% moves to the next trophic level."
+      },
+      {
+        "id": "ch13_t03_q3",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "Green plants always occupy the ________ trophic level of a food chain.",
+        "options": [],
+        "answer": "First",
+        "explanation": "They capture solar energy directly."
+      },
+      {
+        "id": "ch13_t03_q4",
+        "type": "APPLICATION",
+        "difficulty": "Easy",
+        "prompt": "Construct a simple 4-step food chain operating in a pond.",
+        "options": [],
+        "answer": "Algae → Zooplankton → Small fish → Big fish (or heron).",
+        "explanation": "Starts with aquatic producers and climbs through consumers."
+      }
+    ]
+  },
+  {
+    "id": "ch13_t04",
+    "chapterId": "ch13",
+    "order": 4,
+    "title": "Energy Flow & the 10% Law",
+    "readingTime": "4 min",
+    "difficulty": "Medium",
+    "intro": "Energy flows in only one direction through an ecosystem, and only 10% passes from one trophic level to the next.",
+    "notes": [
+      "Green plants capture only about 1% of the sunlight energy falling on their leaves.",
+      "10% Law: At each trophic level, roughly 90% of energy is lost (as heat, digestion, movement, growth) and only 10% is available to the next level.",
+      "Flow of energy is ALWAYS UNIDIRECTIONAL: Sun → Producers → Herbivores → Carnivores. Energy never flows backward to the Sun or producers!"
+    ],
+    "conceptExplanation": "Example calculation: If Grass has 10,000 J of energy:\n• Grass (Producer): 10,000 J\n• Deer (Primary): 1,000 J (10%)\n• Tiger (Secondary): 100 J (10%)\nThis explains why producers are always largest in number and top carnivores are fewest.",
+    "diagramId": "food_chain_pyramid",
+    "diagramTitle": "10% Energy Transfer Law",
+    "diagramCaption": "90% lost as heat/life work at every step; only 10% passes upward unidirectionally.",
+    "definitions": [
+      {"term": "10% Law", "definition": "Only about 10% of the energy entering a trophic level is transferred to the next higher trophic level."}
+    ],
+    "terminology": ["10% Law", "Unidirectional flow", "1% solar capture", "Energy pyramid"],
+    "dailyExamples": [
+      "A vegetarian diet sits at the 2nd trophic level and receives far more available energy than eating meat from higher levels."
+    ],
+    "examPoints": [
+      "Solve 10% law numericals cleanly (multiply/divide by 10 per step).",
+      "State the percentage of sunlight captured by green plants (1%)."
+    ],
+    "commonMistakes": [
+      "Using 10% instead of 1% for sunlight captured by green plants!"
+    ],
+    "questions": [
+      {
+        "id": "ch13_t04_q1",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "If 20,000 J of energy is available to producers (plants), how much energy will be available to secondary consumers?",
+        "options": ["2,000 J", "200 J", "20 J", "2 J"],
+        "answer": "200 J",
+        "explanation": "Producers (20,000 J) → Primary (2,000 J) → Secondary (200 J)."
+      },
+      {
+        "id": "ch13_t04_q2",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "Approximately what percentage of sunlight energy falling on leaves is captured by green plants?",
+        "options": ["1%", "10%", "50%", "90%"],
+        "answer": "1%",
+        "explanation": "Plants capture ~1% of solar energy; then 10% transfers between trophic levels."
+      },
+      {
+        "id": "ch13_t04_q3",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "The flow of energy in a food chain is always ________.",
+        "options": [],
+        "answer": "Unidirectional",
+        "explanation": "Energy captured by autotrophs does not revert back to solar input."
+      },
+      {
+        "id": "ch13_t04_q4",
+        "type": "APPLICATION",
+        "difficulty": "Medium",
+        "prompt": "In the chain Grass → Goat → Lion, if the Lion has 50 J of energy, how much energy was available at the Grass level?",
+        "options": [],
+        "answer": "5,000 J (Goat = 500 J, Grass = 5,000 J).",
+        "explanation": "Moving backward up two levels means multiplying by 10 twice (×100)."
+      }
+    ]
+  },
+  {
+    "id": "ch13_t05",
+    "chapterId": "ch13",
+    "order": 5,
+    "title": "Food Webs & Biological Magnification",
+    "readingTime": "4 min",
+    "difficulty": "Medium",
+    "intro": "Interconnected food chains form a food web, while harmful non-biodegradable chemicals concentrate dangerously at higher trophic levels.",
+    "notes": [
+      "Food web: A network of interconnected food chains (each organism is eaten by several others).",
+      "Harmful pesticides/chemicals (like DDT) sprayed on crops are NOT degradable.",
+      "Biological magnification (biomagnification): Progressive increase in concentration of toxic chemicals at each successive trophic level.",
+      "Because humans occupy the TOP trophic level in many food chains, maximum concentration of harmful chemicals accumulates in HUMAN bodies!"
+    ],
+    "conceptExplanation": "Unlike energy (which shrinks 10× per step), non-biodegradable pesticides get stored in body tissues instead of being excreted. Each predator eats many contaminated prey, steadily multiplying the toxin concentration up the chain.",
+    "diagramId": "food_chain_pyramid",
+    "diagramTitle": "Biological Magnification",
+    "diagramCaption": "Energy decreases moving up (10% law), while toxic pesticides like DDT multiply moving up!",
+    "definitions": [
+      {"term": "Food Web", "definition": "A complex network of interconnected food chains operating in an ecosystem."},
+      {"term": "Biological Magnification", "definition": "The progressive accumulation of non-biodegradable toxic chemicals at each successive trophic level."}
+    ],
+    "terminology": ["Food web", "Biological magnification", "Biomagnification", "Pesticides", "DDT"],
+    "dailyExamples": [
+      "Washing fruits and vegetables reduces surface pesticide residue, though absorbed systemic chemicals cannot be washed away completely."
+    ],
+    "examPoints": [
+      "Explain why maximum concentration of pesticides is found in human beings."
+    ],
+    "commonMistakes": [
+      "Thinking toxins decrease moving up the food chain like energy — they INCREASE!"
+    ],
+    "questions": [
+      {
+        "id": "ch13_t05_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which trophic level suffers the maximum biological magnification of harmful pesticides?",
+        "options": ["Producers", "Herbivores", "Top carnivores (including humans)", "Decomposers"],
+        "answer": "Top carnivores (including humans)",
+        "explanation": "Non-biodegradable chemicals accumulate most at the highest trophic level."
+      },
+      {
+        "id": "ch13_t05_q2",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "A network of interconnected food chains is called a ________.",
+        "options": [],
+        "answer": "Food web",
+        "explanation": "Food webs give ecosystems greater stability."
+      },
+      {
+        "id": "ch13_t05_q3",
+        "type": "SHORT_ANSWER",
+        "difficulty": "Medium",
+        "prompt": "Define biological magnification.",
+        "options": [],
+        "answer": "The progressive increase in concentration of harmful non-biodegradable chemicals at each higher trophic level in a food chain.",
+        "explanation": "Common examples include pesticides like DDT."
+      },
+      {
+        "id": "ch13_t05_q4",
+        "type": "CONCEPTUAL",
+        "difficulty": "Medium",
+        "prompt": "Can washing vegetables completely remove all pesticides accumulated through biological magnification?",
+        "options": [],
+        "answer": "No, because some chemicals are absorbed internally into plant tissues through soil and water.",
+        "explanation": "Washing only removes surface residues."
+      }
+    ]
+  },
+  {
+    "id": "ch13_t06",
+    "chapterId": "ch13",
+    "order": 6,
+    "title": "Ozone Layer & Its Depletion",
+    "readingTime": "4 min",
+    "difficulty": "Easy",
+    "intro": "High in the stratosphere, a thin shield of ozone (O₃) protects all life on Earth from deadly ultraviolet (UV) radiation.",
+    "notes": [
+      "Formation of ozone:\nO₂ —(UV radiation)→ O + O (splits oxygen molecule)\nO + O₂ → O₃ (ozone).",
+      "Role: Absorbs harmful ultraviolet (UV) radiation from the Sun (which otherwise causes skin cancer, cataracts, and damages crops).",
+      "At ground level, ozone is a deadly poison; at higher atmospheric levels (stratosphere), it is essential protection.",
+      "Cause of depletion: Synthetic chemicals called CFCs (Chlorofluorocarbons), formerly used in refrigerators, ACs, and fire extinguishers.",
+      "International action: In 1987, UNEP forged the Montreal Protocol freezing CFC production at 1986 levels."
+    ],
+    "conceptExplanation": "The ozone hole does not mean a literal hole in the sky—it refers to a drastic thinning of the ozone layer over Antarctica caused by CFCs breaking apart O₃ molecules faster than natural UV formation can replace them.",
+    "diagramId": "ozone_layer",
+    "diagramTitle": "Ozone Layer Protection & Depletion",
+    "diagramCaption": "O₃ shields Earth from UV rays; CFCs break down ozone molecules, letting harmful UV reach the surface.",
+    "definitions": [
+      {"term": "Ozone (O₃)", "definition": "A molecule formed by three oxygen atoms that shields Earth from harmful UV radiation in the upper atmosphere."},
+      {"term": "CFCs", "definition": "Chlorofluorocarbons — man-made chemicals used in refrigerants that deplete the stratospheric ozone layer."}
+    ],
+    "terminology": ["Ozone", "O₃", "UV radiation", "CFCs", "Stratosphere", "Skin cancer", "UNEP", "1987"],
+    "dailyExamples": [
+      "Modern refrigerators now use CFC-free refrigerants to protect the ozone shield."
+    ],
+    "examPoints": [
+      "Write the two chemical equations showing ozone formation.",
+      "State the harmful effects of UV rays (skin cancer).",
+      "Name the main culprit chemical (CFCs) and the 1987 UNEP agreement."
+    ],
+    "commonMistakes": [
+      "Writing O₂ for ozone instead of O₃!"
+    ],
+    "questions": [
+      {
+        "id": "ch13_t06_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which synthetic chemicals are mainly responsible for depleting the ozone layer?",
+        "options": ["CO₂", "CFCs (Chlorofluorocarbons)", "Nitrogen", "Methane"],
+        "answer": "CFCs (Chlorofluorocarbons)",
+        "explanation": "CFCs were widely used in refrigerants and fire extinguishers."
+      },
+      {
+        "id": "ch13_t06_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Harmful UV rays reaching Earth's surface can cause:",
+        "options": ["Goitre", "Skin cancer", "Diabetes", "Malaria"],
+        "answer": "Skin cancer",
+        "explanation": "UV radiation damages DNA in skin cells."
+      },
+      {
+        "id": "ch13_t06_q3",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "Ozone is a molecule made up of ________ oxygen atoms.",
+        "options": [],
+        "answer": "Three (O₃)",
+        "explanation": "Free oxygen atom (O) combines with O₂ to form O₃."
+      },
+      {
+        "id": "ch13_t06_q4",
+        "type": "SHORT_ANSWER",
+        "difficulty": "Medium",
+        "prompt": "How is ozone formed in the upper atmosphere?",
+        "options": [],
+        "answer": "Higher energy UV radiation splits O₂ into free oxygen atoms (O + O), which then combine with molecular oxygen (O + O₂ → O₃).",
+        "explanation": "Ozone protects Earth by absorbing harmful UV radiation."
+      }
+    ]
+  },
+  {
+    "id": "ch13_t07",
+    "chapterId": "ch13",
+    "order": 7,
+    "title": "Biodegradable vs Non-biodegradable Waste",
+    "readingTime": "3 min",
+    "difficulty": "Easy",
+    "intro": "Enzymes produced by microbes can break down natural materials—but cannot break down synthetic plastics.",
+    "notes": [
+      "Biodegradable wastes: Broken down naturally by biological processes (enzymes of bacteria/fungi). Examples: fruit peels, paper, cotton, wood, wool.",
+      "Non-biodegradable wastes: Cannot be broken down by microbes; persist in the environment for hundreds of years. Examples: plastic bags, glass, metals, synthetic fibres, DDT.",
+      "Enzymes are SPECIFIC in their action—just as we cannot digest coal, bacteria lack enzymes to digest plastic."
+    ],
+    "conceptExplanation": "Because modern lifestyle relies heavily on disposable packaging and plastics, huge volumes of non-biodegradable waste accumulate in landfills, rivers, and oceans—harming wildlife and blocking drainage.",
+    "diagramId": "none",
+    "diagramTitle": "Waste Classification",
+    "diagramCaption": "Biodegradable (broken down by microbes) vs Non-biodegradable (persist for centuries).",
+    "definitions": [
+      {"term": "Biodegradable", "definition": "Substances that can be broken down into simpler harmless forms by biological processes (decomposers)."},
+      {"term": "Non-biodegradable", "definition": "Substances that cannot be decomposed by microbes and persist in the environment for a long time."}
+    ],
+    "terminology": ["Biodegradable", "Non-biodegradable", "Enzymes", "Plastic", "Pollution"],
+    "dailyExamples": [
+      "Separating wet kitchen waste (green bin) from dry plastic waste (blue bin) helps recycling."
+    ],
+    "examPoints": [
+      "Explain why some substances are biodegradable and others are not (enzyme specificity)."
+    ],
+    "commonMistakes": [
+      "Assuming paper or cotton is non-biodegradable — both come from plants and are biodegradable."
+    ],
+    "questions": [
+      {
+        "id": "ch13_t07_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which of the following groups contains ONLY biodegradable items?",
+        "options": ["Grass, flowers, and leather", "Glass, plastic, and grass", "Fruit peels, cake, and plastic", "Wood, iron nails, and paper"],
+        "answer": "Grass, flowers, and leather",
+        "explanation": "All three are natural organic materials decomposable by microbes."
+      },
+      {
+        "id": "ch13_t07_q2",
+        "type": "CONCEPTUAL",
+        "difficulty": "Medium",
+        "prompt": "Why are some substances biodegradable while others are non-biodegradable?",
+        "options": [],
+        "answer": "Because enzymes produced by decomposers are specific; they can break down natural materials but cannot break down man-made plastics.",
+        "explanation": "Enzyme specificity determines whether microbes can digest a material."
+      },
+      {
+        "id": "ch13_t07_q3",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "Substances that persist in the environment and cannot be broken down by microbes are called ________.",
+        "options": [],
+        "answer": "Non-biodegradable",
+        "explanation": "Examples include plastic, glass, and DDT."
+      },
+      {
+        "id": "ch13_t07_q4",
+        "type": "SHORT_ANSWER",
+        "difficulty": "Easy",
+        "prompt": "List two harmful effects of non-biodegradable waste.",
+        "options": [],
+        "answer": "1. Clogs drains and pollutes soil and water. 2. Harms animals if ingested and enters food chains (biomagnification).",
+        "explanation": "Proper disposal and reduction are essential."
+      }
+    ]
+  },
+  {
+    "id": "ch13_t08",
+    "chapterId": "ch13",
+    "order": 8,
+    "title": "Waste Management & Eco-friendly Habits",
+    "readingTime": "3 min",
+    "difficulty": "Easy",
+    "intro": "Smart everyday choices—segregation, composting, recycling, and reusing—drastically shrink our environmental footprint.",
+    "notes": [
+      "Follow the 3 R's: Reduce, Reuse, Recycle.",
+      "Waste segregation at source: Biodegradable (green bin → compost) vs Non-biodegradable (blue bin → recycle).",
+      "Replace disposable plastic cups/bags with reusable cloth bags, steel bottles, or biodegradable paper/kulhad alternatives (note: making clay kulhads on huge scale strips fertile topsoil!).",
+      "Treat sewage and industrial effluents before releasing into rivers."
+    ],
+    "conceptExplanation": "Even well-meaning alternatives must be evaluated thoughtfully—for example, switching from plastic cups to disposable paper cups is better because paper is biodegradable, whereas clay kulhads made from fertile topsoil can harm farmland if manufactured at massive scale.",
+    "diagramId": "none",
+    "diagramTitle": "Smart Waste Management",
+    "diagramCaption": "Segregate → Compost wet waste → Recycle dry waste → Reduce single-use plastics.",
+    "definitions": [
+      {"term": "Composting", "definition": "Converting biodegradable organic waste into nutrient-rich natural manure using microorganisms."}
+    ],
+    "terminology": ["Reduce", "Reuse", "Recycle", "Segregation", "Composting"],
+    "dailyExamples": [
+      "Carrying a cloth shopping bag prevents hundreds of plastic bags from reaching landfills each year."
+    ],
+    "examPoints": [
+      "List two practical ways to reduce the problem of waste disposal.",
+      "Compare disposable plastic cups vs paper cups vs kulhads."
+    ],
+    "commonMistakes": [
+      "Thinking burning plastic is eco-friendly — it releases toxic air pollutants!"
+    ],
+    "questions": [
+      {
+        "id": "ch13_t08_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which of the following is the best eco-friendly habit for grocery shopping?",
+        "options": ["Using single-use plastic bags", "Carrying reusable cloth bags", "Burning used bags", "Throwing bags in drains"],
+        "answer": "Carrying reusable cloth bags",
+        "explanation": "Reusing cloth bags cuts plastic waste dramatically."
+      },
+      {
+        "id": "ch13_t08_q2",
+        "type": "CONCEPTUAL",
+        "difficulty": "Medium",
+        "prompt": "Why were clay kulhads discouraged on a massive scale in Indian railways despite being biodegradable?",
+        "options": ["They melt in hot tea", "Making millions of kulhads removes valuable fertile topsoil", "They are non-biodegradable", "They release CFCs"],
+        "answer": "Making millions of kulhads removes valuable fertile topsoil",
+        "explanation": "Disposable paper cups replaced them as a better balance."
+      },
+      {
+        "id": "ch13_t08_q3",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "Converting kitchen vegetable peels into natural manure using microbes is called ________.",
+        "options": [],
+        "answer": "Composting",
+        "explanation": "Composting recycles biodegradable nutrients back to soil."
+      },
+      {
+        "id": "ch13_t08_q4",
+        "type": "SHORT_ANSWER",
+        "difficulty": "Easy",
+        "prompt": "Give two simple practices you can follow to help reduce waste disposal problems.",
+        "options": [],
+        "answer": "1. Separate biodegradable and non-biodegradable waste into separate bins. 2. Compost wet waste and recycle/reuse dry items.",
+        "explanation": "Small daily habits prevent large environmental damage."
+      }
+    ]
+  }
+]

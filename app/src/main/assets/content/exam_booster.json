@@ -1,0 +1,172 @@
+{
+  "differences": [
+    {
+      "id": "diff1",
+      "chapterId": "ch05",
+      "title": "Aerobic vs Anaerobic Respiration",
+      "leftHeader": "Aerobic Respiration",
+      "rightHeader": "Anaerobic Respiration",
+      "rows": [
+        ["Requires O₂ (presence of oxygen)", "Occurs in absence or lack of O₂"],
+        ["Takes place in cytoplasm + mitochondria", "Takes place only in cytoplasm"],
+        ["Complete breakdown of glucose → CO₂ + H₂O", "Incomplete breakdown → ethanol+CO₂ or lactic acid"],
+        ["Produces large energy (~38 ATP)", "Produces small energy (2 ATP)"]
+      ]
+    },
+    {
+      "id": "diff2",
+      "chapterId": "ch05",
+      "title": "Arteries vs Veins",
+      "leftHeader": "Arteries",
+      "rightHeader": "Veins",
+      "rows": [
+        ["Carry blood AWAY from the heart", "Carry blood TOWARD the heart"],
+        ["Thick, elastic muscular walls", "Thinner walls"],
+        ["Blood flows under high pressure", "Blood flows under low pressure"],
+        ["Usually lack valves", "Have valves to prevent backflow"]
+      ]
+    },
+    {
+      "id": "diff3",
+      "chapterId": "ch05",
+      "title": "Xylem vs Phloem",
+      "leftHeader": "Xylem",
+      "rightHeader": "Phloem",
+      "rows": [
+        ["Transports water & minerals", "Transports soluble food (sucrose)"],
+        ["Unidirectional (roots → leaves)", "Bidirectional (up & down)"],
+        ["Driven by physical forces (transpiration pull)", "Requires energy from ATP"],
+        ["Mostly dead cells (vessels/tracheids)", "Mostly living cells (sieve tubes)"]
+      ]
+    },
+    {
+      "id": "diff4",
+      "chapterId": "ch06",
+      "title": "Reflex Action vs Walking",
+      "leftHeader": "Reflex Action",
+      "rightHeader": "Walking",
+      "rows": [
+        ["Involuntary, automatic response", "Voluntary, conscious action"],
+        ["Primarily controlled by spinal cord", "Controlled by brain (cerebrum + cerebellum)"],
+        ["Extremely fast protective response", "Slower, deliberate movement"]
+      ]
+    },
+    {
+      "id": "diff5",
+      "chapterId": "ch07",
+      "title": "Self-pollination vs Cross-pollination",
+      "leftHeader": "Self-pollination",
+      "rightHeader": "Cross-pollination",
+      "rows": [
+        ["Pollen transfers within the same flower", "Pollen transfers between different flowers"],
+        ["Less genetic variation", "Greater genetic variation"],
+        ["No external agent required", "Needs wind, water, or insects"]
+      ]
+    },
+    {
+      "id": "diff6",
+      "chapterId": "ch08",
+      "title": "Inherited vs Acquired Traits",
+      "leftHeader": "Inherited Traits",
+      "rightHeader": "Acquired Traits",
+      "rows": [
+        ["Passed from parents to offspring", "Developed during one's lifetime"],
+        ["Involve DNA of germ cells", "Affect only somatic (non-reproductive) tissues"],
+        ["Example: Eye colour, blood group", "Example: Scar, swimming skill"]
+      ]
+    },
+    {
+      "id": "diff7",
+      "chapterId": "ch13",
+      "title": "Biodegradable vs Non-biodegradable",
+      "leftHeader": "Biodegradable",
+      "rightHeader": "Non-biodegradable",
+      "rows": [
+        ["Broken down by microbes/enzymes", "Cannot be broken down by microbes"],
+        ["Do not persist long in nature", "Persist for decades/centuries"],
+        ["Example: Paper, fruit peels, cotton", "Example: Plastic, glass, DDT"]
+      ]
+    }
+  ],
+  "definitions": [
+    {"term": "Photosynthesis", "chapter": "Ch 5", "definition": "Process by which green plants convert CO₂ and H₂O into glucose using sunlight and chlorophyll."},
+    {"term": "Peristalsis", "chapter": "Ch 5", "definition": "Wave-like muscular contractions of the alimentary canal that push food downward."},
+    {"term": "Emulsification", "chapter": "Ch 5", "definition": "Breaking of large fat globules into small droplets by bile salts."},
+    {"term": "Double Circulation", "chapter": "Ch 5", "definition": "Flow of blood through the heart twice during one complete body cycle."},
+    {"term": "Nephron", "chapter": "Ch 5", "definition": "Structural and functional filtration unit of the kidney."},
+    {"term": "Synapse", "chapter": "Ch 6", "definition": "Microscopic gap between two neurons where signals pass chemically."},
+    {"term": "Reflex Arc", "chapter": "Ch 6", "definition": "Neural pathway taken by an impulse during a reflex action."},
+    {"term": "Chemotropism", "chapter": "Ch 6", "definition": "Growth movement of a plant part toward a chemical stimulus (e.g. pollen tube to ovule)."},
+    {"term": "Vegetative Propagation", "chapter": "Ch 7", "definition": "Growing new plants from roots, stems, or leaves (e.g. Bryophyllum, potato)."},
+    {"term": "Placenta", "chapter": "Ch 7", "definition": "Disc-like tissue connecting embryo and mother's uterine wall for nutrient and waste exchange."},
+    {"term": "Genotype / Phenotype", "chapter": "Ch 8", "definition": "Genotype is genetic makeup (Tt); Phenotype is observable appearance (Tall)."},
+    {"term": "10% Law", "chapter": "Ch 13", "definition": "Only about 10% of energy transfers from one trophic level to the next."},
+    {"term": "Biological Magnification", "chapter": "Ch 13", "definition": "Progressive increase in concentration of harmful non-biodegradable chemicals at higher trophic levels."}
+  ],
+  "importantQuestions": [
+    {
+      "id": "iq1",
+      "chapter": "Ch 5: Life Processes",
+      "type": "Short Answer",
+      "tag": "Predicted Practice",
+      "question": "Why does the small intestine have millions of villi?",
+      "answer": "Villi are finger-like projections richly supplied with blood vessels. They massively increase the inner surface area of the small intestine, enabling fast and efficient absorption of digested nutrients into the bloodstream."
+    },
+    {
+      "id": "iq2",
+      "chapter": "Ch 5: Life Processes",
+      "type": "Long Answer",
+      "tag": "NCERT Core Concept",
+      "question": "Describe double circulation in human beings. Why is it necessary?",
+      "answer": "Blood passes through the heart twice during one complete cycle: (1) Pulmonary circulation: Right ventricle pumps deoxygenated blood to lungs; oxygenated blood returns to left atrium. (2) Systemic circulation: Left ventricle pumps oxygenated blood through aorta to body; deoxygenated blood returns to right atrium via vena cava. Separation prevents mixing of oxygenated and deoxygenated blood, ensuring high energy efficiency needed by warm-blooded mammals to maintain constant body temperature."
+    },
+    {
+      "id": "iq3",
+      "chapter": "Ch 6: Control and Coordination",
+      "type": "Short Answer",
+      "tag": "Predicted Practice",
+      "question": "Explain how auxin promotes phototropism in a plant shoot.",
+      "answer": "When light strikes a growing shoot from one side, auxin (synthesized at the shoot tip) diffuses toward the shady side. Higher auxin stimulates cells on the shady side to grow longer than cells on the illuminated side, causing the shoot to bend toward the light."
+    },
+    {
+      "id": "iq4",
+      "chapter": "Ch 6: Control and Coordination",
+      "type": "Short Answer",
+      "tag": "NCERT Core Concept",
+      "question": "Why is the use of iodised salt advisable?",
+      "answer": "Iodine is essential for the thyroid gland to synthesize thyroxin hormone, which regulates carbohydrate, protein, and fat metabolism for balanced growth. Iodine deficiency leads to goitre (swollen neck)."
+    },
+    {
+      "id": "iq5",
+      "chapter": "Ch 7: How do Organisms Reproduce?",
+      "type": "Long Answer",
+      "tag": "Predicted Practice",
+      "question": "What happens in a flower after pollination until fruit and seed formation?",
+      "answer": "1. A pollen grain lands on the stigma and grows a pollen tube through the style toward the ovule.\n2. The male germ cell moves down and fuses with the egg inside the ovule (fertilisation), forming a zygote.\n3. The zygote divides to form an embryo.\n4. The ovule develops a tough coat and becomes the seed.\n5. The ovary ripens and enlarges into the fruit; petals, sepals, and stamens generally fall off."
+    },
+    {
+      "id": "iq6",
+      "chapter": "Ch 8: Heredity",
+      "type": "Long Answer",
+      "tag": "NCERT Core Concept",
+      "question": "Explain with a cross how sex is determined in human beings.",
+      "answer": "Humans have 23 pairs of chromosomes (22 autosomes + 1 sex chromosome pair). Females are XX and produce only X-bearing eggs. Males are XY and produce 50% X-bearing sperms and 50% Y-bearing sperms. If an X sperm fertilises the egg → XX (Girl). If a Y sperm fertilises the egg → XY (Boy). Hence, the father's sperm determines the sex of the child with an equal 50% probability."
+    },
+    {
+      "id": "iq7",
+      "chapter": "Ch 13: Our Environment",
+      "type": "Short Answer",
+      "tag": "Predicted Practice",
+      "question": "Why is damage to the ozone layer a cause for concern? What steps are being taken to limit it?",
+      "answer": "The stratospheric ozone layer (O₃) absorbs harmful ultraviolet (UV) radiation from the Sun. Its depletion increases UV exposure, causing skin cancer, cataracts, and harm to crops and marine life. To limit damage, countries agreed under the 1987 UNEP Montreal Protocol to freeze and phase out CFC production and replace them with CFC-free refrigerants."
+    },
+    {
+      "id": "iq8",
+      "chapter": "Ch 13: Our Environment",
+      "type": "Short Answer",
+      "tag": "NCERT Core Concept",
+      "question": "Explain biological magnification with an example.",
+      "answer": "Non-biodegradable toxic chemicals such as DDT sprayed on crops enter soil and water, are absorbed by plants, and pass along the food chain. Because they cannot be broken down or excreted, their concentration multiplies at each higher trophic level. Humans, being top consumers, accumulate the highest concentration."
+    }
+  ]
+}

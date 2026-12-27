@@ -1,0 +1,585 @@
+[
+  {
+    "id": "ch06_t01",
+    "chapterId": "ch06",
+    "order": 1,
+    "title": "Nervous System & Structure of a Neuron",
+    "readingTime": "5 min",
+    "difficulty": "Medium",
+    "intro": "Neurons are specialized nerve cells that transmit rapid electrical and chemical signals across the body.",
+    "notes": [
+      "Receptors are specialized tips of nerve cells in sense organs: photoreceptors (eyes), phonoreceptors (ears), olfactory (nose), gustatory (tongue), thermoreceptors (skin).",
+      "Neuron parts: Dendrites → Cell body (Cyton) → Axon → Nerve endings (Axon terminals).",
+      "Direction of impulse: Dendrite picks up info → electrical impulse travels through cell body and axon → reaches nerve ending.",
+      "At the synapse (microscopic gap between two neurons), the electrical impulse triggers release of chemicals (neurotransmitters).",
+      "These chemicals cross the gap and start a fresh electrical impulse in the next neuron's dendrite."
+    ],
+    "conceptExplanation": "Control and coordination in animals relies on nervous and muscular tissues. Within a single neuron, signals move rapidly as electrical impulses. Between two neurons, however, there is a small gap called a synapse where electrical signals convert into chemical signals so transmission can occur reliably in one direction.",
+    "diagramId": "neuron",
+    "diagramTitle": "Structure of a Neuron",
+    "diagramCaption": "Impulse flows from dendrites → cell body → axon → nerve ending → synapse to next neuron.",
+    "definitions": [
+      {"term": "Neuron", "definition": "The structural and functional unit of the nervous system specialized to conduct nerve impulses."},
+      {"term": "Synapse", "definition": "The microscopic gap between the axon terminal of one neuron and the dendrite of the next neuron."}
+    ],
+    "terminology": ["Dendrite", "Cell body", "Axon", "Nerve ending", "Synapse", "Receptor", "Neurotransmitter"],
+    "dailyExamples": [
+      "You instantly detect the smell of freshly cooked food through olfactory receptors in your nose.",
+      "Touching an ice cube activates thermoreceptors in your skin."
+    ],
+    "examPoints": [
+      "Draw and label dendrite, cell body, nucleus, axon, and nerve ending.",
+      "Explain what happens at the synapse between two neurons.",
+      "Match each sense organ with its receptor type (gustatory = taste, olfactory = smell)."
+    ],
+    "commonMistakes": [
+      "Confusing olfactory (smell) and gustatory (taste) receptors.",
+      "Thinking electrical impulses jump directly across the synapse — they convert to chemical signals."
+    ],
+    "questions": [
+      {
+        "id": "ch06_t01_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "The microscopic gap between two neurons is called a:",
+        "options": ["Dendrite", "Synapse", "Axon", "Impulse"],
+        "answer": "Synapse",
+        "explanation": "Signals cross the synapse chemically before continuing as electrical impulses in the next neuron."
+      },
+      {
+        "id": "ch06_t01_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which receptors detect taste?",
+        "options": ["Olfactory receptors", "Photoreceptors", "Gustatory receptors", "Phonoreceptors"],
+        "answer": "Gustatory receptors",
+        "explanation": "Gustatory receptors are located on the tongue; olfactory receptors detect smell in the nose."
+      },
+      {
+        "id": "ch06_t01_q3",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "In a neuron, information is acquired at the tip of the ________.",
+        "options": [],
+        "answer": "Dendrite",
+        "explanation": "Dendrites receive stimuli and initiate the electrical impulse toward the cell body."
+      },
+      {
+        "id": "ch06_t01_q4",
+        "type": "SHORT_ANSWER",
+        "difficulty": "Medium",
+        "prompt": "What happens when an electrical impulse reaches the nerve ending (axon terminal)?",
+        "options": [],
+        "answer": "It triggers the release of chemical substances (neurotransmitters) that cross the synapse and generate a new electrical impulse in the next neuron's dendrite.",
+        "explanation": "This converts the signal from electrical to chemical and back to electrical."
+      }
+    ]
+  },
+  {
+    "id": "ch06_t02",
+    "chapterId": "ch06",
+    "order": 2,
+    "title": "Reflex Action & Reflex Arc",
+    "readingTime": "5 min",
+    "difficulty": "Medium",
+    "intro": "A reflex action is a sudden, automatic, protective response to a stimulus controlled primarily by the spinal cord.",
+    "notes": [
+      "Thinking in the brain takes time; in emergencies (like touching a hot pan), waiting to think could cause serious injury.",
+      "Reflex arc is the neural pathway taken by a nerve impulse during a reflex action.",
+      "Pathway: Stimulus → Receptor (skin) → Sensory neuron → Spinal cord (Relay neuron) → Motor neuron → Effector (muscle) → Response (pull hand back).",
+      "Although reflex arcs are formed in the spinal cord, information still travels up to the brain afterward so you become aware of the pain."
+    ],
+    "conceptExplanation": "Reflex arcs evolved because thinking is a complex process requiring networks of neurons in the brain. By routing emergency sensory input directly to motor output inside the spinal cord, animals respond instantaneously and avoid burns, cuts, or predators.",
+    "diagramId": "reflex_arc",
+    "diagramTitle": "Reflex Arc Pathway",
+    "diagramCaption": "Fast loop: Receptor → Sensory neuron → Spinal cord (relay neuron) → Motor neuron → Effector muscle.",
+    "definitions": [
+      {"term": "Reflex Action", "definition": "A quick, automatic, involuntary response to a stimulus without conscious thought."},
+      {"term": "Reflex Arc", "definition": "The shortest nerve pathway through which a reflex impulse travels from receptor to effector."}
+    ],
+    "terminology": ["Sensory neuron", "Relay neuron", "Motor neuron", "Spinal cord", "Effector", "Stimulus"],
+    "dailyExamples": [
+      "Pulling your hand away instantly after touching a hot iron.",
+      "Blinking your eyes when a dust particle suddenly flies near them."
+    ],
+    "examPoints": [
+      "Write the exact arrow sequence of a reflex arc.",
+      "Differentiate between a reflex action and walking (voluntary)."
+    ],
+    "commonMistakes": [
+      "Putting the motor neuron before the sensory neuron.",
+      "Saying the brain never receives the information — it gets notified right after the reflex occurs."
+    ],
+    "questions": [
+      {
+        "id": "ch06_t02_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which part of the central nervous system primarily controls reflex actions?",
+        "options": ["Cerebellum", "Spinal cord", "Cerebrum", "Pituitary gland"],
+        "answer": "Spinal cord",
+        "explanation": "Routing emergency signals through the spinal cord minimizes response time."
+      },
+      {
+        "id": "ch06_t02_q2",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "Which neuron carries signals from the spinal cord to the effector muscle?",
+        "options": ["Sensory neuron", "Motor neuron", "Relay neuron", "Olfactory neuron"],
+        "answer": "Motor neuron",
+        "explanation": "Sensory carries input to the CNS; relay connects inside spinal cord; motor carries commands to effectors."
+      },
+      {
+        "id": "ch06_t02_q3",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "In a reflex arc, the organ (like a muscle) that carries out the response is called the ________.",
+        "options": [],
+        "answer": "Effector",
+        "explanation": "Effector muscles contract to pull the body away from danger."
+      },
+      {
+        "id": "ch06_t02_q4",
+        "type": "CONCEPTUAL",
+        "difficulty": "Medium",
+        "prompt": "How is a reflex action different from walking?",
+        "options": [],
+        "answer": "Reflex action is involuntary, automatic, and controlled by the spinal cord; walking is voluntary and controlled by the brain.",
+        "explanation": "You consciously decide when to walk, whereas reflexes happen automatically for protection."
+      }
+    ]
+  },
+  {
+    "id": "ch06_t03",
+    "chapterId": "ch06",
+    "order": 3,
+    "title": "Human Brain",
+    "readingTime": "6 min",
+    "difficulty": "Medium",
+    "intro": "The human brain is the main coordinating centre of the body, divided into forebrain, midbrain, and hindbrain.",
+    "notes": [
+      "Forebrain (mainly Cerebrum): Main thinking part. Controls voluntary actions, intelligence, memory, reasoning, hearing, sight, smell, and sensation of hunger.",
+      "Midbrain: Controls certain involuntary actions (e.g., changes in pupil size and head reflexes to sight/sound).",
+      "Hindbrain has three parts:\n• Cerebellum: Precision of voluntary actions, posture, and body balance.\n• Medulla: Involuntary actions like blood pressure, salivation, and vomiting.\n• Pons: Relays signals and helps regulate respiration."
+    ],
+    "conceptExplanation": "Different areas of the cerebrum specialize in processing specific sensory inputs and sending commands to voluntary muscles. Meanwhile, life-sustaining involuntary tasks like heartbeat, blood pressure, and vomiting run automatically in the hindbrain (medulla) so you never have to remember to do them.",
+    "diagramId": "human_brain",
+    "diagramTitle": "Human Brain",
+    "diagramCaption": "Forebrain (thinking/senses), Midbrain (reflex relay), and Hindbrain (cerebellum, pons, medulla).",
+    "definitions": [
+      {"term": "Cerebrum", "definition": "The largest part of the forebrain responsible for thinking, memory, learning, and voluntary control."},
+      {"term": "Cerebellum", "definition": "The hindbrain region that maintains body posture, balance, and precision of voluntary movements."},
+      {"term": "Medulla", "definition": "The hindbrain stem controlling involuntary actions such as blood pressure, salivation, and vomiting."}
+    ],
+    "terminology": ["Forebrain", "Cerebrum", "Midbrain", "Hindbrain", "Cerebellum", "Pons", "Medulla"],
+    "dailyExamples": [
+      "Riding a bicycle in a straight line relies heavily on your cerebellum.",
+      "Salivating when you see tasty food is controlled by the medulla."
+    ],
+    "examPoints": [
+      "Know the exact functions of cerebrum, cerebellum, and medulla.",
+      "Be able to classify actions as voluntary (forebrain) or involuntary (medulla/midbrain)."
+    ],
+    "commonMistakes": [
+      "Mixing up cerebrum (thinking) and cerebellum (balance/posture)."
+    ],
+    "questions": [
+      {
+        "id": "ch06_t03_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which part of the brain controls posture and balance of the body?",
+        "options": ["Cerebrum", "Cerebellum", "Medulla", "Pons"],
+        "answer": "Cerebellum",
+        "explanation": "The cerebellum coordinates smooth, precise voluntary movements and balance."
+      },
+      {
+        "id": "ch06_t03_q2",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "Involuntary actions like blood pressure, salivation, and vomiting are controlled by the:",
+        "options": ["Cerebrum", "Cerebellum", "Medulla", "Spinal cord"],
+        "answer": "Medulla",
+        "explanation": "The medulla in the hindbrain regulates vital involuntary functions."
+      },
+      {
+        "id": "ch06_t03_q3",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "The main thinking part of the human brain is the ________.",
+        "options": [],
+        "answer": "Forebrain",
+        "explanation": "The forebrain (primarily the cerebrum) processes thought, memory, and sensory information."
+      },
+      {
+        "id": "ch06_t03_q4",
+        "type": "APPLICATION",
+        "difficulty": "Medium",
+        "prompt": "Which part of the brain is directly affected if a person loses the ability to pick up a pencil accurately or walk straight?",
+        "options": [],
+        "answer": "Cerebellum",
+        "explanation": "Precision of voluntary movement and balance are controlled by the cerebellum."
+      }
+    ]
+  },
+  {
+    "id": "ch06_t04",
+    "chapterId": "ch06",
+    "order": 4,
+    "title": "Protection of Nervous Tissue & Muscle Action",
+    "readingTime": "4 min",
+    "difficulty": "Easy",
+    "intro": "Delicate brain and spinal cord tissues are heavily shielded, while muscles convert nerve impulses into physical movement.",
+    "notes": [
+      "The brain sits inside a bony skull box called the cranium.",
+      "Inside the cranium, the brain is surrounded by fluid-filled membranes containing cerebrospinal fluid (CSF) that acts as a shock absorber.",
+      "The spinal cord is protected inside the bony vertebral column (backbone).",
+      "When a nerve impulse reaches a muscle cell, special proteins inside the muscle change both their shape and arrangement in response to the electrical signal.",
+      "This makes the muscle cell shorten (contract), pulling the attached bone to create movement."
+    ],
+    "conceptExplanation": "The nervous system collects information, processes it, and sends commands to effectors. Because muscles are the actual movers, their specialized contractile proteins rearrange themselves upon receiving electrical impulses from motor neurons, generating force.",
+    "diagramId": "none",
+    "diagramTitle": "Protection & Movement Chain",
+    "diagramCaption": "Cranium + CSF protect the brain; vertebral column protects the spinal cord; muscle proteins contract on nerve signal.",
+    "definitions": [
+      {"term": "Cranium", "definition": "The hard bony skull box that encloses and protects the human brain."},
+      {"term": "Cerebrospinal Fluid", "definition": "The shock-absorbing fluid surrounding the brain and spinal cord."}
+    ],
+    "terminology": ["Cranium", "Cerebrospinal fluid", "Vertebral column", "Muscle proteins", "Contraction"],
+    "dailyExamples": [
+      "A helmet acts like an extra artificial cranium to protect your brain during cycling."
+    ],
+    "examPoints": [
+      "State how the brain and spinal cord are physically protected.",
+      "Explain how nerve impulses cause muscle cells to move (change in shape and arrangement of proteins)."
+    ],
+    "commonMistakes": [
+      "Saying muscles push bones — muscles only PULL by contracting (shortening)."
+    ],
+    "questions": [
+      {
+        "id": "ch06_t04_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which bony structure protects the spinal cord?",
+        "options": ["Cranium", "Rib cage", "Vertebral column", "Pelvis"],
+        "answer": "Vertebral column",
+        "explanation": "The backbone (vertebral column) encloses the delicate spinal cord."
+      },
+      {
+        "id": "ch06_t04_q2",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "The fluid-filled balloon around the brain acts as a ________ absorber.",
+        "options": [],
+        "answer": "Shock",
+        "explanation": "Cerebrospinal fluid cushions the brain against mechanical impacts."
+      },
+      {
+        "id": "ch06_t04_q3",
+        "type": "SHORT_ANSWER",
+        "difficulty": "Medium",
+        "prompt": "How do animal muscle cells change shape in response to a nervous electrical impulse?",
+        "options": [],
+        "answer": "Special proteins inside muscle cells change both their shape and arrangement in the cell, making the muscle shorter.",
+        "explanation": "This protein rearrangement produces contraction."
+      },
+      {
+        "id": "ch06_t04_q4",
+        "type": "CONCEPTUAL",
+        "difficulty": "Easy",
+        "prompt": "What bony box encloses the human brain?",
+        "options": [],
+        "answer": "The cranium (skull).",
+        "explanation": "The hard cranium provides primary physical protection to the brain."
+      }
+    ]
+  },
+  {
+    "id": "ch06_t05",
+    "chapterId": "ch06",
+    "order": 5,
+    "title": "Coordination in Plants & Tropic Movements",
+    "readingTime": "5 min",
+    "difficulty": "Medium",
+    "intro": "Plants lack nerves and muscles, yet they respond to touch, light, gravity, water, and chemicals.",
+    "notes": [
+      "Two types of plant movements:\n1. Nastic (independent of growth): Fast, non-directional. Example: Touch-me-not (Mimosa pudica) leaves fold when touched due to change in water amount inside cells.",
+      "2. Tropic (dependent on growth): Slow, directional movements toward or away from a stimulus.",
+      "Types of tropism:\n• Phototropism (light): Shoots bend toward light (+); roots bend away (−).\n• Geotropism (gravity): Roots grow downward (+); shoots grow upward (−).\n• Hydrotropism (water): Roots grow toward water.\n• Chemotropism (chemicals): Pollen tube grows toward ovule.\n• Thigmotropism (touch): Tendrils coil around a support."
+    ],
+    "conceptExplanation": "In Mimosa pudica, electrical-chemical signals pass from cell to cell, causing water to move out of specialized cells at the leaf base so leaves droop immediately. In contrast, tropic movements rely on uneven cell growth controlled by plant hormones such as auxin.",
+    "diagramId": "none",
+    "diagramTitle": "Plant Tropic Movements",
+    "diagramCaption": "Positive phototropism (shoots→light), positive geotropism (roots→gravity), hydrotropism (roots→water).",
+    "definitions": [
+      {"term": "Tropism", "definition": "Directional growth movement of a plant part in response to an external stimulus."},
+      {"term": "Chemotropism", "definition": "Growth of a plant part in response to a chemical stimulus, such as pollen tube growth toward the ovule."}
+    ],
+    "terminology": ["Phototropism", "Geotropism", "Hydrotropism", "Chemotropism", "Thigmotropism", "Mimosa pudica"],
+    "dailyExamples": [
+      "A houseplant placed on a windowsill bends toward the sunlight.",
+      "Pea plant tendrils spiral around a wooden stick for support."
+    ],
+    "examPoints": [
+      "Distinguish between movement of sensitive plant leaves (non-growth) and movement of a shoot toward light (growth).",
+      "Give the standard NCERT example of chemotropism: growth of pollen tubes towards ovules."
+    ],
+    "commonMistakes": [
+      "Saying Mimosa leaf folding is caused by muscle contraction or growth."
+    ],
+    "questions": [
+      {
+        "id": "ch06_t05_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Growth of a pollen tube toward the ovule is an example of:",
+        "options": ["Phototropism", "Geotropism", "Chemotropism", "Hydrotropism"],
+        "answer": "Chemotropism",
+        "explanation": "Chemicals released by the ovule guide the pollen tube down the style."
+      },
+      {
+        "id": "ch06_t05_q2",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "Folding of Touch-me-not (Mimosa) leaves occurs due to:",
+        "options": ["Rapid growth", "Change in water content in cells", "Muscular tissue", "Gravity"],
+        "answer": "Change in water content in cells",
+        "explanation": "Loss of turgor pressure (water) makes the leaves droop rapidly."
+      },
+      {
+        "id": "ch06_t05_q3",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "Roots growing downward toward the Earth is an example of positive ________.",
+        "options": [],
+        "answer": "Geotropism",
+        "explanation": "Gravity pulls root growth downward (+ geotropism) while shoots grow upward (− geotropism)."
+      },
+      {
+        "id": "ch06_t05_q4",
+        "type": "SHORT_ANSWER",
+        "difficulty": "Medium",
+        "prompt": "How do tendrils of a pea plant coil around a support?",
+        "options": [],
+        "answer": "The side of the tendril touching the support grows slower while the opposite side has more auxin and grows faster, making it coil around.",
+        "explanation": "Unequal cell elongation causes bending around the object."
+      }
+    ]
+  },
+  {
+    "id": "ch06_t06",
+    "chapterId": "ch06",
+    "order": 6,
+    "title": "Plant Hormones (Phytohormones)",
+    "readingTime": "4 min",
+    "difficulty": "Easy",
+    "intro": "Plant hormones are chemical messengers synthesized at specific sites that diffuse to coordinate growth and development.",
+    "notes": [
+      "Auxin (synthesized at shoot tips): Promotes cell elongation. When light comes from one side, auxin diffuses to the shady side, making shady cells grow longer so the shoot bends toward light.",
+      "Gibberellins: Help in stem growth (elongation).",
+      "Cytokinins: Promote cell division; present in high concentration in rapidly dividing areas like fruits and seeds.",
+      "Abscisic Acid (ABA): Growth INHIBITOR. Causes wilting of leaves and dormancy."
+    ],
+    "conceptExplanation": "Because plants have no bloodstream, hormones diffuse across cells to coordinate responses to light, gravity, and seasons. Auxin explains both phototropism and tendril coiling, while abscisic acid helps plants survive stress by inhibiting growth.",
+    "diagramId": "none",
+    "diagramTitle": "Four Major Plant Hormones",
+    "diagramCaption": "Promoters: Auxin, Gibberellins, Cytokinins. Inhibitor: Abscisic Acid (ABA).",
+    "definitions": [
+      {"term": "Phytohormone", "definition": "Chemical substances produced naturally by plants to regulate growth and responses."}
+    ],
+    "terminology": ["Auxin", "Gibberellin", "Cytokinin", "Abscisic acid", "Cell elongation", "Wilting"],
+    "dailyExamples": [
+      "Removing the tip of a stem stops upward elongation and encourages side branches."
+    ],
+    "examPoints": [
+      "Explain auxin's exact role in bending a shoot toward sunlight.",
+      "Identify Abscisic Acid as the growth inhibitor."
+    ],
+    "commonMistakes": [
+      "Saying auxin moves toward the sunny side — it diffuses to the SHADY side!"
+    ],
+    "questions": [
+      {
+        "id": "ch06_t06_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which plant hormone inhibits growth and causes wilting of leaves?",
+        "options": ["Auxin", "Gibberellin", "Cytokinin", "Abscisic acid"],
+        "answer": "Abscisic acid",
+        "explanation": "ABA acts as a growth inhibitor in plants."
+      },
+      {
+        "id": "ch06_t06_q2",
+        "type": "MCQ",
+        "difficulty": "Medium",
+        "prompt": "When light shines on a shoot from one side, auxin accumulates on the:",
+        "options": ["Sunny side", "Shady side", "Root tip", "Leaf edge"],
+        "answer": "Shady side",
+        "explanation": "Higher auxin on the shady side makes those cells grow longer, bending the shoot toward the light."
+      },
+      {
+        "id": "ch06_t06_q3",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "________ promotes rapid cell division and is abundant in fruits and seeds.",
+        "options": [],
+        "answer": "Cytokinin",
+        "explanation": "Cytokinins stimulate cell division in active growth zones."
+      },
+      {
+        "id": "ch06_t06_q4",
+        "type": "SHORT_ANSWER",
+        "difficulty": "Easy",
+        "prompt": "State one function each of Auxin and Gibberellin.",
+        "options": [],
+        "answer": "Auxin promotes cell elongation at shoot tips; Gibberellin helps in the growth of the stem.",
+        "explanation": "Both are growth-promoting phytohormones."
+      }
+    ]
+  },
+  {
+    "id": "ch06_t07",
+    "chapterId": "ch06",
+    "order": 7,
+    "title": "Human Endocrine System & Hormones",
+    "readingTime": "6 min",
+    "difficulty": "Medium",
+    "intro": "Endocrine glands release chemical messengers called hormones directly into the bloodstream to coordinate slower, wide-reaching changes.",
+    "notes": [
+      "Adrenal gland → Adrenaline ('fight or flight' hormone): Increases heart rate, breathing rate, and blood flow to skeletal muscles during stress/fear.",
+      "Thyroid gland → Thyroxin: Regulates carbohydrate, protein, and fat metabolism for balanced growth. Needs iodine! Deficiency causes goitre (swollen neck).",
+      "Pituitary gland → Growth hormone: Regulates height/growth. Too little causes dwarfism; too much causes gigantism.",
+      "Pancreas → Insulin: Lowers blood sugar level. Deficiency causes diabetes.",
+      "Testes (male) → Testosterone; Ovaries (female) → Oestrogen: Drive puberty changes and reproduction."
+    ],
+    "conceptExplanation": "While electrical nerve impulses are fast, they only reach cells connected to nerve tissue. Hormones travel via the blood to every cell in the body, providing steady, long-lasting chemical coordination for growth, metabolism, stress response, and reproduction.",
+    "diagramId": "none",
+    "diagramTitle": "Major Endocrine Glands",
+    "diagramCaption": "Pituitary, Thyroid, Adrenal, Pancreas, Testes, and Ovaries release hormones directly into the blood.",
+    "definitions": [
+      {"term": "Hormone", "definition": "A chemical messenger secreted by an endocrine gland directly into the blood to act on target organs."},
+      {"term": "Goitre", "definition": "Swelling of the neck caused by deficiency of iodine needed to make thyroxin hormone."}
+    ],
+    "terminology": ["Adrenaline", "Thyroxin", "Iodine", "Goitre", "Insulin", "Diabetes", "Testosterone", "Oestrogen"],
+    "dailyExamples": [
+      "Iodised salt is promoted nationally to prevent goitre.",
+      "Your heart races right before an exam or sports race because of adrenaline."
+    ],
+    "examPoints": [
+      "Explain why iodised salt is important in our diet.",
+      "Describe the body's responses when adrenaline is secreted into the blood.",
+      "Explain why some diabetic patients are given insulin injections."
+    ],
+    "commonMistakes": [
+      "Confusing insulin (lowers blood sugar) with adrenaline (emergency stress hormone)."
+    ],
+    "questions": [
+      {
+        "id": "ch06_t07_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Which hormone requires iodine for its synthesis?",
+        "options": ["Insulin", "Adrenaline", "Thyroxin", "Testosterone"],
+        "answer": "Thyroxin",
+        "explanation": "Iodine is essential for the thyroid gland to make thyroxin."
+      },
+      {
+        "id": "ch06_t07_q2",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "Deficiency of which hormone causes diabetes?",
+        "options": ["Thyroxin", "Growth hormone", "Insulin", "Oestrogen"],
+        "answer": "Insulin",
+        "explanation": "Insulin from the pancreas regulates blood glucose levels."
+      },
+      {
+        "id": "ch06_t07_q3",
+        "type": "APPLICATION",
+        "difficulty": "Medium",
+        "prompt": "How does our body respond when adrenaline is secreted into the blood during fear or excitement?",
+        "options": [],
+        "answer": "Heartbeat and breathing rate increase, sending more oxygen and blood to skeletal muscles while reducing flow to the digestive system.",
+        "explanation": "This prepares the body to fight or run away quickly."
+      },
+      {
+        "id": "ch06_t07_q4",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "Deficiency of iodine in the diet causes a swollen neck disease called ________.",
+        "options": [],
+        "answer": "Goitre",
+        "explanation": "Goitre is prevented by consuming iodised salt."
+      }
+    ]
+  },
+  {
+    "id": "ch06_t08",
+    "chapterId": "ch06",
+    "order": 8,
+    "title": "Feedback Mechanism",
+    "readingTime": "3 min",
+    "difficulty": "Easy",
+    "intro": "Hormones must be released in exact quantities at the exact right time—controlled automatically by feedback mechanisms.",
+    "notes": [
+      "Too much or too little of any hormone harms the body.",
+      "Feedback mechanism regulates both the timing and the amount of hormone released.",
+      "Classic example: Blood sugar regulation by the pancreas.\n• If blood sugar rises → pancreas detects it → secretes MORE insulin → sugar level drops to normal.\n• If blood sugar falls → pancreas detects it → secretes LESS insulin."
+    ],
+    "conceptExplanation": "A feedback mechanism works like a thermostat in an air conditioner: when the room gets too warm, cooling turns on; once it reaches the target temperature, cooling turns off. Similarly, your pancreas continuously monitors blood glucose and adjusts insulin secretion to maintain balance.",
+    "diagramId": "none",
+    "diagramTitle": "Insulin Feedback Loop",
+    "diagramCaption": "High blood sugar → more insulin → sugar drops → pancreas reduces insulin.",
+    "definitions": [
+      {"term": "Feedback Mechanism", "definition": "The self-regulating control system that adjusts the timing and amount of hormone secreted according to body needs."}
+    ],
+    "terminology": ["Feedback mechanism", "Blood sugar", "Insulin", "Pancreas", "Regulation"],
+    "dailyExamples": [
+      "After eating a sweet dessert, your pancreas releases extra insulin to bring blood glucose back to normal."
+    ],
+    "examPoints": [
+      "Explain the feedback mechanism using the insulin and blood sugar example."
+    ],
+    "commonMistakes": [
+      "Saying the brain directly orders every drop of insulin — the pancreas itself senses blood glucose level."
+    ],
+    "questions": [
+      {
+        "id": "ch06_t08_q1",
+        "type": "MCQ",
+        "difficulty": "Easy",
+        "prompt": "What controls the timing and amount of hormone released in the human body?",
+        "options": ["Reflex arc", "Feedback mechanism", "Transpiration", "Peristalsis"],
+        "answer": "Feedback mechanism",
+        "explanation": "Feedback loops prevent excess or insufficient hormone levels."
+      },
+      {
+        "id": "ch06_t08_q2",
+        "type": "CONCEPTUAL",
+        "difficulty": "Medium",
+        "prompt": "What happens when the blood sugar level falls back to normal after a meal?",
+        "options": [],
+        "answer": "Insulin secretion by the pancreas is automatically reduced.",
+        "explanation": "This negative feedback prevents blood sugar from dropping dangerously low."
+      },
+      {
+        "id": "ch06_t08_q3",
+        "type": "FILL_BLANK",
+        "difficulty": "Easy",
+        "prompt": "The ________ detects a rise in blood sugar and responds by releasing more insulin.",
+        "options": [],
+        "answer": "Pancreas",
+        "explanation": "The pancreas acts as both a digestive gland and an endocrine gland."
+      },
+      {
+        "id": "ch06_t08_q4",
+        "type": "SHORT_ANSWER",
+        "difficulty": "Easy",
+        "prompt": "Why is a feedback mechanism necessary for hormone secretion?",
+        "options": [],
+        "answer": "Because hormones must be secreted in precise amounts; both excess and deficiency can cause disorders.",
+        "explanation": "Maintaining homeostasis requires dynamic regulation."
+      }
+    ]
+  }
+]

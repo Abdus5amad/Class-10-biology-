@@ -1,0 +1,161 @@
+package com.biosprint.app.ui.viewmodel
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import com.biosprint.app.BioSprintApplication
+import com.biosprint.app.data.model.Chapter
+import com.biosprint.app.data.model.ExamBoosterData
+import com.biosprint.app.data.model.Flashcard
+import com.biosprint.app.data.model.PracticeQuestion
+import com.biosprint.app.data.model.StudyStats
+import com.biosprint.app.data.model.TestResultRecord
+import com.biosprint.app.data.model.Topic
+import com.biosprint.app.data.model.UserSettings
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+data class ActiveQuizSession(
+    val title: String,
+    val questions: List<PracticeQuestion>,
+    val timedMinutes: Int = 0
+)
+
+class MainViewModel(application: Application) : AndroidViewModel(application) {
+    private val repository = (application as BioSprintApplication).repository
+
+    val chapters: List<Chapter> = repository.getChapters()
+    val allTopics: List<Topic> = repository.getAllTopics()
+    val allFlashcards: List<Flashcard> = repository.getFlashcards()
+    val allQuestions: List<PracticeQuestion> = repository.getAllQuestions()
+    val examBooster: ExamBoosterData = repository.getExamBooster()
+
+    private val _settings = MutableStateFlow(repository.getSettings())
+    val settings: StateFlow<UserSettings> = _settings.asStateFlow()
+
+    private val _stats = MutableStateFlow(repository.getStudyStats())
+    val stats: StateFlow<StudyStats> = _stats.asStateFlow()
+
+    private val _activeQuiz = MutableStateFlow<ActiveQuizSession?>(null)
+    val activeQuiz: StateFlow<ActiveQuizSession?> = _activeQuiz.asStateFlow()
+
+    private val _activeFlashcardDeck = MutableStateFlow<Pair<String, List<Flashcard>>?>(null)
+    val activeFlashcardDeck: StateFlow<Pair<String, List<Flashcard>>?> = _activeFlashcardDeck.asStateFlow()
+
+    fun getChapter(id: String): Chapter? = repository.getChapter(id)
+    fun getTopicsForChapter(chapterId: String): List<Topic> = repository.getTopicsForChapter(chapterId)
+    fun getTopic(id: String): Topic? = repository.getTopic(id)
+    fun getFlashcardsForChapter(chapterId: String): List<Flashcard> = repository.getFlashcardsForChapter(chapterId)
+
+    fun refreshStats() {
+        _stats.value = repository.getStudyStats()
+    }
+
+    fun updateSettings(newSettings: UserSettings) {
+        repository.saveSettings(newSettings)
+        _settings.value = newSettings
+    }
+
+    fun completeOnboarding(name: String, board: String, dailyGoalMinutes: Int) {
+        val updated = _settings.value.copy(
+            studentName = name.ifBlank { "Student" },
+            selectedBoard = board,
+            dailyGoalMinutes = dailyGoalMinutes,
+            onboardingCompleted = true
+        )
+        updateSettings(updated)
+    }
+
+    fun markTopicOpened(topicId: String) {
+        repository.markTopicOpened(topicId)
+        refreshStats()
+    }
+
+    fun toggleTopicCompleted(topicId: String) {
+        val current = _stats.value.completedTopicIds.contains(topicId)
+        repository.setTopicCompleted(topicId, !current)
+        refreshStats()
+    }
+
+    fun toggleTopicBookmarked(topicId: String) {
+        val current = _stats.value.bookmarkedTopicIds.contains(topicId)
+        repository.setTopicBookmarked(topicId, !current)
+        refreshStats()
+    }
+
+    fun recordQuestionAttempt(questionId: String, isCorrect: Boolean) {
+        repository.recordQuestionAttempt(questionId, isCorrect)
+        refreshStats()
+    }
+
+    fun toggleSavedQuestion(questionId: String) {
+        repository.toggleSavedQuestion(questionId)
+        refreshStats()
+    }
+
+    fun clearMistakeQuestion(questionId: String) {
+        repository.clearMistakeQuestion(questionId)
+        refreshStats()
+    }
+
+    fun updateFlashcardProgress(cardId: String, knowIt: Boolean) {
+        repository.updateFlashcardProgress(cardId, knowIt)
+        refreshStats()
+    }
+
+    fun toggleFlashcardBookmark(cardId: String) {
+        repository.toggleFlashcardBookmark(cardId)
+        refreshStats()
+    }
+
+    fun addStudySeconds(seconds: Long) {
+        repository.addStudySeconds(seconds)
+        refreshStats()
+    }
+
+    fun saveTestResult(result: TestResultRecord) {
+        repository.saveTestResult(result)
+        refreshStats()
+    }
+
+    fun startQuiz(title: String, questions: List<PracticeQuestion>, timedMinutes: Int = 0) {
+        _activeQuiz.value = ActiveQuizSession(title, questions, timedMinutes)
+    }
+
+    fun startChapterQuiz(chapterId: String, timedMinutes: Int = 10) {
+        val ch = getChapter(chapterId) ?: return
+        val qs = repository.getQuestionsForChapter(chapterId).filter { it.options.isNotEmpty() }.shuffled()
+        val chosen = if (qs.size > 12) qs.take(12) else qs
+        startQuiz("${ch.number}: ${ch.title}", chosen, timedMinutes)
+    }
+
+    fun startFullMockTest() {
+        val mcqs = allQuestions.filter { it.options.isNotEmpty() }.shuffled().take(20)
+        startQuiz("Full Syllabus Mock Test", mcqs, timedMinutes = 20)
+    }
+
+    fun startMistakeReviewQuiz() {
+        val ids = _stats.value.mistakeQuestionIds
+        val qs = allQuestions.filter { it.id in ids }
+        startQuiz("Mistake Notebook Review", qs, timedMinutes = 0)
+    }
+
+    fun startFlashcardDeck(title: String, cards: List<Flashcard>) {
+        _activeFlashcardDeck.value = title to cards
+    }
+
+    fun chapterCompletionProgress(chapterId: String): Float {
+        val topics = getTopicsForChapter(chapterId)
+        if (topics.isEmpty()) return 0f
+        val done = topics.count { it.id in _stats.value.completedTopicIds }
+        return done.toFloat() / topics.size.toFloat()
+    }
+
+    fun chapterCompletedCount(chapterId: String): Int =
+        getTopicsForChapter(chapterId).count { it.id in _stats.value.completedTopicIds }
+
+    fun resetAllProgress() {
+        repository.resetAllProgress()
+        refreshStats()
+    }
+}
