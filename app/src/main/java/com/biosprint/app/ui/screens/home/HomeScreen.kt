@@ -264,19 +264,14 @@ fun HomeScreen(
                         }
                     }
                 )
-                // Full Science Mock Test + AI Science Suite row
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    BioCard(modifier = Modifier.weight(1f), cornerRadius = 18.dp, onClick = onStartFullScienceMock) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Text("Science Mock Test", style = MaterialTheme.typography.titleSmall, color = t.textPrimary, maxLines = 1)
-                            Text("20 mixed MCQs · 25m", style = MaterialTheme.typography.labelSmall, color = t.textSecondary, maxLines = 1)
+                // Full Science Mock Test bar (AI Tutor now lives permanently in bottom nav)
+                BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 18.dp, onClick = onStartFullScienceMock) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Full Science Mock Test", style = MaterialTheme.typography.titleSmall, color = t.textPrimary, maxLines = 1)
+                            Text("Bio + Chem + Phys · 20 mixed MCQs · 25 min", style = MaterialTheme.typography.labelSmall, color = t.textSecondary, maxLines = 1)
                         }
-                    }
-                    BioCard(modifier = Modifier.weight(1f), cornerRadius = 18.dp, containerColor = t.accentTint, borderColor = t.accent.copy(alpha = 0.35f), onClick = onOpenAiSuite) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Text("AI Science Suite", style = MaterialTheme.typography.titleSmall, color = t.accentLink, maxLines = 1)
-                            Text("Tutor, Solver & Plan", style = MaterialTheme.typography.labelSmall, color = t.textSecondary, maxLines = 1)
-                        }
+                        Icon(Icons.Outlined.ChevronRight, null, tint = t.accent, modifier = Modifier.size(20.dp))
                     }
                 }
             }

@@ -15,11 +15,13 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material.icons.outlined.Style
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Person
@@ -98,6 +100,7 @@ private data class BottomNavItem(
 
 private val bottomNavItems = listOf(
     BottomNavItem(Routes.HOME, "Home", Icons.Outlined.Home, Icons.Rounded.Home),
+    BottomNavItem(Routes.AI_TUTOR, "AI Tutor", Icons.Outlined.AutoAwesome, Icons.Rounded.AutoAwesome),
     BottomNavItem(Routes.QUICK_NOTES, "Notes", Icons.Outlined.MenuBook, Icons.Rounded.MenuBook),
     BottomNavItem(Routes.FLASHCARDS, "Cards", Icons.Outlined.Style, Icons.Rounded.Style),
     BottomNavItem(Routes.PRACTICE, "Practice", Icons.Outlined.Quiz, Icons.Rounded.Quiz),
@@ -190,7 +193,11 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                 QuickNotesScreen(
                     viewModel = viewModel,
                     onOpenChapter = { navController.navigate(Routes.chapterDetail(it)) },
-                    onOpenTopic = { navController.navigate(Routes.topicDetail(it)) }
+                    onOpenTopic = { navController.navigate(Routes.topicDetail(it)) },
+                    onOpenChemistryChapter = { navController.navigate(Routes.chemistryChapter(it)) },
+                    onOpenChemistryTopic = { navController.navigate(Routes.chemistryTopic(it)) },
+                    onOpenPhysicsChapter = { navController.navigate(Routes.physicsChapter(it)) },
+                    onOpenPhysicsTopic = { navController.navigate(Routes.physicsTopic(it)) }
                 )
             }
 
@@ -268,7 +275,15 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                         viewModel.startMistakeReviewQuiz()
                         navController.navigate(Routes.QUIZ_PLAYER)
                     },
-                    onOpenExamBooster = { navController.navigate(Routes.EXAM_BOOSTER) }
+                    onOpenExamBooster = { navController.navigate(Routes.EXAM_BOOSTER) },
+                    onStartFullScienceMock = {
+                        viewModel.startFullScienceMockTest()
+                        navController.navigate(Routes.QUIZ_PLAYER)
+                    },
+                    onOpenChemBank = { navController.navigate(Routes.CHEMISTRY_BANK) },
+                    onOpenPhysBank = { navController.navigate(Routes.PHYSICS_BANK) },
+                    onOpenBioPyq = { navController.navigate(Routes.PYQ_BANK) },
+                    onOpenQuizPlayer = { navController.navigate(Routes.QUIZ_PLAYER) }
                 )
             }
 
@@ -520,7 +535,12 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                     }
                 )
             }
-            composable(Routes.AI_TUTOR) { AiTutorScreen(viewModel = viewModel, onBack = { navController.popBackStack() }) }
+            composable(Routes.AI_TUTOR) {
+                AiTutorScreen(
+                    viewModel = viewModel,
+                    onBack = { navigateTab(Routes.HOME) }
+                )
+            }
             composable(Routes.AI_SOLVER) { AiNumericalSolverScreen(onBack = { navController.popBackStack() }) }
             composable(Routes.AI_PLANNER) { AiStudyPlannerScreen(viewModel = viewModel, onBack = { navController.popBackStack() }) }
             composable(Routes.AI_EVALUATOR) { AiAnswerEvaluatorScreen(onBack = { navController.popBackStack() }) }
@@ -539,8 +559,8 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(64.dp)
-                        .padding(horizontal = 8.dp),
+                        .height(62.dp)
+                        .padding(horizontal = 4.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -553,6 +573,7 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                         )
                         val localizedLabel = when (item.route) {
                             Routes.HOME -> s.navHome
+                            Routes.AI_TUTOR -> "AI Tutor"
                             Routes.QUICK_NOTES -> s.navNotes
                             Routes.FLASHCARDS -> s.navCards
                             Routes.PRACTICE -> s.navPractice
@@ -571,13 +592,13 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                                 imageVector = if (selected) item.activeIcon else item.inactiveIcon,
                                 contentDescription = localizedLabel,
                                 tint = tint,
-                                modifier = Modifier.size(22.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                             Spacer(Modifier.height(3.dp))
                             Text(
                                 text = localizedLabel,
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    fontSize = 11.sp,
+                                    fontSize = 10.sp,
                                     letterSpacing = 0.sp
                                 ),
                                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,

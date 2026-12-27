@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,6 +51,7 @@ import com.biosprint.app.ui.components.BioBadge
 import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.EmptyStateCard
 import com.biosprint.app.ui.components.ProgressBarLine
+import com.biosprint.app.ui.components.SubjectSelector
 import com.biosprint.app.ui.components.chapterAccentPair
 import com.biosprint.app.ui.components.tactileClickable
 import com.biosprint.app.ui.theme.BioSprintTokens
@@ -60,253 +62,234 @@ import com.biosprint.app.ui.viewmodel.MainViewModel
 fun QuickNotesScreen(
     viewModel: MainViewModel,
     onOpenChapter: (String) -> Unit,
-    onOpenTopic: (String) -> Unit
+    onOpenTopic: (String) -> Unit,
+    onOpenChemistryChapter: (String) -> Unit,
+    onOpenChemistryTopic: (String) -> Unit,
+    onOpenPhysicsChapter: (String) -> Unit,
+    onOpenPhysicsTopic: (String) -> Unit
 ) {
+    val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
     val t = BioSprintTokens.colors
     var query by remember { mutableStateOf("") }
 
+    val subject = settings.selectedSubject.uppercase()
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    val matchingTopics = remember(query) {
-        if (query.isBlank()) emptyList()
-        else viewModel.allTopics.filter {
-            it.title.contains(query, ignoreCase = true) ||
-                it.intro.contains(query, ignoreCase = true) ||
-                it.terminology.any { term -> term.contains(query, ignoreCase = true) }
-        }
+    val chemAccent = if (t.isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
+    val chemBg = if (t.isDark) Color(0x1F38BDF8) else Color(0x1A0284C7)
+    val physAccent = if (t.isDark) Color(0xFF818CF8) else Color(0xFF4F46E5)
+    val physBg = if (t.isDark) Color(0x1F818CF8) else Color(0x1A4F46E5)
+
+    val subtitleText = when (subject) {
+        "CHEMISTRY" -> "Class 10 Chemistry · ${viewModel.chemistryRepository.chapters.size} Chapters · ${viewModel.chemistryRepository.topics.size} Topics"
+        "PHYSICS" -> "Class 10 Physics · ${viewModel.physicsRepository.chapters.size} Chapters · ${viewModel.physicsRepository.topics.size} Topics"
+        else -> "Class 10 Biology · ${viewModel.chapters.size} Chapters · ${viewModel.allTopics.size} Topics"
     }
 
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(t.canvas),
-        contentPadding = PaddingValues(
-            start = 20.dp,
-            end = 20.dp,
-            top = statusBarTop + 16.dp,
-            bottom = navBarBottom + 100.dp
-        ),
+        modifier = Modifier.fillMaxSize().background(t.canvas),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = statusBarTop + 16.dp, bottom = navBarBottom + 104.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
             Column {
-                Text(
-                    text = "Quick Notes",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = t.textPrimary
-                )
+                Text("Quick Notes", style = MaterialTheme.typography.headlineMedium, color = t.textPrimary)
                 Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "Class 10 · ${viewModel.chapters.size} Chapters · ${viewModel.allTopics.size} Topics",
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        fontFeatureSettings = TabularNumsFeature
-                    ),
-                    color = t.textSecondary
-                )
+                Text(subtitleText, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = TabularNumsFeature), color = t.textSecondary)
             }
+        }
+
+        // Shared Subject Selector
+        item {
+            SubjectSelector(
+                selectedSubject = subject,
+                onSelectSubject = {
+                    query = ""
+                    viewModel.updateSettings(settings.copy(selectedSubject = it))
+                }
+            )
         }
 
         // Single-line 48dp full-pill search bar
         item {
             val pillShape = RoundedCornerShape(999.dp)
+            val placeholder = when (subject) {
+                "CHEMISTRY" -> "Search equations, pH, metals..."
+                "PHYSICS" -> "Search mirror, lens, Ohm's law..."
+                else -> "Search topics, nephron, auxin..."
+            }
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .clip(pillShape)
-                    .background(t.card, pillShape)
-                    .border(BorderStroke(1.dp, t.border), pillShape)
-                    .padding(horizontal = 16.dp),
+                modifier = Modifier.fillMaxWidth().height(48.dp).clip(pillShape).background(t.card, pillShape).border(BorderStroke(1.dp, t.border), pillShape).padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.Search,
-                    contentDescription = null,
-                    tint = t.textTertiary,
-                    modifier = Modifier.size(20.dp)
-                )
+                Icon(Icons.Outlined.Search, null, tint = t.textTertiary, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    if (query.isEmpty()) {
-                        Text(
-                            text = "Search topics, nephron, auxin...",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = t.textTertiary,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    BasicTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = t.textPrimary),
-                        cursorBrush = SolidColor(t.accent),
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    if (query.isEmpty()) Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = t.textTertiary, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    BasicTextField(value = query, onValueChange = { query = it }, singleLine = true, textStyle = MaterialTheme.typography.bodyMedium.copy(color = t.textPrimary), cursorBrush = SolidColor(t.accent), modifier = Modifier.fillMaxWidth())
                 }
                 if (query.isNotEmpty()) {
                     Spacer(Modifier.width(8.dp))
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = "Clear search",
-                        tint = t.textSecondary,
-                        modifier = Modifier
-                            .size(18.dp)
-                            .tactileClickable { query = "" }
-                    )
+                    Icon(Icons.Rounded.Close, "Clear", tint = t.textSecondary, modifier = Modifier.size(18.dp).tactileClickable { query = "" })
                 }
             }
         }
 
-        if (query.isNotBlank()) {
-            if (matchingTopics.isEmpty()) {
-                item {
-                    EmptyStateCard(
-                        icon = Icons.Outlined.SearchOff,
-                        title = "No matching topics",
-                        message = "Try searching another keyword like photosynthesis, heart, or Mendel."
-                    )
-                }
-            } else {
-                items(matchingTopics, key = { it.id }) { topic ->
-                    val completed = topic.id in stats.completedTopicIds
-                    BioCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        cornerRadius = 20.dp,
-                        onClick = { onOpenTopic(topic.id) }
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(t.accentTint),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = if (completed) Icons.Outlined.CheckCircle else Icons.Outlined.MenuBook,
-                                    contentDescription = null,
-                                    tint = t.accent,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Spacer(Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = topic.title,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = t.textPrimary,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Spacer(Modifier.height(2.dp))
-                                Text(
-                                    text = topic.intro,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = t.textSecondary,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            Spacer(Modifier.width(8.dp))
-                            Icon(
-                                imageVector = Icons.Outlined.ChevronRight,
-                                contentDescription = null,
-                                tint = t.textTertiary,
-                                modifier = Modifier.size(20.dp)
-                            )
+        when (subject) {
+            "CHEMISTRY" -> {
+                val repo = viewModel.chemistryRepository
+                if (query.isNotBlank()) {
+                    val hits = repo.topics.filter { it.title.contains(query, true) || it.intro.contains(query, true) }
+                    if (hits.isEmpty()) {
+                        item { EmptyStateCard(Icons.Outlined.SearchOff, "No matching Chemistry topics", "Try searching pH, redox, covalent, or metals.") }
+                    } else {
+                        items(hits, key = { it.id }) { topic ->
+                            TopicSearchRow(topic.title, topic.intro, topic.id in stats.completedTopicIds, chemAccent, chemBg) { onOpenChemistryTopic(topic.id) }
                         }
+                    }
+                } else {
+                    items(repo.chapters, key = { it.id }) { ch ->
+                        val chTopics = repo.getTopicsForChapter(ch.id)
+                        val done = chTopics.count { it.id in stats.completedTopicIds }
+                        val prog = if (chTopics.isEmpty()) 0f else done.toFloat() / chTopics.size.toFloat()
+                        ChapterNoteCard(
+                            badge = "${ch.number} · ${ch.badge}",
+                            title = ch.title,
+                            subtitle = ch.subtitle,
+                            done = done,
+                            total = chTopics.size,
+                            minutes = ch.estimatedMinutes,
+                            progress = prog,
+                            accent = if (ch.isBoardExam) chemAccent else t.chapterAmber,
+                            accentBg = if (ch.isBoardExam) chemBg else t.chapterAmberBg,
+                            onClick = { onOpenChemistryChapter(ch.id) }
+                        )
                     }
                 }
             }
-        } else {
-            items(viewModel.chapters, key = { it.id }) { chapter ->
-                val (accent, accentBg) = chapterAccentPair(chapter.accentColor)
-                val topics = viewModel.getTopicsForChapter(chapter.id)
-                val done = topics.count { it.id in stats.completedTopicIds }
-                val progress = if (topics.isEmpty()) 0f else done.toFloat() / topics.size.toFloat()
 
-                BioCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    cornerRadius = 24.dp,
-                    onClick = { onOpenChapter(chapter.id) }
-                ) {
-                    Column(modifier = Modifier.padding(20.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            BioBadge(
-                                text = "${chapter.number} · ${chapter.ncertUnit.substringBefore(":")}",
-                                containerColor = accentBg,
-                                contentColor = accent
-                            )
-                            Text(
-                                text = "$done/${topics.size} done",
-                                style = MaterialTheme.typography.labelMedium.copy(
-                                    fontFeatureSettings = TabularNumsFeature
-                                ),
-                                color = t.textSecondary,
-                                maxLines = 1,
-                                softWrap = false
-                            )
+            "PHYSICS" -> {
+                val repo = viewModel.physicsRepository
+                if (query.isNotBlank()) {
+                    val hits = repo.topics.filter { it.title.contains(query, true) || it.intro.contains(query, true) }
+                    if (hits.isEmpty()) {
+                        item { EmptyStateCard(Icons.Outlined.SearchOff, "No matching Physics topics", "Try searching mirror, lens, Ohm, or solenoid.") }
+                    } else {
+                        items(hits, key = { it.id }) { topic ->
+                            TopicSearchRow(topic.title, topic.intro, topic.id in stats.completedTopicIds, physAccent, physBg) { onOpenPhysicsTopic(topic.id) }
                         }
-                        Spacer(Modifier.height(14.dp))
-                        Text(
-                            text = chapter.title,
-                            style = MaterialTheme.typography.titleLarge,
-                            color = t.textPrimary,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
+                    }
+                } else {
+                    items(repo.chapters, key = { it.id }) { ch ->
+                        val chTopics = repo.getTopicsForChapter(ch.id)
+                        val done = chTopics.count { it.id in stats.completedTopicIds }
+                        val prog = if (chTopics.isEmpty()) 0f else done.toFloat() / chTopics.size.toFloat()
+                        ChapterNoteCard(
+                            badge = "${ch.number} · Board Exam",
+                            title = ch.title,
+                            subtitle = ch.subtitle,
+                            done = done,
+                            total = chTopics.size,
+                            minutes = ch.estimatedMinutes,
+                            progress = prog,
+                            accent = physAccent,
+                            accentBg = physBg,
+                            onClick = { onOpenPhysicsChapter(ch.id) }
                         )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = chapter.subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = t.textSecondary,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Spacer(Modifier.height(14.dp))
-                        ProgressBarLine(progress = progress, color = accent, height = 6.dp)
-                        Spacer(Modifier.height(12.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "${topics.size} topics · ~${chapter.estimatedMinutes} min",
-                                style = MaterialTheme.typography.labelMedium.copy(
-                                    fontFeatureSettings = TabularNumsFeature
-                                ),
-                                fontWeight = FontWeight.Normal,
-                                color = t.textTertiary,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                            Text(
-                                text = "Open →",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = t.accentLink,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
                     }
                 }
             }
+
+            else -> {
+                if (query.isNotBlank()) {
+                    val hits = viewModel.allTopics.filter {
+                        it.title.contains(query, true) || it.intro.contains(query, true) || it.terminology.any { term -> term.contains(query, true) }
+                    }
+                    if (hits.isEmpty()) {
+                        item { EmptyStateCard(Icons.Outlined.SearchOff, "No matching Biology topics", "Try searching photosynthesis, heart, or Mendel.") }
+                    } else {
+                        items(hits, key = { it.id }) { topic ->
+                            TopicSearchRow(topic.title, topic.intro, topic.id in stats.completedTopicIds, t.accent, t.accentTint) { onOpenTopic(topic.id) }
+                        }
+                    }
+                } else {
+                    items(viewModel.chapters, key = { it.id }) { ch ->
+                        val (accent, accentBg) = chapterAccentPair(ch.accentColor)
+                        val chTopics = viewModel.getTopicsForChapter(ch.id)
+                        val done = chTopics.count { it.id in stats.completedTopicIds }
+                        val prog = if (chTopics.isEmpty()) 0f else done.toFloat() / chTopics.size.toFloat()
+                        ChapterNoteCard(
+                            badge = "${ch.number} · ${ch.ncertUnit.substringBefore(":")}",
+                            title = ch.title,
+                            subtitle = ch.subtitle,
+                            done = done,
+                            total = chTopics.size,
+                            minutes = ch.estimatedMinutes,
+                            progress = prog,
+                            accent = accent,
+                            accentBg = accentBg,
+                            onClick = { onOpenChapter(ch.id) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChapterNoteCard(
+    badge: String,
+    title: String,
+    subtitle: String,
+    done: Int,
+    total: Int,
+    minutes: Int,
+    progress: Float,
+    accent: Color,
+    accentBg: Color,
+    onClick: () -> Unit
+) {
+    val t = BioSprintTokens.colors
+    BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 24.dp, onClick = onClick) {
+        Column(modifier = Modifier.padding(20.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                BioBadge(text = badge, containerColor = accentBg, contentColor = accent)
+                Text("$done/$total done", style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = TabularNumsFeature), color = t.textSecondary, maxLines = 1, softWrap = false)
+            }
+            Spacer(Modifier.height(14.dp))
+            Text(title, style = MaterialTheme.typography.titleLarge, color = t.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(4.dp))
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = t.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(14.dp))
+            ProgressBarLine(progress = progress, color = accent, height = 6.dp)
+            Spacer(Modifier.height(12.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("$total topics · ~$minutes min", style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = TabularNumsFeature), fontWeight = FontWeight.Normal, color = t.textTertiary)
+                Text("Open →", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = accent)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TopicSearchRow(title: String, intro: String, completed: Boolean, accent: Color, accentBg: Color, onClick: () -> Unit) {
+    val t = BioSprintTokens.colors
+    BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp, onClick = onClick) {
+        Row(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(modifier = Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(accentBg), contentAlignment = Alignment.Center) {
+                Icon(if (completed) Icons.Outlined.CheckCircle else Icons.Outlined.MenuBook, null, tint = accent, modifier = Modifier.size(20.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = t.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(2.dp))
+                Text(intro, style = MaterialTheme.typography.bodySmall, color = t.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            Spacer(Modifier.width(8.dp))
+            Icon(Icons.Outlined.ChevronRight, null, tint = t.textTertiary, modifier = Modifier.size(20.dp))
         }
     }
 }

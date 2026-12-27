@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.biosprint.app.ui.components.BioBadge
 import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.SectionHeader
+import com.biosprint.app.ui.components.SubjectSelector
 import com.biosprint.app.ui.components.chapterAccentPair
 import com.biosprint.app.ui.components.tactileClickable
 import com.biosprint.app.ui.theme.BioSprintTokens
@@ -57,159 +58,118 @@ fun PracticeScreen(
     onStartFullMock: () -> Unit,
     onStartChapterQuiz: (String) -> Unit,
     onStartMistakeReview: () -> Unit,
-    onOpenExamBooster: () -> Unit
+    onOpenExamBooster: () -> Unit,
+    onStartFullScienceMock: () -> Unit,
+    onOpenChemBank: () -> Unit,
+    onOpenPhysBank: () -> Unit,
+    onOpenBioPyq: () -> Unit,
+    onOpenQuizPlayer: () -> Unit
 ) {
+    val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
     val t = BioSprintTokens.colors
+    val subject = settings.selectedSubject.uppercase()
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
+    val chemAccent = if (t.isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
+    val chemBg = if (t.isDark) Color(0x1F38BDF8) else Color(0x1A0284C7)
+    val physAccent = if (t.isDark) Color(0xFF818CF8) else Color(0xFF4F46E5)
+    val physBg = if (t.isDark) Color(0x1F818CF8) else Color(0x1A4F46E5)
+
+    val heroTitle = when (subject) {
+        "CHEMISTRY" -> "Full Chemistry Mock Test"
+        "PHYSICS" -> "Full Physics Mock Test"
+        else -> "Full Biology Mock Test"
+    }
+    val heroStart = when (subject) {
+        "CHEMISTRY" -> if (t.isDark) Color(0xFF0369A1) else Color(0xFF0284C7)
+        "PHYSICS" -> if (t.isDark) Color(0xFF4338CA) else Color(0xFF4F46E5)
+        else -> t.mockStart
+    }
+    val heroEnd = when (subject) {
+        "CHEMISTRY" -> if (t.isDark) Color(0xFF0C4A6E) else Color(0xFF0369A1)
+        "PHYSICS" -> if (t.isDark) Color(0xFF312E81) else Color(0xFF4338CA)
+        else -> t.mockEnd
+    }
+    val onHeroClick = when (subject) {
+        "CHEMISTRY" -> { { viewModel.startChemistryFullMockTest(); onOpenQuizPlayer() } }
+        "PHYSICS" -> { { viewModel.startPhysicsFullMockTest(); onOpenQuizPlayer() } }
+        else -> onStartFullMock
+    }
+
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(t.canvas),
-        contentPadding = PaddingValues(
-            start = 20.dp,
-            end = 20.dp,
-            top = statusBarTop + 16.dp,
-            bottom = navBarBottom + 100.dp
-        ),
+        modifier = Modifier.fillMaxSize().background(t.canvas),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = statusBarTop + 16.dp, bottom = navBarBottom + 104.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         item {
             Column {
-                Text(
-                    text = "Practice & Tests",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = t.textPrimary
-                )
+                Text("Practice & Tests", style = MaterialTheme.typography.headlineMedium, color = t.textPrimary)
                 Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "Timed mock exams, chapter quizzes & exam booster",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = t.textSecondary
-                )
+                Text("Subject-wise mock exams, quizzes & 1,500+ Q bank", style = MaterialTheme.typography.bodySmall, color = t.textSecondary)
             }
         }
 
-        // Theme-aware Full Syllabus Biology Mock Test Hero Card
+        // Shared Subject Selector
+        item {
+            SubjectSelector(
+                selectedSubject = subject,
+                onSelectSubject = { viewModel.updateSettings(settings.copy(selectedSubject = it)) }
+            )
+        }
+
+        // Subject-aware Hero Mock Test Card
         item {
             val shape = RoundedCornerShape(28.dp)
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .tactileClickable { onStartFullMock() }
-                    .clip(shape)
-                    .background(Brush.linearGradient(listOf(t.mockStart, t.mockEnd)), shape)
-                    .then(
-                        if (t.mockBorder.alpha > 0f) {
-                            Modifier.border(BorderStroke(1.dp, t.mockBorder), shape)
-                        } else Modifier
-                    )
+                modifier = Modifier.fillMaxWidth().tactileClickable { onHeroClick() }.clip(shape)
+                    .background(Brush.linearGradient(listOf(heroStart, heroEnd)), shape)
                     .padding(20.dp)
             ) {
                 Column {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(Color.White.copy(alpha = 0.16f))
-                            .padding(horizontal = 10.dp, vertical = 5.dp)
-                    ) {
-                        Text(
-                            text = "TIMED MOCK EXAM",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.White,
-                            maxLines = 1,
-                            softWrap = false
-                        )
+                    Box(modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color.White.copy(alpha = 0.16f)).padding(horizontal = 10.dp, vertical = 5.dp)) {
+                        Text("TIMED MOCK EXAM", style = MaterialTheme.typography.labelSmall, color = Color.White, maxLines = 1, softWrap = false)
                     }
                     Spacer(Modifier.height(14.dp))
-                    Text(
-                        text = "Full Syllabus Biology Mock Test",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = Color.White
-                    )
+                    Text(heroTitle, style = MaterialTheme.typography.headlineSmall, color = Color.White)
                     Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = "20 mixed MCQs · 20 min · Score, accuracy & weak topics",
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontFeatureSettings = TabularNumsFeature
-                        ),
-                        color = Color.White.copy(alpha = 0.85f)
-                    )
+                    Text("20 mixed MCQs · 20 min · Instant score & weak topics", style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = TabularNumsFeature), color = Color.White.copy(alpha = 0.85f))
                     Spacer(Modifier.height(18.dp))
                     Row(
-                        modifier = Modifier
-                            .tactileClickable { onStartFullMock() }
-                            .height(44.dp)
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(t.mockCtaBg)
-                            .padding(horizontal = 18.dp),
+                        modifier = Modifier.height(44.dp).tactileClickable { onHeroClick() }.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 18.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Timer,
-                            contentDescription = null,
-                            tint = t.mockCtaText,
-                            modifier = Modifier.size(18.dp)
-                        )
+                        Icon(Icons.Outlined.Timer, null, tint = Color.Black, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = "Start Mock Test",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = t.mockCtaText,
-                            maxLines = 1,
-                            softWrap = false
-                        )
+                        Text("Start Mock Test", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.Black)
                     }
                 }
             }
         }
 
-        // Balanced 2-column action row
+        // Balanced 2-col row: Question Bank / Booster + Retry Mistakes
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 BioCard(
                     modifier = Modifier.weight(1f),
                     cornerRadius = 22.dp,
-                    onClick = onOpenExamBooster
+                    onClick = {
+                        when (subject) {
+                            "CHEMISTRY" -> onOpenChemBank()
+                            "PHYSICS" -> onOpenPhysBank()
+                            else -> onOpenBioPyq()
+                        }
+                    }
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(t.chapterVioletBg),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.AutoAwesome,
-                                contentDescription = null,
-                                tint = t.chapterViolet,
-                                modifier = Modifier.size(20.dp)
-                            )
+                        Box(modifier = Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(t.chapterVioletBg), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Outlined.AutoAwesome, null, tint = t.chapterViolet, modifier = Modifier.size(20.dp))
                         }
                         Spacer(Modifier.height(12.dp))
-                        Text(
-                            text = "Exam Booster",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = t.textPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        Text(if (subject == "BIOLOGY") "PYQ & Exam Bank" else "500-Q Bank", style = MaterialTheme.typography.titleSmall, color = t.textPrimary, maxLines = 1)
                         Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = "Differences & Q&A",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Normal,
-                            color = t.textSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        Text("500+ practice Qs", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Normal, color = t.textSecondary, maxLines = 1)
                     }
                 }
 
@@ -221,146 +181,100 @@ fun PracticeScreen(
                     onClick = if (hasMistakes) onStartMistakeReview else null
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(if (hasMistakes) t.errorBg else t.elevated),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.ErrorOutline,
-                                contentDescription = null,
-                                tint = if (hasMistakes) t.error else t.textTertiary,
-                                modifier = Modifier.size(20.dp)
-                            )
+                        Box(modifier = Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(if (hasMistakes) t.errorBg else t.elevated), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Outlined.ErrorOutline, null, tint = if (hasMistakes) t.error else t.textTertiary, modifier = Modifier.size(20.dp))
                         }
                         Spacer(Modifier.height(12.dp))
-                        Text(
-                            text = "Retry Mistakes",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = if (hasMistakes) t.textPrimary else t.textSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        Text("Retry Mistakes", style = MaterialTheme.typography.titleSmall, color = if (hasMistakes) t.textPrimary else t.textSecondary, maxLines = 1)
                         Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = "${stats.mistakeQuestionIds.size} saved wrong Qs",
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontFeatureSettings = TabularNumsFeature
-                            ),
-                            fontWeight = FontWeight.Normal,
-                            color = if (hasMistakes) t.textSecondary else t.textTertiary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        Text("${stats.mistakeQuestionIds.size} saved wrong Qs", style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = TabularNumsFeature), fontWeight = FontWeight.Normal, color = if (hasMistakes) t.textSecondary else t.textTertiary, maxLines = 1)
                     }
                 }
             }
         }
 
-        // Chapter-wise Tests
+        // Combined Full Science Mock Test bar
+        item {
+            BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp, onClick = onStartFullScienceMock) {
+                Row(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Combined Science Mock Test", style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
+                        Text("Biology + Chemistry + Physics · 20 MCQs · 25 min", style = MaterialTheme.typography.labelSmall, color = t.textSecondary)
+                    }
+                    Icon(Icons.Outlined.ChevronRight, null, tint = t.accent, modifier = Modifier.size(20.dp))
+                }
+            }
+        }
+
         item { SectionHeader(title = "Chapter-wise Tests") }
 
-        items(viewModel.chapters, key = { it.id }) { chapter ->
-            val (accent, accentBg) = chapterAccentPair(chapter.accentColor)
-            val mcqCount = viewModel.getTopicsForChapter(chapter.id).flatMap { it.questions }.count { it.options.isNotEmpty() }
-
-            BioCard(
-                modifier = Modifier.fillMaxWidth(),
-                cornerRadius = 22.dp,
-                onClick = { onStartChapterQuiz(chapter.id) }
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(accentBg),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Quiz,
-                            contentDescription = null,
-                            tint = accent,
-                            modifier = Modifier.size(20.dp)
-                        )
+        when (subject) {
+            "CHEMISTRY" -> {
+                val repo = viewModel.chemistryRepository
+                items(repo.chapters.filter { it.isBoardExam }, key = { it.id }) { ch ->
+                    val count = repo.getQuestionsForChapter(ch.id).size
+                    ChapterTestCard(ch.title, "$count MCQs · Timed 10 min", chemAccent, chemBg) {
+                        viewModel.startChemistryChapterQuiz(ch.id)
+                        onOpenQuizPlayer()
                     }
-                    Spacer(Modifier.width(14.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = chapter.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = t.textPrimary,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = "$mcqCount MCQs · Timed 10 min",
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                fontFeatureSettings = TabularNumsFeature
-                            ),
-                            color = t.textSecondary
-                        )
+                }
+            }
+            "PHYSICS" -> {
+                val repo = viewModel.physicsRepository
+                items(repo.chapters, key = { it.id }) { ch ->
+                    val count = repo.getQuestionsForChapter(ch.id).size
+                    ChapterTestCard(ch.title, "$count MCQs · Timed 10 min", physAccent, physBg) {
+                        viewModel.startPhysicsChapterQuiz(ch.id)
+                        onOpenQuizPlayer()
                     }
-                    Spacer(Modifier.width(8.dp))
-                    Icon(
-                        imageVector = Icons.Outlined.ChevronRight,
-                        contentDescription = null,
-                        tint = t.textTertiary,
-                        modifier = Modifier.size(20.dp)
-                    )
+                }
+            }
+            else -> {
+                items(viewModel.chapters, key = { it.id }) { ch ->
+                    val (accent, accentBg) = chapterAccentPair(ch.accentColor)
+                    val mcqCount = viewModel.getTopicsForChapter(ch.id).flatMap { it.questions }.count { it.options.isNotEmpty() }
+                    ChapterTestCard(ch.title, "$mcqCount MCQs · Timed 10 min", accent, accentBg) {
+                        onStartChapterQuiz(ch.id)
+                    }
                 }
             }
         }
 
-        // Recent Test History
         if (stats.testResults.isNotEmpty()) {
             item { SectionHeader(title = "Recent Test Results") }
             items(stats.testResults.take(5)) { res ->
-                BioCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    cornerRadius = 20.dp
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text(
-                                text = res.title,
-                                style = MaterialTheme.typography.titleSmall,
-                                color = t.textPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                            Text(res.title, style = MaterialTheme.typography.titleSmall, color = t.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Spacer(Modifier.height(2.dp))
-                            Text(
-                                text = "${res.correctCount}/${res.totalQuestions} correct · ${res.timeTakenSeconds}s",
-                                style = MaterialTheme.typography.bodySmall.copy(
-                                    fontFeatureSettings = TabularNumsFeature
-                                ),
-                                color = t.textSecondary
-                            )
+                            Text("${res.correctCount}/${res.totalQuestions} correct · ${res.timeTakenSeconds}s", style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = TabularNumsFeature), color = t.textSecondary)
                         }
                         val passed = res.accuracyPercent >= 70
-                        BioBadge(
-                            text = "${res.accuracyPercent}%",
-                            containerColor = if (passed) t.accentTint else t.errorBg,
-                            contentColor = if (passed) t.accentLink else t.error
-                        )
+                        BioBadge(text = "${res.accuracyPercent}%", containerColor = if (passed) t.accentTint else t.errorBg, contentColor = if (passed) t.accentLink else t.error)
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ChapterTestCard(title: String, subtitle: String, accent: Color, accentBg: Color, onClick: () -> Unit) {
+    val t = BioSprintTokens.colors
+    BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp, onClick = onClick) {
+        Row(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(modifier = Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(accentBg), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.Quiz, null, tint = accent, modifier = Modifier.size(20.dp))
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = t.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(2.dp))
+                Text(subtitle, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = TabularNumsFeature), color = t.textSecondary)
+            }
+            Spacer(Modifier.width(8.dp))
+            Icon(Icons.Outlined.ChevronRight, null, tint = t.textTertiary, modifier = Modifier.size(20.dp))
         }
     }
 }

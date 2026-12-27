@@ -3,19 +3,19 @@ package com.biosprint.app.ui.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
-// --- AMOLED Dark Mode Tokens ---
-val AmoledCanvas = Color(0xFF000000)
-val AmoledCard = Color(0xFF141414)
-val AmoledElevated = Color(0xFF1E1E1E)
-val AmoledTrack = Color(0xFF242424)
-val AmoledBorder = Color(0xFF262626)
-val AmoledDivider = Color(0xFF222222)
-val AmoledTextPrimary = Color(0xFFFFFFFF)
-val AmoledTextSecondary = Color(0xFF8E8E93)
-val AmoledTextTertiary = Color(0xFF6E6E73)
+// --- Premium Dark Charcoal Mode Tokens ---
+val AmoledCanvas = Color(0xFF0F1115)
+val AmoledCard = Color(0xFF171A21)
+val AmoledElevated = Color(0xFF21252E)
+val AmoledTrack = Color(0xFF282D38)
+val AmoledBorder = Color(0xFF2B303C)
+val AmoledDivider = Color(0xFF232833)
+val AmoledTextPrimary = Color(0xFFF4F6FA)
+val AmoledTextSecondary = Color(0xFF9AA3B2)
+val AmoledTextTertiary = Color(0xFF6F7888)
 val AmoledEmerald = Color(0xFF22C55E)
 val AmoledEmeraldTint = Color(0x1F22C55E) // rgba(34, 197, 94, 0.12)
-val AmoledNavBar = Color(0xFF0A0A0A)      // solid opaque bottom bar (prevents text bleed)
+val AmoledNavBar = Color(0xFF12151B)      // solid opaque dark charcoal bottom bar
 val AmoledHeroStart = Color(0xFF16A34A)
 val AmoledHeroEnd = Color(0xFF0F5132)
 val AmoledMockStart = Color(0xFF1E3A5F)
