@@ -93,20 +93,64 @@ object BioSprintAiEngine {
 
     // Synonym expansion for natural English, Hinglish, and Hindi phrasings
     private val synonyms: List<Pair<List<String>, String>> = listOf(
-        listOf("prepare their food", "make their food", "food in plants", "प्रकाश संश्लेषण", "photosynthesis", "chlorophyll") to "photosynthesis",
-        listOf("ohm", "ओम का नियम", "voltage increases", "v = ir", "v=ir") to "ohm",
+        listOf("prepare their food", "make their food", "food in plants", "photo synthesis", "प्रकाश संश्लेषण", "photosynthesis", "chlorophyll", "chloroplast") to "photosynthesis",
+        listOf("ohm", "ओम का नियम", "voltage increases", "v = ir", "v=ir", "electricity flow", "how does electricity", "electric current") to "electric current ohm",
         listOf("kidney", "urine", "excretion", "किडनी", "नेफ्रॉन", "nephron") to "nephron",
         listOf("acid", "base", "अम्ल", "क्षार", "litmus", "ph scale") to "acid",
         listOf("heart", "blood circulation", "हृदय", "double circulation") to "heart",
         listOf("sky appear blue", "blue sky", "scattering", "tyndall") to "scattering",
-        listOf("mirror formula", "concave mirror", "convex mirror", "lens formula") to "mirror",
+        listOf("mirror formula", "concave mirror", "convex mirror", "lens formula", "mirror form an image") to "mirror",
+        listOf("refraction", "snell", "refractive index") to "refraction",
         listOf("covalent", "catenation", "tetravalency", "carbon") to "covalent",
-        listOf("reactivity series", "displacement", "galvanisation", "corrosion") to "reactivity",
+        listOf("reactivity series", "displacement", "galvanisation", "corrosion", "iron rust", "rusting") to "corrosion",
         listOf("chemical reaction", "balanced equation", "combination", "decomposition") to "chemical reaction",
-        listOf("mendel", "heredity", "monohybrid", "sex determination", "punnett") to "mendel",
+        listOf("mendel", "heredity", "monohybrid", "sex determination", "punnett", "inheritance") to "heredity",
         listOf("food chain", "trophic", "ozone", "ecosystem", "10% law") to "food chain",
-        listOf("solenoid", "electromagnet", "fleming", "magnetic field") to "magnetic"
+        listOf("solenoid", "electromagnet", "fleming", "magnetic field", "magnet") to "magnetic",
+        listOf("respiration", "aerobic", "anaerobic", "breathing", "atp", "pyruvate") to "respiration",
+        listOf("digestive", "digestion", "stomach", "liver", "bile", "villi") to "digestive",
+        listOf("arteries and veins", "artery and vein", "artery vs vein", "arteries vs veins") to "arteries veins"
     )
+
+    // Core vocabulary for Levenshtein typo correction (edit distance <= 2)
+    private val spellVocab = listOf(
+        "photosynthesis", "chlorophyll", "chloroplast", "respiration", "digestion", "digestive",
+        "excretion", "nephron", "neuron", "cerebrum", "cerebellum", "medulla", "reflex",
+        "heredity", "variation", "mendel", "ecosystem", "ozone", "acid", "acids", "base", "bases",
+        "corrosion", "rusting", "oxidation", "reduction", "covalent", "catenation", "refraction",
+        "reflection", "mirror", "lens", "myopia", "hypermetropia", "electricity", "current",
+        "resistance", "resistivity", "solenoid", "magnetic", "arteries", "veins", "xylem", "phloem"
+    )
+
+    private fun levenshtein(a: String, b: String): Int {
+        val dp = IntArray(b.length + 1) { it }
+        for (i in 1..a.length) {
+            var prev = dp[0]
+            dp[0] = i
+            for (j in 1..b.length) {
+                val tmp = dp[j]
+                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                dp[j] = minOf(dp[j] + 1, dp[j - 1] + 1, prev + cost)
+                prev = tmp
+            }
+        }
+        return dp[b.length]
+    }
+
+    private fun correctToken(tok: String): String {
+        if (tok.length < 5 || tok in spellVocab) return tok
+        var bestWord = tok
+        var bestDist = 3
+        for (v in spellVocab) {
+            if (kotlin.math.abs(v.length - tok.length) > 2) continue
+            val d = levenshtein(tok, v)
+            if (d < bestDist) {
+                bestDist = d
+                bestWord = v
+            }
+        }
+        return if (bestDist <= 2) bestWord else tok
+    }
 
     fun askTutor(
         query: String,
@@ -165,6 +209,57 @@ object BioSprintAiEngine {
                 sourceNote = "Intent detected locally",
                 isGreeting = true
             ) to context
+        }
+
+        // 2b. Distinction check for scientifically similar but different terms (never silently swap!)
+        if (normalized.contains("nephrology")) {
+            return AiTutorReply(
+                subject = if (isHindi) "जीव विज्ञान (अतिरिक्त संदर्भ)" else "Biology (Beyond Class 10 Core)",
+                title = if (isHindi) "नेफ्रोलॉजी बनाम नेफ्रॉन" else "Nephrology vs Nephron",
+                body = if (isHindi) {
+                    "नेफ्रोलॉजी (Nephrology): चिकित्सा विज्ञान की वह शाखा है जो गुर्दे (वृक्क) के रोगों और उनके उपचार का अध्ययन करती है।\n\nयह 'नेफ्रॉन' (Nephron) से अलग है: नेफ्रॉन गुर्दे की सूक्ष्म छनन इकाई है जो मूत्र बनाती है (कक्षा 10 NCERT अध्याय 5)।"
+                } else {
+                    "Nephrology is the branch of medicine concerned with kidney diseases and their treatment.\n\nImportant distinction: do not confuse it with Nephron — a nephron is the microscopic structural and functional filtration unit of the kidney covered in Class 10 NCERT Life Processes."
+                },
+                modeLabel = "OFFLINE VERIFIED NOTES",
+                sourceNote = "Term distinction verified — Nephrology is beyond Class 10 NCERT"
+            ) to context
+        }
+
+        // 2c. Direct "What is a cell?" foundational definition (Class 9/10 bridge)
+        if (Regex("\\bwhat is a?\\s*cell\\b|^cell$").containsMatchIn(normalized)) {
+            return AiTutorReply(
+                subject = if (isHindi) "जीव विज्ञान" else "Biology",
+                title = if (isHindi) "कोशिका (Cell) क्या है?" else "What is a Cell?",
+                body = if (isHindi) {
+                    "कोशिका सभी सजीवों की मूलभूत संरचनात्मक एवं क्रियात्मक इकाई है। कक्षा 10 में हम विशेष कोशिकाओं का अध्ययन करते हैं:\n• न्यूरॉन (तंत्रिका कोशिका) — संदेश संवहन\n• द्वार कोशिकाएँ (Guard cells) — रंध्र खोलना/बंद करना\n• RBC / WBC — ऑक्सीजन परिवहन व प्रतिरक्षा\n• अमीबा — एककोशिकीय जीव"
+                } else {
+                    "A cell is the basic structural and functional unit of all living organisms (covered in Class 9 NCERT).\n\nIn Class 10 BioSprint, you study specialized cells such as:\n• Neurons (nerve cells carrying impulses)\n• Guard cells (opening/closing stomata)\n• RBCs (carrying oxygen via haemoglobin)\n• Unicellular organisms like Amoeba"
+                },
+                modeLabel = "OFFLINE VERIFIED NOTES",
+                sourceNote = "Foundational Biology definition + Class 10 topic links"
+            ) to context
+        }
+
+        // 2d. Direct Exam Booster comparison table lookup (e.g., "difference between arteries and veins")
+        if (preferredSubject == "ALL" || preferredSubject == "BIOLOGY") {
+            val matchedDiff = viewModel.examBooster.differences.firstOrNull { d ->
+                val dl = d.title.lowercase(Locale.US)
+                val parts = dl.split(" vs ").map { it.trim() }
+                parts.size == 2 && parts.all { p -> normalized.contains(p.removeSuffix("s")) || normalized.contains(p) }
+            }
+            if (matchedDiff != null) {
+                val rowsText = matchedDiff.rows.joinToString("\n") { r ->
+                    if (r.size >= 2) "• ${matchedDiff.leftHeader}: ${r[0]}  |  ${matchedDiff.rightHeader}: ${r[1]}" else "• ${r.joinToString(" | ")}"
+                }
+                return AiTutorReply(
+                    subject = if (isHindi) "जीव विज्ञान" else "Biology",
+                    title = matchedDiff.title,
+                    body = "${matchedDiff.leftHeader} vs ${matchedDiff.rightHeader}:\n\n$rowsText",
+                    modeLabel = "OFFLINE VERIFIED NOTES",
+                    sourceNote = "Verified from BioSprint Exam Booster Comparison Table"
+                ) to context
+            }
         }
 
         // 3. Conversation follow-up detection using preceding context (and helpful prompt if no context yet!)
@@ -233,10 +328,14 @@ object BioSprintAiEngine {
             ) to context
         }
 
-        // 4. Tokenize & remove stop words + apply synonym expansion
-        val rawTokens = normalized.split(" ").filter { it.length >= 2 && it !in stopWords }.toMutableSet()
+        // 4. Tokenize, remove stop words, apply Levenshtein fuzzy spelling correction & synonym expansion
+        val rawTokens = normalized.split(" ")
+            .filter { it.length >= 2 && it !in stopWords }
+            .map { correctToken(it) }
+            .toMutableSet()
+        val correctedPhrase = rawTokens.joinToString(" ")
         for ((triggers, canonical) in synonyms) {
-            if (triggers.any { normalized.contains(it) }) {
+            if (triggers.any { normalized.contains(it) || correctedPhrase.contains(it) }) {
                 rawTokens.addAll(canonical.split(" "))
             }
         }

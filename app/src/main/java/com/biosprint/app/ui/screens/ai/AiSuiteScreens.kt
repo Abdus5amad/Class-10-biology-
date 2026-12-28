@@ -26,10 +26,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Send
@@ -54,6 +57,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -69,8 +73,10 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.biosprint.app.data.ai.AiTutorReply
@@ -161,9 +167,17 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     val messages = remember { mutableStateListOf<Pair<String, AiTutorReply>>() }
     val recentSearches = remember { mutableStateListOf<String>() }
     val feedbackMap = remember { mutableStateMapOf<Int, Boolean>() }
+    val listState = rememberLazyListState()
+    val focusManager = LocalFocusManager.current
 
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    LaunchedEffect(messages.size) {
+        if (messages.isNotEmpty()) {
+            listState.animateScrollToItem(messages.size - 1)
+        }
+    }
 
     fun send(text: String) {
         val clean = text.trim()
@@ -177,6 +191,7 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
         messages.add(clean to reply)
         input = ""
         searchQuery = ""
+        focusManager.clearFocus()
     }
 
     val liveSuggestions = remember(searchQuery, subject, isHindi) {
@@ -239,6 +254,8 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { if (searchQuery.isNotBlank()) send(searchQuery) }),
                     textStyle = MaterialTheme.typography.bodyMedium.copy(color = t.textPrimary),
                     cursorBrush = SolidColor(t.accent),
                     modifier = Modifier.fillMaxWidth()
@@ -246,6 +263,13 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             }
             if (searchQuery.isNotEmpty()) {
                 Icon(Icons.Rounded.Close, "Clear search", tint = t.textSecondary, modifier = Modifier.size(18.dp).tactileClickable { searchQuery = "" })
+                Spacer(Modifier.width(8.dp))
+                Box(
+                    modifier = Modifier.size(30.dp).tactileClickable { send(searchQuery) }.clip(CircleShape).background(t.accent),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.Send, "Search", tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(15.dp))
+                }
             }
         }
 
@@ -310,7 +334,7 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             Switch(checked = eli10, onCheckedChange = { eli10 = it }, colors = SwitchDefaults.colors(checkedTrackColor = t.accent))
         }
 
-        LazyColumn(modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(state = listState, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (messages.isEmpty()) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
