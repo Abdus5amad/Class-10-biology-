@@ -104,16 +104,23 @@ fun HomeScreen(
         in 12..16 -> s.greetingAfternoon
         else -> s.greetingEvening
     }
+    val isHindi = s.isHindi
 
-    val totalTopics = viewModel.allTopics.size.coerceAtLeast(1)
-    val completedTopics = stats.completedTopicIds.size
+    val totalBioTopics = viewModel.allTopics.size
+    val totalChemTopics = viewModel.chemistryRepository.topics.size
+    val totalPhysTopics = viewModel.physicsRepository.topics.size
+    val totalTopics = (totalBioTopics + totalChemTopics + totalPhysTopics).coerceAtLeast(1)
+    val bioDone = viewModel.allTopics.count { it.id in stats.completedTopicIds }
+    val chemDone = viewModel.chemistryCompletedCount()
+    val physDone = viewModel.physicsCompletedCount()
+    val completedTopics = bioDone + chemDone + physDone
     val overallProgress = completedTopics.toFloat() / totalTopics.toFloat()
 
     val todayMinutes = (stats.todayStudySeconds / 60L).toInt()
     val goalProgress = (todayMinutes.toFloat() / settings.dailyGoalMinutes.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
 
-    val continueTopic = stats.lastStudyTopicId?.let { viewModel.getTopic(it) }
-        ?: viewModel.allTopics.firstOrNull()
+    val continueTopic = stats.lastStudyTopicId?.let { viewModel.getTopicLocalized(it, isHindi) }
+        ?: viewModel.getAllTopicsLocalized(isHindi).firstOrNull()
 
     LazyColumn(
         modifier = Modifier
@@ -152,7 +159,7 @@ fun HomeScreen(
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = "Class 10 Biology · ${settings.selectedBoard}",
+                        text = if (isHindi) "कक्षा 10 विज्ञान · ${settings.selectedBoard}" else "Class 10 Science · ${settings.selectedBoard}",
                         style = MaterialTheme.typography.bodySmall,
                         color = t.textSecondary,
                         maxLines = 1,
@@ -179,7 +186,7 @@ fun HomeScreen(
             }
         }
 
-        // CHOOSE YOUR SUBJECT — 3-Subject Switcher (Biology, Chemistry & Physics)
+        // SCIENCE LANDING — 3 Prominent Independent Subject Cards (no duplicate selector!)
         item {
             val bioPct = viewModel.biologyCompletionPercent()
             val chemPct = viewModel.chemistryCompletionPercent()
@@ -188,9 +195,9 @@ fun HomeScreen(
             val chemBg = if (t.isDark) Color(0x1F38BDF8) else Color(0x1A0284C7)
             val physAccent = if (t.isDark) Color(0xFF818CF8) else Color(0xFF4F46E5)
             val physBg = if (t.isDark) Color(0x1F818CF8) else Color(0x1A4F46E5)
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "CHOOSE YOUR SUBJECT",
+                    text = if (isHindi) "अपना विषय चुनें" else "CHOOSE YOUR SUBJECT",
                     style = MaterialTheme.typography.labelSmall,
                     color = t.textTertiary
                 )
@@ -200,23 +207,31 @@ fun HomeScreen(
                 ) {
                     BioCard(
                         modifier = Modifier.weight(1f),
-                        cornerRadius = 20.dp,
+                        cornerRadius = 22.dp,
                         containerColor = t.accentTint,
                         borderColor = t.accent.copy(alpha = 0.45f),
-                        onClick = { viewModel.updateSettings(settings.copy(selectedSubject = "BIOLOGY")) }
+                        onClick = {
+                            viewModel.updateSettings(settings.copy(selectedSubject = "BIOLOGY"))
+                            onOpenQuickNotes()
+                        }
                     ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Box(modifier = Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(t.accent), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Outlined.MenuBook, "Biology", tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(18.dp))
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Box(modifier = Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(t.accent), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Outlined.MenuBook, "Biology", tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(19.dp))
                             }
-                            Spacer(Modifier.height(8.dp))
-                            Text("Biology", style = MaterialTheme.typography.titleSmall, color = t.textPrimary, maxLines = 1)
-                            Text("$bioPct% done", style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TabularNumsFeature), color = t.accentLink, maxLines = 1)
+                            Spacer(Modifier.height(10.dp))
+                            Text(if (isHindi) "जीव विज्ञान" else "Biology", style = MaterialTheme.typography.titleSmall, color = t.textPrimary, maxLines = 1)
+                            Text(
+                                if (isHindi) "$bioDone/$totalBioTopics · $bioPct%" else "$bioDone/$totalBioTopics · $bioPct%",
+                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TabularNumsFeature),
+                                color = t.accentLink,
+                                maxLines = 1
+                            )
                         }
                     }
                     BioCard(
                         modifier = Modifier.weight(1f),
-                        cornerRadius = 20.dp,
+                        cornerRadius = 22.dp,
                         containerColor = chemBg,
                         borderColor = chemAccent.copy(alpha = 0.45f),
                         onClick = {
@@ -224,18 +239,23 @@ fun HomeScreen(
                             onOpenChemistry()
                         }
                     ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Box(modifier = Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(chemAccent), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Outlined.Science, "Chemistry", tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(18.dp))
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Box(modifier = Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(chemAccent), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Outlined.Science, "Chemistry", tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(19.dp))
                             }
-                            Spacer(Modifier.height(8.dp))
-                            Text("Chemistry", style = MaterialTheme.typography.titleSmall, color = t.textPrimary, maxLines = 1)
-                            Text("$chemPct% done", style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TabularNumsFeature), color = chemAccent, maxLines = 1)
+                            Spacer(Modifier.height(10.dp))
+                            Text(if (isHindi) "रसायन" else "Chemistry", style = MaterialTheme.typography.titleSmall, color = t.textPrimary, maxLines = 1)
+                            Text(
+                                if (isHindi) "$chemDone/$totalChemTopics · $chemPct%" else "$chemDone/$totalChemTopics · $chemPct%",
+                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TabularNumsFeature),
+                                color = chemAccent,
+                                maxLines = 1
+                            )
                         }
                     }
                     BioCard(
                         modifier = Modifier.weight(1f),
-                        cornerRadius = 20.dp,
+                        cornerRadius = 22.dp,
                         containerColor = physBg,
                         borderColor = physAccent.copy(alpha = 0.45f),
                         onClick = {
@@ -243,33 +263,37 @@ fun HomeScreen(
                             onOpenPhysics()
                         }
                     ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Box(modifier = Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(physAccent), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Outlined.Bolt, "Physics", tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(18.dp))
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Box(modifier = Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(physAccent), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Outlined.Bolt, "Physics", tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(19.dp))
                             }
-                            Spacer(Modifier.height(8.dp))
-                            Text("Physics", style = MaterialTheme.typography.titleSmall, color = t.textPrimary, maxLines = 1)
-                            Text("$physPct% done", style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TabularNumsFeature), color = physAccent, maxLines = 1)
+                            Spacer(Modifier.height(10.dp))
+                            Text(if (isHindi) "भौतिक" else "Physics", style = MaterialTheme.typography.titleSmall, color = t.textPrimary, maxLines = 1)
+                            Text(
+                                if (isHindi) "$physDone/$totalPhysTopics · $physPct%" else "$physDone/$totalPhysTopics · $physPct%",
+                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TabularNumsFeature),
+                                color = physAccent,
+                                maxLines = 1
+                            )
                         }
                     }
                 }
-                // Unified equal-width Subject Selector
-                SubjectSelector(
-                    selectedSubject = "BIOLOGY",
-                    onSelectSubject = { subj ->
-                        viewModel.updateSettings(settings.copy(selectedSubject = subj))
-                        when (subj) {
-                            "CHEMISTRY" -> onOpenChemistry()
-                            "PHYSICS" -> onOpenPhysics()
-                        }
-                    }
-                )
-                // Full Science Mock Test bar (AI Tutor now lives permanently in bottom nav)
+                // Combined Science Mock Test quick launch bar
                 BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 18.dp, onClick = onStartFullScienceMock) {
                     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Full Science Mock Test", style = MaterialTheme.typography.titleSmall, color = t.textPrimary, maxLines = 1)
-                            Text("Bio + Chem + Phys · 20 mixed MCQs · 25 min", style = MaterialTheme.typography.labelSmall, color = t.textSecondary, maxLines = 1)
+                            Text(
+                                if (isHindi) "पूर्ण विज्ञान मॉक टेस्ट" else "Full Science Mock Test",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = t.textPrimary,
+                                maxLines = 1
+                            )
+                            Text(
+                                if (isHindi) "जीव + रसायन + भौतिक · 20 प्रश्न · 20 मिनट" else "Bio + Chem + Phys · 20 mixed MCQs · 20 min",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = t.textSecondary,
+                                maxLines = 1
+                            )
                         }
                         Icon(Icons.Outlined.ChevronRight, null, tint = t.accent, modifier = Modifier.size(20.dp))
                     }
