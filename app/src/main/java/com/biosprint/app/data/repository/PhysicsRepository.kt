@@ -90,6 +90,56 @@ class PhysicsRepository(private val context: Context) {
     val memoryTricks: List<PhysMemoryTrick> by lazy { loadTricks() }
     private val topicsHiCache: Map<String, JSONObject> by lazy { loadHiMap("content/hi/phys_topics_hi.json") }
     private val flashcardsHiCache: Map<String, JSONObject> by lazy { loadHiMap("content/hi/flashcards_hi.json") }
+    private val formulasHiCache: Map<String, JSONObject> by lazy { loadHiMapByKey("content/hi/phys_formulas_hi.json", "name") }
+    private val numericalsHiCache: Map<String, JSONObject> by lazy { loadHiMap("content/hi/phys_numericals_hi.json") }
+    private val tricksHiCache: Map<String, JSONObject> by lazy { loadHiMapByKey("content/hi/phys_memory_tricks_hi.json", "title") }
+
+    fun getFormulas(isHindi: Boolean): List<PhysFormula> =
+        if (!isHindi) formulas else formulas.map { f ->
+            val hi = formulasHiCache[f.name] ?: return@map f
+            f.copy(
+                chapter = hi.optString("chapter_hi", f.chapter).ifBlank { f.chapter },
+                name = hi.optString("name_hi", f.name).ifBlank { f.name },
+                symbols = hi.optString("symbols_hi", f.symbols).ifBlank { f.symbols },
+                unit = hi.optString("unit_hi", f.unit).ifBlank { f.unit },
+                use = hi.optString("use_hi", f.use).ifBlank { f.use },
+                example = hi.optString("example_hi", f.example).ifBlank { f.example }
+            )
+        }
+
+    fun getNumericals(isHindi: Boolean): List<PhysNumerical> =
+        if (!isHindi) numericals else numericals.map { n ->
+            val hi = numericalsHiCache[n.id] ?: return@map n
+            n.copy(
+                level = hi.optString("level_hi", n.level).ifBlank { n.level },
+                chapter = hi.optString("chapter_hi", n.chapter).ifBlank { n.chapter },
+                prompt = hi.optString("prompt_hi", n.prompt).ifBlank { n.prompt },
+                answer = hi.optString("answer_hi", n.answer).ifBlank { n.answer },
+                hint = hi.optString("hint_hi", n.hint).ifBlank { n.hint }
+            )
+        }
+
+    fun getMemoryTricks(isHindi: Boolean): List<PhysMemoryTrick> =
+        if (!isHindi) memoryTricks else memoryTricks.map { tr ->
+            val hi = tricksHiCache[tr.title] ?: return@map tr
+            val ptsHi = hi.optJSONArray("points_hi").toStrList()
+            tr.copy(
+                chapter = hi.optString("chapter_hi", tr.chapter).ifBlank { tr.chapter },
+                title = hi.optString("title_hi", tr.title).ifBlank { tr.title },
+                formula = hi.optString("formula_hi", tr.formula).ifBlank { tr.formula },
+                points = if (ptsHi.isNotEmpty()) ptsHi else tr.points
+            )
+        }
+
+    private fun loadHiMapByKey(path: String, keyField: String): Map<String, JSONObject> = runCatching {
+        val arr = JSONArray(context.assets.open(path).bufferedReader().use { it.readText() })
+        val map = mutableMapOf<String, JSONObject>()
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            map[o.getString(keyField)] = o
+        }
+        map
+    }.getOrDefault(emptyMap())
 
     fun getChapter(id: String): PhysChapter? = chapters.find { it.id == id }
     fun getTopicsForChapter(chId: String): List<PhysTopic> = topics.filter { it.chapterId == chId }.sortedBy { it.order }

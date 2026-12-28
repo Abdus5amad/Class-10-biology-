@@ -35,6 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -60,14 +61,21 @@ import com.biosprint.app.ui.viewmodel.MainViewModel
 @Composable
 fun PhysicsFormulasScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     val t = BioSprintTokens.colors
+    val settings by viewModel.settings.collectAsState()
+    val isHindi = settings.language.equals("Hindi", ignoreCase = true)
     val physAccent = if (t.isDark) Color(0xFF818CF8) else Color(0xFF4F46E5)
     val physBg = if (t.isDark) Color(0x1F818CF8) else Color(0x1A4F46E5)
-    val formulas = viewModel.physicsRepository.formulas
+    val formulas = remember(isHindi) { viewModel.physicsRepository.getFormulas(isHindi) }
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Column(modifier = Modifier.fillMaxSize().background(t.canvas)) {
-        PhysToolHeader("Formula Bank", "${formulas.size} chapter-wise NCERT Physics formulas", statusBarTop, onBack)
+        PhysToolHeader(
+            if (isHindi) "सूत्र बैंक (Formula Bank)" else "Formula Bank",
+            if (isHindi) "${formulas.size} अध्याय-वार NCERT भौतिक विज्ञान सूत्र" else "${formulas.size} chapter-wise NCERT Physics formulas",
+            statusBarTop,
+            onBack
+        )
         LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = navBarBottom + 36.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             items(formulas, key = { it.name }) { f ->
                 BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 24.dp) {
@@ -95,16 +103,23 @@ fun PhysicsFormulasScreen(viewModel: MainViewModel, onBack: () -> Unit) {
 @Composable
 fun PhysicsNumericalsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     val t = BioSprintTokens.colors
+    val settings by viewModel.settings.collectAsState()
+    val isHindi = settings.language.equals("Hindi", ignoreCase = true)
     val physAccent = if (t.isDark) Color(0xFF818CF8) else Color(0xFF4F46E5)
     val physBg = if (t.isDark) Color(0x1F818CF8) else Color(0x1A4F46E5)
-    val list = viewModel.physicsRepository.numericals
+    val list = remember(isHindi) { viewModel.physicsRepository.getNumericals(isHindi) }
     val showHint = remember { mutableStateMapOf<String, Boolean>() }
     val showSol = remember { mutableStateMapOf<String, Boolean>() }
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Column(modifier = Modifier.fillMaxSize().background(t.canvas)) {
-        PhysToolHeader("Numerical Solver", "Solve independently first, then check steps", statusBarTop, onBack)
+        PhysToolHeader(
+            if (isHindi) "संख्यात्मक प्रश्न हल" else "Numerical Solver",
+            if (isHindi) "पहले स्वयं हल करें, फिर चरण देखें" else "Solve independently first, then check steps",
+            statusBarTop,
+            onBack
+        )
         LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = navBarBottom + 36.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             items(list, key = { it.id }) { n ->
                 val hintOpen = showHint[n.id] == true
@@ -196,14 +211,21 @@ fun PhysicsDefinitionsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
 @Composable
 fun PhysicsTricksScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     val t = BioSprintTokens.colors
+    val settings by viewModel.settings.collectAsState()
+    val isHindi = settings.language.equals("Hindi", ignoreCase = true)
     val physAccent = if (t.isDark) Color(0xFF818CF8) else Color(0xFF4F46E5)
     val physBg = if (t.isDark) Color(0x1F818CF8) else Color(0x1A4F46E5)
-    val tricks = viewModel.physicsRepository.memoryTricks
+    val tricks = remember(isHindi) { viewModel.physicsRepository.getMemoryTricks(isHindi) }
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Column(modifier = Modifier.fillMaxSize().background(t.canvas)) {
-        PhysToolHeader("Physics Memory Tricks", "Sign conventions, Fleming rules & formula shortcuts", statusBarTop, onBack)
+        PhysToolHeader(
+            if (isHindi) "भौतिक विज्ञान मेमोरी ट्रिक्स" else "Physics Memory Tricks",
+            if (isHindi) "चिह्न परिपाटी, फ्लेमिंग नियम व सूत्र शॉर्टकट" else "Sign conventions, Fleming rules & formula shortcuts",
+            statusBarTop,
+            onBack
+        )
         LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = navBarBottom + 36.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             items(tricks, key = { it.title }) { tr ->
                 BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 24.dp) {

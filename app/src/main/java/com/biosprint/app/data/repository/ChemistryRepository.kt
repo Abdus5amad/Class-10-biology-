@@ -69,6 +69,29 @@ class ChemistryRepository(private val context: Context) {
     val memoryTricks: List<ChemMemoryTrick> by lazy { loadTricks() }
     private val topicsHiCache: Map<String, JSONObject> by lazy { loadHiMap("content/hi/chem_topics_hi.json") }
     private val flashcardsHiCache: Map<String, JSONObject> by lazy { loadHiMap("content/hi/flashcards_hi.json") }
+    private val tricksHiCache: Map<String, JSONObject> by lazy { loadHiMapByKey("content/hi/chem_memory_tricks_hi.json", "title") }
+
+    fun getMemoryTricks(isHindi: Boolean): List<ChemMemoryTrick> =
+        if (!isHindi) memoryTricks else memoryTricks.map { tr ->
+            val hi = tricksHiCache[tr.title] ?: return@map tr
+            val ptsHi = hi.optJSONArray("points_hi").toStrList()
+            tr.copy(
+                chapter = hi.optString("chapter_hi", tr.chapter).ifBlank { tr.chapter },
+                title = hi.optString("title_hi", tr.title).ifBlank { tr.title },
+                formula = hi.optString("formula_hi", tr.formula).ifBlank { tr.formula },
+                points = if (ptsHi.isNotEmpty()) ptsHi else tr.points
+            )
+        }
+
+    private fun loadHiMapByKey(path: String, keyField: String): Map<String, JSONObject> = runCatching {
+        val arr = JSONArray(context.assets.open(path).bufferedReader().use { it.readText() })
+        val map = mutableMapOf<String, JSONObject>()
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            map[o.getString(keyField)] = o
+        }
+        map
+    }.getOrDefault(emptyMap())
 
     fun getChapter(id: String): ChemChapter? = chapters.find { it.id == id }
     fun getTopicsForChapter(chapterId: String): List<ChemTopic> =

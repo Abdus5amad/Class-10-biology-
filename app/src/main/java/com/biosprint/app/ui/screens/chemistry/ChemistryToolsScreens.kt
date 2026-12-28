@@ -34,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -109,14 +110,21 @@ fun ChemistryDefinitionsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
 @Composable
 fun ChemistryTricksScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     val t = BioSprintTokens.colors
+    val settings by viewModel.settings.collectAsState()
+    val isHindi = settings.language.equals("Hindi", ignoreCase = true)
     val chemAccent = if (t.isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
     val chemBg = if (t.isDark) Color(0x1F38BDF8) else Color(0x1A0284C7)
-    val tricks = viewModel.chemistryRepository.memoryTricks
+    val tricks = remember(isHindi) { viewModel.chemistryRepository.getMemoryTricks(isHindi) }
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Column(modifier = Modifier.fillMaxSize().background(t.canvas)) {
-        ChemToolHeader("Chemistry Memory Tricks", "Fast balancing rules & reactivity mnemonics", statusBarTop, onBack)
+        ChemToolHeader(
+            if (isHindi) "रसायन विज्ञान मेमोरी ट्रिक्स" else "Chemistry Memory Tricks",
+            if (isHindi) "संतुलन नियम और सक्रियता श्रेणी शॉर्टकट" else "Fast balancing rules & reactivity mnemonics",
+            statusBarTop,
+            onBack
+        )
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = navBarBottom + 36.dp),

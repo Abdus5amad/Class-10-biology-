@@ -1,0 +1,10 @@
+[
+  {"title": "Mirror vs Lens Formula", "chapter_hi": "अध्याय 9", "title_hi": "दर्पण बनाम लेंस सूत्र", "formula_hi": "दर्पण: प्लस (+) | लेंस: माइनस (-)", "points_hi": ["दर्पण: 1/f = 1/v + 1/u और m = -v/u।", "लेंस: 1/f = 1/v - 1/u और m = +v/u।"]},
+  {"title": "Sign Convention Quick Rule", "chapter_hi": "अध्याय 9", "title_hi": "चिह्न परिपाटी नियम", "formula_hi": "अवतल = (-) | उत्तल = (+) | u = हमेशा (-)", "points_hi": ["अवतल दर्पण व अवतल लेंस की फोकस दूरी f ऋणात्मक होती है।", "उत्तल दर्पण व उत्तल लेंस की फोकस दूरी f धनात्मक होती है।"]},
+  {"title": "Vision Defect Corrections", "chapter_hi": "अध्याय 10", "title_hi": "दृष्टि दोष संशोधन", "formula_hi": "मायोपिया → अवतल | हाइपरमेट्रोपिया → उत्तल", "points_hi": ["निकट-दृष्टि दोष: पास साफ़, दूर धुँधला।", "दूर-दृष्टि दोष: दूर साफ़, पास धुँधला।"]},
+  {"title": "Prism Bending Rule", "chapter_hi": "अध्याय 10", "title_hi": "प्रिज़्म विचलन नियम", "formula_hi": "बैंगनी सर्वाधिक मुड़ता है | लाल सबसे कम", "points_hi": ["कम तरंगदैर्ध्य = अधिक विचलन।"]},
+  {"title": "Ohm's Law Triangle", "chapter_hi": "अध्याय 11", "title_hi": "ओम का नियम त्रिभुज", "formula_hi": "V = I × R | I = V/R | R = V/I", "points_hi": ["जिस राशि को निकालना हो उसे ढक दें!", "ऐमीटर = श्रेणीक्रम, वोल्टमीटर = पार्श्वक्रम।"]},
+  {"title": "Power & Energy Trio", "chapter_hi": "अध्याय 11", "title_hi": "शक्ति व ऊर्जा सूत्र", "formula_hi": "P = VI = I²R = V²/R | 1 kWh = 3.6×10⁶ J", "points_hi": ["जूल तापन H = I²Rt (धारा दोगुनी ⇒ ऊष्मा 4 गुनी!)।"]},
+  {"title": "Fleming's Left-Hand Rule (FBI)", "chapter_hi": "अध्याय 12", "title_hi": "फ्लेमिंग वाम-हस्त नियम (FBI)", "formula_hi": "अंगूठा = बल · तर्जनी = क्षेत्र · मध्यमा = धारा", "points_hi": ["विद्युत मोटर में बल/गति की दिशा निकालने में उपयोग।"]},
+  {"title": "Wire Colour Code", "chapter_hi": "अध्याय 12", "title_hi": "तार रंग कोड", "formula_hi": "लाल = विद्युन्मय · काला = उदासीन · हरा = भूसंपर्क", "points_hi": ["भारत घरेलू AC आपूर्ति: 220 V, 50 Hz।"]}
+]
