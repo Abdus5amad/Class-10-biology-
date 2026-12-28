@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.biosprint.app.ui.components.BioBadge
 import com.biosprint.app.ui.components.BioCard
+import com.biosprint.app.ui.components.InlineChemistryDiagram
 import com.biosprint.app.ui.components.tactileClickable
 import com.biosprint.app.ui.theme.BioSprintTokens
 import com.biosprint.app.ui.theme.TabularNumsFeature
@@ -216,6 +217,11 @@ fun ChemistryTopicScreen(
                         }
                     }
                 }
+            }
+
+            // Inline Scientific Visual Diagram (pH scale, reactivity ladder, hydrocarbon bonds, soap micelle)
+            item {
+                InlineChemistryDiagram(topicId = topic.id, isHindi = isHindi)
             }
 
             if (topic.memoryTrick.isNotBlank()) {

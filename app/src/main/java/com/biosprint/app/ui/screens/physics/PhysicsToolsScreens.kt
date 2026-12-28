@@ -245,12 +245,16 @@ fun PhysicsDiagramsScreen(onBack: () -> Unit) {
                         Text("Linear Relationship (Slope = Resistance R)", style = MaterialTheme.typography.titleMedium, color = t.textPrimary)
                         Spacer(Modifier.height(12.dp))
                         val axisColor = t.textSecondary
-                        Canvas(modifier = Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(14.dp)).background(t.elevated).padding(16.dp)) {
-                            // Axes
-                            drawLine(axisColor, Offset(16f, size.height - 16f), Offset(size.width - 16f, size.height - 16f), strokeWidth = 4f, cap = StrokeCap.Round)
-                            drawLine(axisColor, Offset(16f, size.height - 16f), Offset(16f, 16f), strokeWidth = 4f, cap = StrokeCap.Round)
-                            // V = IR linear line
-                            drawLine(physAccent, Offset(16f, size.height - 16f), Offset(size.width - 36f, 24f), strokeWidth = 7f, cap = StrokeCap.Round)
+                        Box(modifier = Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(14.dp)).background(t.elevated).padding(16.dp)) {
+                            Canvas(modifier = Modifier.fillMaxWidth().height(118.dp)) {
+                                // Axes
+                                drawLine(axisColor, Offset(20f, size.height - 14f), Offset(size.width - 12f, size.height - 14f), strokeWidth = 4f, cap = StrokeCap.Round)
+                                drawLine(axisColor, Offset(20f, size.height - 14f), Offset(20f, 10f), strokeWidth = 4f, cap = StrokeCap.Round)
+                                // V = IR linear line
+                                drawLine(physAccent, Offset(20f, size.height - 14f), Offset(size.width - 28f, 18f), strokeWidth = 7f, cap = StrokeCap.Round)
+                            }
+                            Text("V (Volt)", style = MaterialTheme.typography.labelSmall, color = t.textSecondary, modifier = Modifier.align(Alignment.TopStart).padding(start = 26.dp))
+                            Text("I (Ampere)", style = MaterialTheme.typography.labelSmall, color = t.textSecondary, modifier = Modifier.align(Alignment.BottomEnd))
                         }
                         Spacer(Modifier.height(8.dp))
                         Text("At constant temperature, current I is directly proportional to potential difference V. Straight line through origin proves ohmic behaviour.", style = MaterialTheme.typography.bodySmall, color = t.textSecondary)

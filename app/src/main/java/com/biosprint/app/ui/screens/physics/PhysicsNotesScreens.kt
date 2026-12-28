@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.biosprint.app.ui.components.BioBadge
 import com.biosprint.app.ui.components.BioCard
+import com.biosprint.app.ui.components.InlinePhysicsDiagram
 import com.biosprint.app.ui.components.tactileClickable
 import com.biosprint.app.ui.theme.BioSprintTokens
 import com.biosprint.app.ui.theme.TabularNumsFeature
@@ -162,6 +163,11 @@ fun PhysicsTopicScreen(topicId: String, viewModel: MainViewModel, onBack: () -> 
                         }
                     }
                 }
+            }
+
+            // Inline Scientific Visual Diagram (Reflection law, Vision defects, Ohm's law graph, Bar magnet field lines)
+            item {
+                InlinePhysicsDiagram(topicId = topic.id, isHindi = isHindi)
             }
             if (topic.memoryTrick.isNotBlank()) {
                 item {
