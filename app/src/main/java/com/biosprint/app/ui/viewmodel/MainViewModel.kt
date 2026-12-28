@@ -282,10 +282,65 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun startFullScienceMockTest() {
+        startCombinedScienceMock(20)
+    }
+
+    fun startCombinedScienceMock(count: Int = 20) {
         val hi = isHindiNow
-        val bio = getAllQuestionsLocalized(hi).filter { it.options.isNotEmpty() }.shuffled().take(8)
-        val chem = chemistryRepository.getAllMcqs(hi).shuffled().take(6)
-        val phys = physicsRepository.getAllMcqs(hi).shuffled().take(6)
-        startQuiz(if (hi) "पूर्ण कक्षा 10 विज्ञान मॉक टेस्ट" else "Full Class 10 Science Mock Test", (bio + chem + phys).shuffled(), timedMinutes = 25)
+        val bioPool = getAllQuestionsLocalized(hi).filter { it.options.isNotEmpty() }.shuffled()
+        val chemPool = chemistryRepository.getAllMcqs(hi).shuffled()
+        val physPool = physicsRepository.getAllMcqs(hi).shuffled()
+        val perSub = (count / 3).coerceAtLeast(1)
+        val combined = (bioPool.take(count - 2 * perSub) + chemPool.take(perSub) + physPool.take(perSub)).distinctBy { it.id }.shuffled()
+        val title = if (hi) "संयुक्त विज्ञान मॉक टेस्ट (${combined.size} प्रश्न)" else "Combined Science Mock (${combined.size} Qs)"
+        val mins = (combined.size).coerceIn(10, 60)
+        startQuiz(title, combined, timedMinutes = mins)
+    }
+
+    fun startBiologyMock(count: Int) {
+        val hi = isHindiNow
+        val qs = getAllQuestionsLocalized(hi).filter { it.options.isNotEmpty() }.distinctBy { it.id }.shuffled().take(count)
+        startQuiz(if (hi) "जीव विज्ञान मॉक (${qs.size} प्रश्न)" else "Biology Mock (${qs.size} Qs)", qs, timedMinutes = qs.size.coerceIn(10, 60))
+    }
+
+    fun startChemistryMock(count: Int) {
+        val hi = isHindiNow
+        val qs = chemistryRepository.getAllMcqs(hi).distinctBy { it.id }.shuffled().take(count)
+        startQuiz(if (hi) "रसायन विज्ञान मॉक (${qs.size} प्रश्न)" else "Chemistry Mock (${qs.size} Qs)", qs, timedMinutes = qs.size.coerceIn(10, 60))
+    }
+
+    fun startPhysicsMock(count: Int) {
+        val hi = isHindiNow
+        val qs = physicsRepository.getAllMcqs(hi).distinctBy { it.id }.shuffled().take(count)
+        startQuiz(if (hi) "भौतिक विज्ञान मॉक (${qs.size} प्रश्न)" else "Physics Mock (${qs.size} Qs)", qs, timedMinutes = qs.size.coerceIn(10, 60))
+    }
+
+    fun startChapterCustomQuiz(subject: String, chapterId: String, count: Int, timedMinutes: Int = 0) {
+        val hi = isHindiNow
+        val (title, pool) = when (subject.uppercase()) {
+            "CHEMISTRY" -> {
+                val ch = chemistryRepository.getChapter(chapterId) ?: return
+                val t = if (hi && ch.hindiTitle.isNotBlank()) ch.hindiTitle else "${ch.number}: ${ch.title}"
+                t to chemistryRepository.getQuestionsForChapter(chapterId, hi)
+            }
+            "PHYSICS" -> {
+                val ch = physicsRepository.getChapter(chapterId) ?: return
+                val t = if (hi && ch.hindiTitle.isNotBlank()) ch.hindiTitle else "${ch.number}: ${ch.title}"
+                t to physicsRepository.getQuestionsForChapter(chapterId, hi)
+            }
+            else -> {
+                val ch = getChapterLocalized(chapterId, hi) ?: return
+                "${ch.number}: ${ch.title}" to repository.getQuestionsForChapter(chapterId, hi).filter { it.options.isNotEmpty() }
+            }
+        }
+        val chosen = pool.distinctBy { it.id }.shuffled().take(count.coerceAtLeast(1))
+        startQuiz("$title (${chosen.size} Qs)", chosen, timedMinutes = timedMinutes)
+    }
+
+    fun bestChapterScorePercent(chapterNumberOrTitle: String): Int? {
+        val matches = _stats.value.testResults.filter {
+            it.title.contains(chapterNumberOrTitle, ignoreCase = true)
+        }
+        return matches.maxOfOrNull { it.accuracyPercent }
     }
 }

@@ -68,6 +68,7 @@ fun PracticeScreen(
     val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
     val t = BioSprintTokens.colors
+    val isHindi = settings.language.equals("Hindi", ignoreCase = true)
     val subject = settings.selectedSubject.uppercase()
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -78,9 +79,9 @@ fun PracticeScreen(
     val physBg = if (t.isDark) Color(0x1F818CF8) else Color(0x1A4F46E5)
 
     val heroTitle = when (subject) {
-        "CHEMISTRY" -> "Full Chemistry Mock Test"
-        "PHYSICS" -> "Full Physics Mock Test"
-        else -> "Full Biology Mock Test"
+        "CHEMISTRY" -> if (isHindi) "रसायन विज्ञान मॉक टेस्ट" else "Full Chemistry Mock Test"
+        "PHYSICS" -> if (isHindi) "भौतिक विज्ञान मॉक टेस्ट" else "Full Physics Mock Test"
+        else -> if (isHindi) "जीव विज्ञान मॉक टेस्ट" else "Full Biology Mock Test"
     }
     val heroStart = when (subject) {
         "CHEMISTRY" -> if (t.isDark) Color(0xFF0369A1) else Color(0xFF0284C7)
@@ -105,9 +106,15 @@ fun PracticeScreen(
     ) {
         item {
             Column {
-                Text("Practice & Tests", style = MaterialTheme.typography.headlineMedium, color = t.textPrimary)
+                Text(if (isHindi) "अभ्यास व टेस्ट" else "Practice & Tests", style = MaterialTheme.typography.headlineMedium, color = t.textPrimary)
                 Spacer(Modifier.height(4.dp))
-                Text("Subject-wise mock exams, quizzes & 1,500+ Q bank", style = MaterialTheme.typography.bodySmall, color = t.textSecondary)
+                val totalVerified = viewModel.allQuestions.size + viewModel.chemistryRepository.getAllMcqs().size + viewModel.physicsRepository.getAllMcqs().size
+                val totalBank = 300 + viewModel.chemistryRepository.bank.size + viewModel.physicsRepository.bank.size
+                Text(
+                    if (isHindi) "$totalVerified सत्यापित विषय प्रश्न · $totalBank अतिरिक्त बैंक" else "$totalVerified verified topic Qs · $totalBank practice bank",
+                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = TabularNumsFeature),
+                    color = t.textSecondary
+                )
             }
         }
 
@@ -193,28 +200,46 @@ fun PracticeScreen(
             }
         }
 
-        // Combined Full Science Mock Test bar
+        // Combined Full Science Mock Test card with 20 / 40 / 60 selector pills
         item {
-            BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp, onClick = onStartFullScienceMock) {
-                Row(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Combined Science Mock Test", style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
-                        Text("Biology + Chemistry + Physics · 20 MCQs · 25 min", style = MaterialTheme.typography.labelSmall, color = t.textSecondary)
+            BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(if (isHindi) "संयुक्त विज्ञान मॉक टेस्ट" else "Combined Science Mock Test", style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
+                    Spacer(Modifier.height(2.dp))
+                    Text(if (isHindi) "जीव + रसायन + भौतिक · संतुलित प्रश्न" else "Biology + Chemistry + Physics · Balanced mix", style = MaterialTheme.typography.labelSmall, color = t.textSecondary)
+                    Spacer(Modifier.height(12.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(20, 40, 60).forEach { cnt ->
+                            Box(
+                                modifier = Modifier.weight(1f).height(40.dp).tactileClickable {
+                                    viewModel.startCombinedScienceMock(cnt)
+                                    onOpenQuizPlayer()
+                                }.clip(RoundedCornerShape(999.dp)).background(t.accentTint).border(BorderStroke(1.dp, t.accent.copy(alpha = 0.4f)), RoundedCornerShape(999.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(if (isHindi) "$cnt प्रश्न" else "$cnt Qs", style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = TabularNumsFeature), fontWeight = FontWeight.Bold, color = t.accentLink)
+                            }
+                        }
                     }
-                    Icon(Icons.Outlined.ChevronRight, null, tint = t.accent, modifier = Modifier.size(20.dp))
                 }
             }
         }
 
-        item { SectionHeader(title = "Chapter-wise Tests") }
+        item { SectionHeader(title = if (isHindi) "अध्याय-वार टेस्ट" else "Chapter-wise Tests") }
 
         when (subject) {
             "CHEMISTRY" -> {
                 val repo = viewModel.chemistryRepository
                 items(repo.chapters.filter { it.isBoardExam }, key = { it.id }) { ch ->
                     val count = repo.getQuestionsForChapter(ch.id).size
-                    ChapterTestCard(ch.title, "$count MCQs · Timed 10 min", chemAccent, chemBg) {
-                        viewModel.startChemistryChapterQuiz(ch.id)
+                    val best = viewModel.bestChapterScorePercent(ch.number) ?: viewModel.bestChapterScorePercent(ch.title)
+                    val title = if (isHindi && ch.hindiTitle.isNotBlank()) ch.hindiTitle else ch.title
+                    val meta = buildString {
+                        append(if (isHindi) "$count MCQs उपलब्ध" else "$count MCQs available")
+                        if (best != null) append(if (isHindi) " · श्रेष्ठ: $best%" else " · Best: $best%")
+                    }
+                    ChapterTestCard(title, meta, chemAccent, chemBg) {
+                        viewModel.startChapterCustomQuiz("CHEMISTRY", ch.id, count, timedMinutes = 10)
                         onOpenQuizPlayer()
                     }
                 }
@@ -223,17 +248,29 @@ fun PracticeScreen(
                 val repo = viewModel.physicsRepository
                 items(repo.chapters, key = { it.id }) { ch ->
                     val count = repo.getQuestionsForChapter(ch.id).size
-                    ChapterTestCard(ch.title, "$count MCQs · Timed 10 min", physAccent, physBg) {
-                        viewModel.startPhysicsChapterQuiz(ch.id)
+                    val best = viewModel.bestChapterScorePercent(ch.number) ?: viewModel.bestChapterScorePercent(ch.title)
+                    val title = if (isHindi && ch.hindiTitle.isNotBlank()) ch.hindiTitle else ch.title
+                    val meta = buildString {
+                        append(if (isHindi) "$count MCQs उपलब्ध" else "$count MCQs available")
+                        if (best != null) append(if (isHindi) " · श्रेष्ठ: $best%" else " · Best: $best%")
+                    }
+                    ChapterTestCard(title, meta, physAccent, physBg) {
+                        viewModel.startChapterCustomQuiz("PHYSICS", ch.id, count, timedMinutes = 10)
                         onOpenQuizPlayer()
                     }
                 }
             }
             else -> {
-                items(viewModel.chapters, key = { it.id }) { ch ->
+                val bioChapters = viewModel.getChaptersLocalized(isHindi)
+                items(bioChapters, key = { it.id }) { ch ->
                     val (accent, accentBg) = chapterAccentPair(ch.accentColor)
                     val mcqCount = viewModel.getTopicsForChapter(ch.id).flatMap { it.questions }.count { it.options.isNotEmpty() }
-                    ChapterTestCard(ch.title, "$mcqCount MCQs · Timed 10 min", accent, accentBg) {
+                    val best = viewModel.bestChapterScorePercent(ch.number) ?: viewModel.bestChapterScorePercent(ch.title)
+                    val meta = buildString {
+                        append(if (isHindi) "$mcqCount MCQs उपलब्ध" else "$mcqCount MCQs available")
+                        if (best != null) append(if (isHindi) " · श्रेष्ठ: $best%" else " · Best: $best%")
+                    }
+                    ChapterTestCard(ch.title, meta, accent, accentBg) {
                         onStartChapterQuiz(ch.id)
                     }
                 }

@@ -153,6 +153,7 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     var input by remember { mutableStateOf("") }
     var subject by remember { mutableStateOf("ALL") }
     var eli10 by remember { mutableStateOf(false) }
+    var responseMode by remember { mutableStateOf("SIMPLE") }
     var chatContext by remember { mutableStateOf(TutorConversationContext()) }
     val messages = remember { mutableStateListOf<Pair<String, AiTutorReply>>() }
     val feedbackMap = remember { mutableStateMapOf<Int, Boolean>() }
@@ -161,7 +162,7 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     fun send(text: String) {
-        val (reply, nextCtx) = BioSprintAiEngine.askTutor(text, subject, eli10, isHindi, viewModel, chatContext)
+        val (reply, nextCtx) = BioSprintAiEngine.askTutor(text, subject, eli10 || responseMode == "ELI10", isHindi, viewModel, chatContext, responseMode)
         chatContext = nextCtx
         messages.add(text to reply)
         input = ""
@@ -198,10 +199,36 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
 
         // Functional Subject Filter Chips
         Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("ALL" to "All", "BIOLOGY" to "Biology", "CHEMISTRY" to "Chemistry", "PHYSICS" to "Physics").forEach { (k, label) ->
-                val active = subject == k
-                Box(modifier = Modifier.height(34.dp).tactileClickable { subject = k }.clip(RoundedCornerShape(999.dp)).background(if (active) t.accentTint else t.card).border(BorderStroke(1.dp, if (active) t.accent else t.border), RoundedCornerShape(999.dp)).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-                    Text(label, style = MaterialTheme.typography.labelMedium, color = if (active) t.accentLink else t.textSecondary)
+            listOf("ALL" to (if (isHindi) "सभी" else "All"), "BIOLOGY" to (if (isHindi) "जीव विज्ञान" else "Biology"), "CHEMISTRY" to (if (isHindi) "रसायन" else "Chemistry"), "PHYSICS" to (if (isHindi) "भौतिक" else "Physics")).forEach { (id, lbl) ->
+                val sel = subject == id
+                Box(
+                    modifier = Modifier.tactileClickable { subject = id }
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(if (sel) t.accent else t.card)
+                        .border(BorderStroke(1.dp, if (sel) t.accent else t.border), RoundedCornerShape(999.dp))
+                        .padding(horizontal = 14.dp, vertical = 7.dp)
+                ) {
+                    Text(lbl, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = if (sel) (if (t.isDark) Color.Black else Color.White) else t.textSecondary)
+                }
+            }
+        }
+        // Response Mode Chips
+        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(
+                "SIMPLE" to (if (isHindi) "सरल उत्तर" else "Simple"),
+                "ELI10" to (if (isHindi) "आसान भाषा" else "ELI10"),
+                "BOARD" to (if (isHindi) "बोर्ड उत्तर" else "Board Answer"),
+                "REVISION" to (if (isHindi) "त्वरित रिवीजन" else "Quick Revision")
+            ).forEach { (modeId, lbl) ->
+                val sel = responseMode == modeId
+                Box(
+                    modifier = Modifier.tactileClickable { responseMode = modeId; eli10 = (modeId == "ELI10") }
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(if (sel) t.accentTint else t.elevated)
+                        .border(BorderStroke(1.dp, if (sel) t.accent else t.border), RoundedCornerShape(999.dp))
+                        .padding(horizontal = 12.dp, vertical = 5.dp)
+                ) {
+                    Text(lbl, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = if (sel) t.accentLink else t.textSecondary)
                 }
             }
         }

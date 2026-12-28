@@ -114,7 +114,8 @@ object BioSprintAiEngine {
         explainLikeIm10: Boolean,
         isHindi: Boolean,
         viewModel: MainViewModel,
-        context: TutorConversationContext = TutorConversationContext()
+        context: TutorConversationContext = TutorConversationContext(),
+        responseMode: String = "SIMPLE"
     ): Pair<AiTutorReply, TutorConversationContext> {
         val raw = query.trim()
         val normalized = raw.lowercase(Locale.US).replace(Regex("[^a-z0-9\\s\\u0900-\\u097F']"), " ").replace(Regex("\\s+"), " ").trim()
@@ -346,16 +347,26 @@ object BioSprintAiEngine {
         }
 
         val body = if (isHindi) {
-            if (explainLikeIm10) {
-                "सरल व्याख्या:\n${best.intro}\n\nमुख्य बिंदु:\n${best.notes.take(2).joinToString("\n") { "• $it" }}"
-            } else {
-                "${best.intro}\n\nमुख्य बिंदु:\n${best.notes.take(4).joinToString("\n") { "• $it" }}"
+            when {
+                explainLikeIm10 || responseMode == "ELI10" ->
+                    "सरल व्याख्या (आसान भाषा में):\n${best.intro}\n\nयाद रखें:\n${best.notes.take(2).joinToString("\n") { "• $it" }}"
+                responseMode == "BOARD" ->
+                    "बोर्ड परीक्षा उत्तर (${best.title}):\n${best.intro}\n\nमुख्य बिंदु (अंक हेतु):\n${best.notes.take(4).joinToString("\n") { "• $it" }}${if (best.example != null) "\n\nउदाहरण: ${best.example}" else ""}"
+                responseMode == "REVISION" ->
+                    "त्वरित रिवीजन (${best.title}):\n${best.notes.take(3).joinToString("\n") { "✓ $it" }}"
+                else ->
+                    "${best.intro}\n\nमुख्य बिंदु:\n${best.notes.take(4).joinToString("\n") { "• $it" }}"
             }
         } else {
-            if (explainLikeIm10) {
-                "Simple explanation:\n${best.intro}\n\nQuick takeaways:\n${best.notes.take(2).joinToString("\n") { "• $it" }}"
-            } else {
-                "${best.intro}\n\nKey points:\n${best.notes.take(4).joinToString("\n") { "• $it" }}"
+            when {
+                explainLikeIm10 || responseMode == "ELI10" ->
+                    "Explain Like I'm 10:\n${best.intro}\n\nQuick takeaways:\n${best.notes.take(2).joinToString("\n") { "• $it" }}"
+                responseMode == "BOARD" ->
+                    "Board Exam Answer (${best.title}):\n${best.intro}\n\nKey Marking Points:\n${best.notes.take(4).joinToString("\n") { "• $it" }}${if (best.example != null) "\n\nExample: ${best.example}" else ""}"
+                responseMode == "REVISION" ->
+                    "Quick Revision (${best.title}):\n${best.notes.take(3).joinToString("\n") { "✓ $it" }}"
+                else ->
+                    "${best.intro}\n\nKey points:\n${best.notes.take(4).joinToString("\n") { "• $it" }}"
             }
         }
 
