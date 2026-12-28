@@ -42,9 +42,11 @@ import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -151,21 +153,34 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     val isHindi = settings.language.contains("हिंदी") || settings.language.equals("Hindi", ignoreCase = true)
 
     var input by remember { mutableStateOf("") }
+    var searchQuery by remember { mutableStateOf("") }
     var subject by remember { mutableStateOf("ALL") }
     var eli10 by remember { mutableStateOf(false) }
     var responseMode by remember { mutableStateOf("SIMPLE") }
     var chatContext by remember { mutableStateOf(TutorConversationContext()) }
     val messages = remember { mutableStateListOf<Pair<String, AiTutorReply>>() }
+    val recentSearches = remember { mutableStateListOf<String>() }
     val feedbackMap = remember { mutableStateMapOf<Int, Boolean>() }
 
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     fun send(text: String) {
-        val (reply, nextCtx) = BioSprintAiEngine.askTutor(text, subject, eli10 || responseMode == "ELI10", isHindi, viewModel, chatContext, responseMode)
+        val clean = text.trim()
+        if (clean.isEmpty()) return
+        if (clean.length >= 3 && !recentSearches.contains(clean)) {
+            recentSearches.add(0, clean)
+            if (recentSearches.size > 6) recentSearches.removeAt(recentSearches.lastIndex)
+        }
+        val (reply, nextCtx) = BioSprintAiEngine.askTutor(clean, subject, eli10 || responseMode == "ELI10", isHindi, viewModel, chatContext, responseMode)
         chatContext = nextCtx
-        messages.add(text to reply)
+        messages.add(clean to reply)
         input = ""
+        searchQuery = ""
+    }
+
+    val liveSuggestions = remember(searchQuery, subject, isHindi) {
+        BioSprintAiEngine.searchTopics(searchQuery, subject, isHindi, viewModel, limit = 5)
     }
 
     Column(modifier = Modifier.fillMaxSize().background(t.canvas).imePadding()) {
@@ -197,6 +212,62 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             }
         }
 
+        // Prominent Top Search Bar (Offline Indexed across all 3 subjects)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 4.dp)
+                .height(46.dp)
+                .clip(RoundedCornerShape(999.dp))
+                .background(t.card)
+                .border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp))
+                .padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Outlined.Search, null, tint = t.textTertiary, modifier = Modifier.size(19.dp))
+            Spacer(Modifier.width(8.dp))
+            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                if (searchQuery.isEmpty()) {
+                    Text(
+                        if (isHindi) "कोई भी विषय, प्रश्न या अवधारणा खोजें..." else "Search any topic, question or concept...",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = t.textTertiary,
+                        maxLines = 1
+                    )
+                }
+                BasicTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = t.textPrimary),
+                    cursorBrush = SolidColor(t.accent),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            if (searchQuery.isNotEmpty()) {
+                Icon(Icons.Rounded.Close, "Clear search", tint = t.textSecondary, modifier = Modifier.size(18.dp).tactileClickable { searchQuery = "" })
+            }
+        }
+
+        // Live Offline Search Suggestions dropdown
+        AnimatedVisibility(visible = liveSuggestions.isNotEmpty()) {
+            BioCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), cornerRadius = 18.dp) {
+                Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                    liveSuggestions.forEachIndexed { idx, (subjLbl, title) ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().tactileClickable { send(title) }.padding(horizontal = 14.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(title, style = MaterialTheme.typography.bodySmall, color = t.textPrimary, modifier = Modifier.weight(1f))
+                            BioBadge(text = subjLbl, containerColor = t.accentTint, contentColor = t.accentLink)
+                        }
+                        if (idx < liveSuggestions.lastIndex) HorizontalDivider(thickness = 1.dp, color = t.divider)
+                    }
+                }
+            }
+        }
+
         // Functional Subject Filter Chips
         Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("ALL" to (if (isHindi) "सभी" else "All"), "BIOLOGY" to (if (isHindi) "जीव विज्ञान" else "Biology"), "CHEMISTRY" to (if (isHindi) "रसायन" else "Chemistry"), "PHYSICS" to (if (isHindi) "भौतिक" else "Physics")).forEach { (id, lbl) ->
@@ -212,11 +283,12 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 }
             }
         }
-        // Response Mode Chips
+        // Response Mode Chips (5 modes including NCERT-Based Answer)
         Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
                 "SIMPLE" to (if (isHindi) "सरल उत्तर" else "Simple"),
                 "ELI10" to (if (isHindi) "आसान भाषा" else "ELI10"),
+                "NCERT" to (if (isHindi) "NCERT उत्तर" else "NCERT"),
                 "BOARD" to (if (isHindi) "बोर्ड उत्तर" else "Board Answer"),
                 "REVISION" to (if (isHindi) "त्वरित रिवीजन" else "Quick Revision")
             ).forEach { (modeId, lbl) ->
@@ -242,8 +314,23 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             if (messages.isEmpty()) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Try asking:", style = MaterialTheme.typography.labelLarge, color = t.textSecondary)
-                        listOf("Hii", "What is photosynthesis?", "What is Ohm's law?", "Explain acids and bases", "Where does it occur?").forEach { prompt ->
+                        if (recentSearches.isNotEmpty()) {
+                            Text(if (isHindi) "हाल की खोज:" else "Recent searches:", style = MaterialTheme.typography.labelLarge, color = t.textSecondary)
+                            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                recentSearches.forEach { rs ->
+                                    Box(modifier = Modifier.tactileClickable { send(rs) }.clip(RoundedCornerShape(999.dp)).background(t.elevated).border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp)).padding(horizontal = 12.dp, vertical = 6.dp)) {
+                                        Text(rs, style = MaterialTheme.typography.labelSmall, color = t.textPrimary)
+                                    }
+                                }
+                            }
+                        }
+                        Text(if (isHindi) "पूछकर देखें:" else "Try asking:", style = MaterialTheme.typography.labelLarge, color = t.textSecondary)
+                        val starters = if (isHindi) {
+                            listOf("नमस्ते", "प्रकाश संश्लेषण क्या है?", "ओम का नियम क्या है?", "अम्ल और क्षारक समझाओ", "नेफ्रॉन की संरचना")
+                        } else {
+                            listOf("Hii", "What is photosynthesis?", "What is Ohm's law?", "Explain acids and bases", "Explain nephron")
+                        }
+                        starters.forEach { prompt ->
                             BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 16.dp, onClick = { send(prompt) }) {
                                 Text(prompt, style = MaterialTheme.typography.bodyMedium, color = t.textPrimary, modifier = Modifier.padding(14.dp))
                             }

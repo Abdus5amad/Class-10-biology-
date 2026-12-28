@@ -167,21 +167,36 @@ object BioSprintAiEngine {
             ) to context
         }
 
-        // 3. Conversation follow-up detection using preceding context
-        val isFollowUp = context.lastTitle != null && (
-            normalized.contains("where does it") ||
-                normalized.contains("where do they") ||
-                normalized.contains("explain in hindi") ||
-                normalized.contains("explain it in hindi") ||
-                normalized.contains("in hindi") ||
-                normalized.contains("give example") ||
-                normalized.contains("example of it") ||
-                normalized.contains("simple version") ||
-                normalized.contains("explain again") ||
-                normalized == "why" ||
-                normalized == "example" ||
-                normalized == "formula"
-            )
+        // 3. Conversation follow-up detection using preceding context (and helpful prompt if no context yet!)
+        val isPronounFollowUp = normalized.contains("where does it") ||
+            normalized.contains("where do they") ||
+            normalized.contains("explain in hindi") ||
+            normalized.contains("explain it in hindi") ||
+            normalized.contains("in hindi") ||
+            normalized.contains("give example") ||
+            normalized.contains("example of it") ||
+            normalized.contains("simple version") ||
+            normalized.contains("explain again") ||
+            normalized == "why" ||
+            normalized == "example" ||
+            normalized == "formula"
+
+        if (isPronounFollowUp && context.lastTitle == null) {
+            return AiTutorReply(
+                subject = if (isHindi) "BioSprint ट्यूटर" else "BioSprint Tutor",
+                title = if (isHindi) "आप किस विषय के बारे में पूछ रहे हैं?" else "Which topic are you asking about?",
+                body = if (isHindi) {
+                    "कृपया पहले विषय का नाम लिखें, जैसे:\n• \"प्रकाश संश्लेषण कहाँ होता है?\"\n• \"मनुष्य में निषेचन कहाँ होता है?\"\n• \"ओम का नियम क्या है?\""
+                } else {
+                    "Please mention a topic first so I can answer accurately! For example:\n• \"Where does photosynthesis occur?\"\n• \"Where does fertilisation occur in humans?\"\n• \"What is Ohm's law?\""
+                },
+                modeLabel = "OFFLINE VERIFIED NOTES",
+                sourceNote = if (isHindi) "स्पष्टीकरण हेतु संदर्भ आवश्यक" else "Clarification prompt — no topic selected yet",
+                isGreeting = true
+            ) to context
+        }
+
+        val isFollowUp = context.lastTitle != null && isPronounFollowUp
         if (isFollowUp) {
             val prevTitle = context.lastTitle!!
             val replyBody = when {
@@ -350,6 +365,8 @@ object BioSprintAiEngine {
             when {
                 explainLikeIm10 || responseMode == "ELI10" ->
                     "सरल व्याख्या (आसान भाषा में):\n${best.intro}\n\nयाद रखें:\n${best.notes.take(2).joinToString("\n") { "• $it" }}"
+                responseMode == "NCERT" ->
+                    "NCERT-आधारित उत्तर (${best.title}):\n${best.intro}\n\nमुख्य तथ्य:\n${best.notes.joinToString("\n") { "• $it" }}"
                 responseMode == "BOARD" ->
                     "बोर्ड परीक्षा उत्तर (${best.title}):\n${best.intro}\n\nमुख्य बिंदु (अंक हेतु):\n${best.notes.take(4).joinToString("\n") { "• $it" }}${if (best.example != null) "\n\nउदाहरण: ${best.example}" else ""}"
                 responseMode == "REVISION" ->
@@ -361,6 +378,8 @@ object BioSprintAiEngine {
             when {
                 explainLikeIm10 || responseMode == "ELI10" ->
                     "Explain Like I'm 10:\n${best.intro}\n\nQuick takeaways:\n${best.notes.take(2).joinToString("\n") { "• $it" }}"
+                responseMode == "NCERT" ->
+                    "NCERT-Based Answer (${best.title}):\n${best.intro}\n\nKey NCERT Facts:\n${best.notes.joinToString("\n") { "• $it" }}"
                 responseMode == "BOARD" ->
                     "Board Exam Answer (${best.title}):\n${best.intro}\n\nKey Marking Points:\n${best.notes.take(4).joinToString("\n") { "• $it" }}${if (best.example != null) "\n\nExample: ${best.example}" else ""}"
                 responseMode == "REVISION" ->
@@ -387,6 +406,49 @@ object BioSprintAiEngine {
             modeLabel = "OFFLINE VERIFIED NOTES",
             sourceNote = best.sourceNote
         ) to newCtx
+    }
+
+    /**
+     * Offline instant search suggestions across all 3 subjects (74 verified topics).
+     */
+    fun searchTopics(
+        query: String,
+        preferredSubject: String,
+        isHindi: Boolean,
+        viewModel: MainViewModel,
+        limit: Int = 6
+    ): List<Pair<String, String>> {
+        val q = query.trim().lowercase(Locale.US)
+        if (q.length < 2) return emptyList()
+        val hits = mutableListOf<Triple<Int, String, String>>() // score, subject, title
+
+        fun check(subjLabel: String, title: String, intro: String, extras: List<String>) {
+            val tl = title.lowercase(Locale.US)
+            val il = intro.lowercase(Locale.US)
+            val ex = extras.joinToString(" ").lowercase(Locale.US)
+            val score = when {
+                tl.startsWith(q) -> 100
+                tl.contains(q) -> 70
+                ex.contains(q) -> 40
+                il.contains(q) -> 20
+                else -> 0
+            }
+            if (score > 0) hits.add(Triple(score, subjLabel, title))
+        }
+
+        if (preferredSubject == "ALL" || preferredSubject == "BIOLOGY") {
+            val label = if (isHindi) "जीव विज्ञान" else "Biology"
+            viewModel.getAllTopicsLocalized(isHindi).forEach { check(label, it.title, it.intro, it.terminology) }
+        }
+        if (preferredSubject == "ALL" || preferredSubject == "CHEMISTRY") {
+            val label = if (isHindi) "रसायन" else "Chemistry"
+            viewModel.chemistryRepository.getTopics(isHindi).forEach { check(label, it.title, it.intro, it.equations) }
+        }
+        if (preferredSubject == "ALL" || preferredSubject == "PHYSICS") {
+            val label = if (isHindi) "भौतिक" else "Physics"
+            viewModel.physicsRepository.getTopics(isHindi).forEach { check(label, it.title, it.intro, it.formulas) }
+        }
+        return hits.sortedByDescending { it.first }.distinctBy { it.third }.take(limit).map { it.second to it.third }
     }
 
     /**
