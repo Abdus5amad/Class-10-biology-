@@ -138,11 +138,11 @@ fun PhysicsTopicScreen(topicId: String, viewModel: MainViewModel, onBack: () -> 
             Spacer(Modifier.width(14.dp))
             Text(topic.title, style = MaterialTheme.typography.titleLarge, color = t.textPrimary, modifier = Modifier.weight(1f), maxLines = 2)
         }
-        LazyColumn(modifier = Modifier.weight(1f), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        LazyColumn(modifier = Modifier.weight(1f), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             item { Text(topic.intro, style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp), color = t.textSecondary) }
             item {
                 BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
-                    Column(modifier = Modifier.padding(18.dp)) {
+                    Column(modifier = Modifier.padding(16.dp)) {
                         BioBadge(text = if (isHindi) "त्वरित नोट्स" else "QUICK NOTES", containerColor = physBg, contentColor = physAccent)
                         Spacer(Modifier.height(10.dp))
                         topic.notes.forEachIndexed { idx, line ->

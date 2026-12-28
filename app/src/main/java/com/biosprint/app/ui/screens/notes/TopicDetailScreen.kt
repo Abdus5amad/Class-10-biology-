@@ -151,8 +151,8 @@ fun TopicDetailScreen(
             state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                start = 20.dp,
-                end = 20.dp,
+                start = 12.dp,
+                end = 12.dp,
                 top = statusBarTop + 76.dp,
                 bottom = navBarBottom + 104.dp
             ),

@@ -343,4 +343,49 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         return matches.maxOfOrNull { it.accuracyPercent }
     }
+
+    /**
+     * Deterministic 20-Test Series per subject (60 total mock slots).
+     * Draws 20 UNIQUE non-repeating MCQs from the verified subject pool using a stable test seed.
+     * Note: Tests share questions across the series until the pool reaches 400 unique MCQs/subject.
+     */
+    fun startSubjectMockTest(subject: String, testNumber: Int) {
+        val hi = isHindiNow
+        val upper = subject.uppercase()
+        val pool = when (upper) {
+            "CHEMISTRY" -> chemistryRepository.getAllMcqs(hi)
+            "PHYSICS" -> physicsRepository.getAllMcqs(hi)
+            else -> getAllQuestionsLocalized(hi).filter { it.options.isNotEmpty() }
+        }.distinctBy { it.id }
+        val seed = (upper.hashCode() * 31L) + testNumber * 997L
+        val chosen = pool.shuffled(kotlin.random.Random(seed)).take(20)
+        val numStr = testNumber.toString().padStart(2, '0')
+        val label = when {
+            hi && upper == "CHEMISTRY" -> "रसायन मॉक टेस्ट $numStr"
+            hi && upper == "PHYSICS" -> "भौतिक मॉक टेस्ट $numStr"
+            hi -> "जीव विज्ञान मॉक टेस्ट $numStr"
+            upper == "CHEMISTRY" -> "Chemistry Mock Test $numStr"
+            upper == "PHYSICS" -> "Physics Mock Test $numStr"
+            else -> "Biology Mock Test $numStr"
+        }
+        startQuiz(label, chosen, timedMinutes = 20)
+    }
+
+    fun mockTestBestScore(subject: String, testNumber: Int): Int? {
+        val numStr = testNumber.toString().padStart(2, '0')
+        val upper = subject.uppercase()
+        val enPrefix = when (upper) {
+            "CHEMISTRY" -> "Chemistry Mock Test $numStr"
+            "PHYSICS" -> "Physics Mock Test $numStr"
+            else -> "Biology Mock Test $numStr"
+        }
+        val hiPrefix = when (upper) {
+            "CHEMISTRY" -> "रसायन मॉक टेस्ट $numStr"
+            "PHYSICS" -> "भौतिक मॉक टेस्ट $numStr"
+            else -> "जीव विज्ञान मॉक टेस्ट $numStr"
+        }
+        return _stats.value.testResults
+            .filter { it.title == enPrefix || it.title == hiPrefix }
+            .maxOfOrNull { it.accuracyPercent }
+    }
 }

@@ -225,6 +225,106 @@ fun PracticeScreen(
             }
         }
 
+        // 20-Test Subject Mock Series (60 total mock slots: 20 Bio + 20 Chem + 20 Phys)
+        item {
+            val subjectPoolSize = when (subject) {
+                "CHEMISTRY" -> viewModel.chemistryRepository.getAllMcqs().size
+                "PHYSICS" -> viewModel.physicsRepository.getAllMcqs().size
+                else -> viewModel.allQuestions.count { it.options.isNotEmpty() }
+            }
+            val completedMocks = (1..20).count { viewModel.mockTestBestScore(subject, it) != null }
+            val avgBest = (1..20).mapNotNull { viewModel.mockTestBestScore(subject, it) }.takeIf { it.isNotEmpty() }?.average()?.toInt()
+            val subjAccent = when (subject) {
+                "CHEMISTRY" -> chemAccent
+                "PHYSICS" -> physAccent
+                else -> t.accent
+            }
+            val subjBg = when (subject) {
+                "CHEMISTRY" -> chemBg
+                "PHYSICS" -> physBg
+                else -> t.accentTint
+            }
+            val subjName = when {
+                isHindi && subject == "CHEMISTRY" -> "रसायन विज्ञान"
+                isHindi && subject == "PHYSICS" -> "भौतिक विज्ञान"
+                isHindi -> "जीव विज्ञान"
+                subject == "CHEMISTRY" -> "Chemistry"
+                subject == "PHYSICS" -> "Physics"
+                else -> "Biology"
+            }
+
+            BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                if (isHindi) "$subjName — 20 मॉक टेस्ट सीरीज़" else "$subjName — 20 Mock Tests",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = t.textPrimary
+                            )
+                            Text(
+                                buildString {
+                                    append(if (isHindi) "$completedMocks/20 पूर्ण" else "$completedMocks/20 completed")
+                                    if (avgBest != null) append(if (isHindi) " · औसत: $avgBest%" else " · Avg best: $avgBest%")
+                                },
+                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TabularNumsFeature),
+                                color = subjAccent
+                            )
+                        }
+                        BioBadge(
+                            text = if (isHindi) "${subjectPoolSize} सत्यापित प्रश्न" else "$subjectPoolSize Q pool",
+                            containerColor = subjBg,
+                            contentColor = subjAccent
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        if (isHindi) "प्रत्येक टेस्ट में 20 अद्वितीय प्रश्न (20 मिनट)। टेस्ट के बीच कुछ प्रश्न $subjectPoolSize प्रश्न पूल से दोहराए जाते हैं।"
+                        else "Each test picks 20 non-repeating MCQs (20 min). Sets sample across the $subjectPoolSize verified MCQ pool.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = t.textSecondary
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (rowIdx in 0 until 5) {
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                for (colIdx in 0 until 4) {
+                                    val testNum = rowIdx * 4 + colIdx + 1
+                                    val best = viewModel.mockTestBestScore(subject, testNum)
+                                    val done = best != null
+                                    Column(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .background(if (done) subjBg else t.elevated)
+                                            .border(BorderStroke(1.dp, if (done) subjAccent.copy(alpha = 0.5f) else t.border), RoundedCornerShape(14.dp))
+                                            .tactileClickable {
+                                                viewModel.startSubjectMockTest(subject, testNum)
+                                                onOpenQuizPlayer()
+                                            }
+                                            .padding(vertical = 8.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Text(
+                                            "#${testNum.toString().padStart(2, '0')}",
+                                            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = TabularNumsFeature),
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (done) subjAccent else t.textPrimary
+                                        )
+                                        Text(
+                                            if (done) "$best%" else "20 Q",
+                                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TabularNumsFeature),
+                                            color = if (done) subjAccent else t.textSecondary
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         item { SectionHeader(title = if (isHindi) "अध्याय-वार टेस्ट" else "Chapter-wise Tests") }
 
         when (subject) {

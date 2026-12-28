@@ -186,8 +186,8 @@ fun ChemistryTopicScreen(
 
         LazyColumn(
             modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {
                 Text(topic.intro, style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp), color = t.textSecondary)
@@ -195,7 +195,7 @@ fun ChemistryTopicScreen(
 
             item {
                 BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
-                    Column(modifier = Modifier.padding(18.dp)) {
+                    Column(modifier = Modifier.padding(16.dp)) {
                         BioBadge(text = if (isHindi) "त्वरित नोट्स" else "QUICK NOTES", containerColor = chemBg, contentColor = chemAccent)
                         Spacer(Modifier.height(10.dp))
                         topic.notes.forEachIndexed { idx, line ->
