@@ -660,10 +660,10 @@
     "difficulty": "Medium",
     "intro": "Endocrine glands release chemical messengers called hormones directly into the bloodstream to coordinate slower, wide-reaching changes.",
     "notes": [
-      "Adrenal gland → Adrenaline ('fight or flight' hormone): Increases heart rate, breathing rate, and blood flow to skeletal muscles during stress/fear.",
-      "Thyroid gland → Thyroxin: Regulates carbohydrate, protein, and fat metabolism for balanced growth. Needs iodine! Deficiency causes goitre (swollen neck).",
-      "Pituitary gland → Growth hormone: Regulates height/growth. Too little causes dwarfism; too much causes gigantism.",
-      "Pancreas → Insulin: Lowers blood sugar level. Deficiency causes diabetes.",
+      "Adrenal gland → Adrenaline ('fight or flight' hormone): Increases heart rate, breathing rate, and redirects blood from the digestive system and skin to skeletal muscles during stress/fear.",
+      "Thyroid gland → Thyroxine: Regulates carbohydrate, protein, and fat metabolism for balanced growth. Iodine is essential for thyroxine synthesis; deficiency causes goitre (swollen neck).",
+      "Pituitary gland → Growth hormone: Regulates overall growth and development. Deficiency in childhood causes dwarfism; excess causes gigantism.",
+      "Pancreas → Insulin: Regulates blood glucose (sugar) level by lowering excess sugar in the blood. Deficiency causes diabetes.",
       "Testes (male) → Testosterone; Ovaries (female) → Oestrogen: Drive puberty changes and reproduction."
     ],
     "conceptExplanation": "While electrical nerve impulses are fast, they only reach cells connected to nerve tissue. Hormones travel via the blood to every cell in the body, providing steady, long-lasting chemical coordination for growth, metabolism, stress response, and reproduction.",

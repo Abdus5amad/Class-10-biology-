@@ -900,9 +900,10 @@ private fun NotebookRuledText(
     italic: Boolean,
     modifier: Modifier = Modifier
 ) {
-    var layoutResult by remember(text, fontSize, lineHeight) { mutableStateOf<TextLayoutResult?>(null) }
+    val annotated = remember(text) { ScientificTermHighlighter.annotate(text) }
+    var layoutResult by remember(annotated, fontSize, lineHeight) { mutableStateOf<TextLayoutResult?>(null) }
     Text(
-        text = text,
+        text = annotated,
         fontFamily = HandwrittenFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = fontSize,
