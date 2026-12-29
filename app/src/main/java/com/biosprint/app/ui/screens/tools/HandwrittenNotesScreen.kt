@@ -80,20 +80,21 @@ import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.ScientificDiagramCard
 import com.biosprint.app.ui.components.tactileClickable
 import com.biosprint.app.ui.theme.BioSprintTokens
+import com.biosprint.app.ui.theme.HandwrittenFontFamily
 import com.biosprint.app.ui.viewmodel.MainViewModel
 
 private const val HW_PREFS = "scisprint_handwritten_prefs"
 
-// Plain white notebook paper palette (always crisp light paper, matching real student notes)
-private val PaperBg = Color(0xFFFFFDF7)
-private val RuledLine = Color(0xFFDBEAFE)
+// Plain white notebook paper palette — natural black ballpoint ink + pastel highlighters
+private val PaperBg = Color(0xFFFFFFFF)
+private val RuledLine = Color(0xFFD6E4F0)
 private val MarginRed = Color(0xFFFCA5A5)
-private val InkBlue = Color(0xFF1E3A5F)
-private val InkDark = Color(0xFF1F2937)
+private val InkBlue = Color(0xFF1E242B)   // natural black/charcoal ballpoint pen
+private val InkDark = Color(0xFF161A1E)
 private val HighlightYellow = Color(0xFFFEF08A)
-private val HighlightGreen = Color(0xFFBBF7D0)
+private val HighlightGreen = Color(0xFFFED7AA) // pastel orange highlighter
 private val HighlightPink = Color(0xFFFBCFE8)
-private val HighlightBlue = Color(0xFFBFDBFE)
+private val HighlightBlue = Color(0xFFBAE6FD)
 
 private data class NotebookPage(
     val id: String,
@@ -661,7 +662,7 @@ private fun NotebookChapterReader(
                         )
                     }
 
-                    // Highlighted handwritten-style topic title
+                    // Highlighted handwritten-style topic title (Kalam bold print + yellow highlighter)
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(4.dp))
@@ -670,23 +671,22 @@ private fun NotebookChapterReader(
                     ) {
                         Text(
                             currentPage.topicTitle,
-                            fontFamily = FontFamily.Serif,
-                            fontStyle = FontStyle.Italic,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 20.sp,
-                            lineHeight = 26.sp,
-                            color = InkBlue,
+                            fontFamily = HandwrittenFontFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 22.sp,
+                            lineHeight = 28.sp,
+                            color = InkDark,
                             textDecoration = TextDecoration.Underline
                         )
                     }
 
-                    // Baseline-locked ruled notebook introduction
+                    // Baseline-locked ruled notebook introduction in natural black ballpoint pen
                     NotebookRuledText(
                         text = currentPage.intro,
-                        fontSize = 15.sp,
+                        fontSize = 16.sp,
                         lineHeight = 28.sp,
                         color = InkDark,
-                        italic = true
+                        italic = false
                     )
 
                     // Key handwritten bullet notes with subject-colored highlighter label
@@ -887,9 +887,9 @@ private fun NotebookChapterReader(
 }
 
 /**
- * Renders handwritten-style notebook text where EVERY line (including wrapped lines,
- * large font scaling, and Hindi Devanagari) sits naturally on its own ruled horizontal
- * blue line using exact TextLayoutResult baselines.
+ * Renders natural handwritten print-style notebook text (Kalam font, EN + Hindi)
+ * where EVERY line (including wrapped lines and font scaling) sits on its own
+ * ruled horizontal blue/grey line using exact TextLayoutResult baselines.
  */
 @Composable
 private fun NotebookRuledText(
@@ -903,8 +903,8 @@ private fun NotebookRuledText(
     var layoutResult by remember(text, fontSize, lineHeight) { mutableStateOf<TextLayoutResult?>(null) }
     Text(
         text = text,
-        fontFamily = FontFamily.Serif,
-        fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
+        fontFamily = HandwrittenFontFamily,
+        fontWeight = FontWeight.Normal,
         fontSize = fontSize,
         lineHeight = lineHeight,
         color = color,
