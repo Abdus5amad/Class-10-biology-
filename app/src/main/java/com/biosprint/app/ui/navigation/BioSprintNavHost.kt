@@ -88,7 +88,9 @@ import com.biosprint.app.ui.screens.settings.SettingsScreen
 import com.biosprint.app.ui.screens.splash.SplashScreen
 import com.biosprint.app.ui.screens.tools.DefinitionsScreen
 import com.biosprint.app.ui.screens.tools.DiagramsScreen
+import com.biosprint.app.ui.screens.tools.FormulaAndQuestionsBankScreen
 import com.biosprint.app.ui.screens.tools.HandwrittenNotesScreen
+import com.biosprint.app.ui.screens.tools.OmrPracticeScreen
 import com.biosprint.app.ui.screens.tools.MemoryTricksScreen
 import com.biosprint.app.ui.theme.BioSprintStrings
 import com.biosprint.app.ui.theme.BioSprintTokens
@@ -184,6 +186,8 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                     onOpenDiagrams = { navController.navigate(Routes.DIAGRAMS) },
                     onOpenMemoryTricks = { navController.navigate(Routes.MEMORY_TRICKS) },
                     onOpenHandwrittenNotes = { navController.navigate(Routes.HANDWRITTEN_NOTES) },
+                    onOpenOmrPractice = { navController.navigate(Routes.OMR_PRACTICE) },
+                    onOpenFormulaBank = { navController.navigate(Routes.FORMULA_BANK) },
                     onOpenChemistry = { navController.navigate(Routes.CHEMISTRY_HOME) },
                     onOpenPhysics = { navController.navigate(Routes.PHYSICS_HOME) },
                     onStartFullScienceMock = {
@@ -362,6 +366,20 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
 
             composable(Routes.HANDWRITTEN_NOTES) {
                 HandwrittenNotesScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.OMR_PRACTICE) {
+                OmrPracticeScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.FORMULA_BANK) {
+                FormulaAndQuestionsBankScreen(
                     viewModel = viewModel,
                     onBack = { navController.popBackStack() }
                 )

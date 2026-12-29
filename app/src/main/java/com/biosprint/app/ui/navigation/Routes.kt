@@ -21,6 +21,8 @@ object Routes {
     const val DIAGRAMS = "diagrams"
     const val MEMORY_TRICKS = "memory_tricks"
     const val HANDWRITTEN_NOTES = "handwritten_notes"
+    const val OMR_PRACTICE = "omr_practice"
+    const val FORMULA_BANK = "formula_bank"
 
     // Chemistry subject routes
     const val CHEMISTRY_HOME = "chemistry_home"

@@ -32,7 +32,9 @@ import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.FactCheck
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Quiz
@@ -88,6 +90,8 @@ fun HomeScreen(
     onOpenDiagrams: () -> Unit,
     onOpenMemoryTricks: () -> Unit,
     onOpenHandwrittenNotes: () -> Unit,
+    onOpenOmrPractice: () -> Unit,
+    onOpenFormulaBank: () -> Unit,
     onOpenChemistry: () -> Unit,
     onOpenPhysics: () -> Unit,
     onStartFullScienceMock: () -> Unit,
@@ -643,6 +647,30 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = onOpenHandwrittenNotes
                 )
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    QuickAccessCard(
+                        title = if (isHindi) "OMR अभ्यास" else "OMR Practice",
+                        subtitle = if (isHindi) "20 / 40 / 60 प्रश्न शीट" else "Bubble sheet · Timed",
+                        icon = Icons.Outlined.FactCheck,
+                        accent = t.chapterViolet,
+                        accentBg = t.chapterVioletBg,
+                        modifier = Modifier.weight(1f),
+                        onClick = onOpenOmrPractice
+                    )
+                    QuickAccessCard(
+                        title = if (isHindi) "सूत्र व प्रश्न बैंक" else "Formula Bank",
+                        subtitle = if (isHindi) "सूत्र, समीकरण व महत्वपूर्ण प्रश्न" else "Equations & Key Qs",
+                        icon = Icons.Outlined.Calculate,
+                        accent = t.chapterSky,
+                        accentBg = t.chapterSkyBg,
+                        modifier = Modifier.weight(1f),
+                        onClick = onOpenFormulaBank
+                    )
+                }
             }
         }
 
