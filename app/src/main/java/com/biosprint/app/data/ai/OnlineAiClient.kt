@@ -15,7 +15,7 @@ import java.net.SocketTimeoutException
 import java.net.URL
 
 /**
- * Secure Online AI Client for BioSprint.
+ * Secure Online AI Client for SciSprint.
  *
  * - NEVER embeds OpenAI/Gemini API keys inside the Android APK or repo.
  * - Calls your Cloudflare Worker proxy configured via BuildConfig.AI_BACKEND_URL.
@@ -180,7 +180,7 @@ object OnlineAiClient {
                     return@withContext Result.failure(RuntimeException("Empty answer received from AI backend."))
                 }
 
-                val source = json.optString("source", "BioSprint Live AI")
+                val source = json.optString("source", "SciSprint Live AI")
                 val model = json.optString("model", "online-ai")
 
                 return@withContext Result.success(

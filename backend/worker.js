@@ -1,5 +1,5 @@
 /**
- * BioSprint Secure AI Backend Proxy (Cloudflare Worker)
+ * SciSprint Secure AI Backend Proxy (Cloudflare Worker)
  *
  * - Keeps AI_API_KEY strictly in Cloudflare Worker secrets (NEVER in Android APK/repo).
  * - Automatic exponential-backoff retry on HTTP 429 and 503.
@@ -203,12 +203,12 @@ export default {
         : [];
 
       const systemPrompt = [
-        `You are BioSprint AI Science Tutor for Class 10 (${board}) students.`,
+        `You are SciSprint AI Science Tutor for Class 10 (${board}) students.`,
         `Respond strictly in ${language === "Hindi" ? "clear academic Hindi (Devanagari), preserving chemical formulas, symbols, and SI units" : "simple, student-friendly English"}.`,
         `Selected subject filter: ${subject}. Response style: ${mode}.`,
         `For numericals: always show Given, Required, Formula, Substitution, Calculation, and Final Answer with SI units.`,
         `Never invent historical PYQ exam years, fake citations, or unverified facts.`,
-        context ? `\nVerified BioSprint NCERT Reference Notes:\n${context}` : "",
+        context ? `\nVerified SciSprint NCERT Reference Notes:\n${context}` : "",
       ].join("\n");
 
       if (provider === "openai") {
@@ -237,7 +237,7 @@ export default {
             const answer = data.choices?.[0]?.message?.content?.trim() || "";
             if (!answer) throw new Error("Empty response from OpenAI");
             return new Response(
-              JSON.stringify({ answer, model: configuredModel, source: "BioSprint Live AI (OPENAI)" }),
+              JSON.stringify({ answer, model: configuredModel, source: "SciSprint Live AI (OPENAI)" }),
               { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
             );
           }
@@ -306,7 +306,7 @@ export default {
                 break;
               }
               return new Response(
-                JSON.stringify({ answer, model, source: `BioSprint Live AI (GEMINI)` }),
+                JSON.stringify({ answer, model, source: `SciSprint Live AI (GEMINI)` }),
                 { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
               );
             }

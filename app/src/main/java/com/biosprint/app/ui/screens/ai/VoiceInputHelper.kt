@@ -14,7 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 
 /**
- * Supported voice recognition locales for BioSprint AI Tutor.
+ * Supported voice recognition locales for SciSprint AI Tutor.
  */
 enum class VoiceLocale(val tag: String, val shortLabel: String, val displayLabel: String) {
     ENGLISH("en-IN", "EN", "English"),

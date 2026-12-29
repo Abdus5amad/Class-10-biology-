@@ -579,7 +579,7 @@ fun HomeScreen(
             }
         }
 
-        // Exam Prep Tools (BioSprint 2.0) — 2×2 clean grid
+        // Exam Prep Tools (SciSprint) — 2×2 clean grid
         item {
             Column {
                 SectionHeader(title = s.studyTools)

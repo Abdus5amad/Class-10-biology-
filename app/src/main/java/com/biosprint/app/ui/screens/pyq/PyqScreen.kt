@@ -343,7 +343,7 @@ fun PyqScreen(
                                         modifier = Modifier.size(34.dp).tactileClickable {
                                             val send = Intent(Intent.ACTION_SEND).apply {
                                                 type = "text/plain"
-                                                putExtra(Intent.EXTRA_TEXT, "BioSprint Q (${item.topic}):\n${item.prompt}\n\nAnswer: ${item.answer}")
+                                                putExtra(Intent.EXTRA_TEXT, "SciSprint Q (${item.topic}):\n${item.prompt}\n\nAnswer: ${item.answer}")
                                             }
                                             context.startActivity(Intent.createChooser(send, "Share question"))
                                         }.clip(CircleShape),

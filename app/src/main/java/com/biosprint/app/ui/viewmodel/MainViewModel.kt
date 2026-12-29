@@ -186,7 +186,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val st = _settings.value
         val mins = s.totalStudySeconds / 60L
         return buildString {
-            appendLine("BioSprint Study Progress Report")
+            appendLine("SciSprint Study Progress Report")
             appendLine("Student: ${st.studentName} (${st.selectedBoard})")
             appendLine("Topics Completed: ${s.completedTopicIds.size}/${allTopics.size}")
             appendLine("Questions Attempted: ${s.totalQuestionsAttempted} (Accuracy: ${s.overallAccuracy}%)")

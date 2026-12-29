@@ -1,8 +1,8 @@
-# BioSprint — Class 10 Biology Learning App
+# SciSprint — Class 10 Science Learning App
 
-> **"Understand Biology. Remember Faster."**
+> **"Learn Smart. Practice Better. Score Higher."**
 
-BioSprint is an offline-first native Android application built with **Kotlin, Jetpack Compose, Material 3, Navigation Compose, and SQLite** for NCERT Class 10 Science (Biology).
+SciSprint (formerly BioSprint) is a native Android Class 10 Science learning application covering Biology, Chemistry & Physics built with **Kotlin, Jetpack Compose, Material 3, Navigation Compose, and SQLite** for NCERT Class 10 Science (Biology).
 
 ## NCERT Class 10 Biology Syllabus Coverage
 

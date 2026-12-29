@@ -133,7 +133,7 @@ fun AiHubScreen(
                 BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp, containerColor = t.accentTint, borderColor = t.accent.copy(alpha = 0.28f)) {
                     Text(
                         text = if (OnlineAiClient.isConfigured) {
-                            "Online AI Tutor connected via BioSprint Secure Cloud Proxy (Gemini). Zero API keys are stored in this APK."
+                            "Online AI Tutor connected via SciSprint Secure Cloud Proxy (Gemini). Zero API keys are stored in this APK."
                         } else {
                             "Online AI backend URL is not configured in this build."
                         },
@@ -600,7 +600,7 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                                         modifier = Modifier.size(18.dp).tactileClickable {
                                             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                                 type = "text/plain"
-                                                putExtra(Intent.EXTRA_TEXT, "${reply.title}\n\n${reply.body}\n\n— BioSprint")
+                                                putExtra(Intent.EXTRA_TEXT, "${reply.title}\n\n${reply.body}\n\n— SciSprint")
                                             }
                                             context.startActivity(Intent.createChooser(shareIntent, "Share Answer"))
                                         }

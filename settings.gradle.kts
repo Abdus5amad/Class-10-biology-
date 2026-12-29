@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "BioSprint"
+rootProject.name = "SciSprint"
 include(":app")

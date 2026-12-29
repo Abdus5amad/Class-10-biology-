@@ -443,7 +443,7 @@ fun SettingsScreen(
                                 val report = viewModel.buildProgressExportText()
                                 val intent = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
-                                    putExtra(Intent.EXTRA_SUBJECT, "BioSprint Study Progress")
+                                    putExtra(Intent.EXTRA_SUBJECT, "SciSprint Study Progress")
                                     putExtra(Intent.EXTRA_TEXT, report)
                                 }
                                 context.startActivity(Intent.createChooser(intent, "Export progress via"))
@@ -470,21 +470,21 @@ fun SettingsScreen(
                     Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp)) {
                         SettingsActionRow(
                             icon = Icons.Outlined.Info,
-                            title = "About BioSprint",
+                            title = "About SciSprint",
                             subtitle = "Version $appVersion · BootScreen Labs",
                             onClick = onOpenAbout
                         )
                         HorizontalDivider(thickness = 1.dp, color = t.divider)
                         SettingsActionRow(
                             icon = Icons.Outlined.Share,
-                            title = "Share BioSprint",
+                            title = "Share SciSprint",
                             subtitle = "Recommend to classmates",
                             onClick = {
                                 val share = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, "Check out BioSprint — Understand Biology. Remember Faster. A clean offline Class 10 NCERT Biology app by BootScreen Labs!")
+                                    putExtra(Intent.EXTRA_TEXT, "Check out SciSprint — Learn Smart. Practice Better. Score Higher. Your Complete Class 10 Science Learning App (Biology, Chemistry & Physics) by BootScreen Labs!")
                                 }
-                                context.startActivity(Intent.createChooser(share, "Share BioSprint"))
+                                context.startActivity(Intent.createChooser(share, "Share SciSprint"))
                             }
                         )
                         HorizontalDivider(thickness = 1.dp, color = t.divider)
@@ -515,7 +515,7 @@ fun SettingsScreen(
                         SettingsActionRow(
                             icon = Icons.Outlined.LocalCafe,
                             title = "Buy me a coffee",
-                            subtitle = "Support BioSprint development",
+                            subtitle = "Support SciSprint development",
                             onClick = {
                                 val coffee = Intent(Intent.ACTION_VIEW, Uri.parse("https://buymeacoffee.com/RahilAnwar"))
                                 runCatching { context.startActivity(coffee) }.onFailure {
@@ -530,7 +530,7 @@ fun SettingsScreen(
                             subtitle = "100% offline — zero personal data leaves your device",
                             onClick = {
                                 infoDialogTitle = "Privacy Policy"
-                                infoDialogBody = "BioSprint works 100% offline. All study progress, bookmarks, flashcard mastery, quiz scores, and preferences are stored strictly locally on your device using SQLite and SharedPreferences. No personal data is collected, tracked, or transmitted to external servers."
+                                infoDialogBody = "SciSprint stores your study data locally on your device. All study progress, bookmarks, flashcard mastery, quiz scores, and preferences are stored strictly locally on your device using SQLite and SharedPreferences. No personal data is collected, tracked, or transmitted to external servers."
                             }
                         )
                         HorizontalDivider(thickness = 1.dp, color = t.divider)
@@ -540,7 +540,7 @@ fun SettingsScreen(
                             subtitle = "Educational use guidelines",
                             onClick = {
                                 infoDialogTitle = "Terms & Conditions"
-                                infoDialogBody = "BioSprint is designed as an independent educational study companion for Class 10 Biology (CBSE NCERT). All explanations, flashcards, vector diagrams, and practice questions are provided for learning and revision purposes. Developed by Abdus Samad at BootScreen Labs."
+                                infoDialogBody = "SciSprint is designed as an independent educational study companion for Class 10 Science — Biology, Chemistry & Physics (CBSE NCERT & Bihar Board BSEB). All explanations, flashcards, vector diagrams, and practice questions are provided for learning and revision purposes. Developed by Abdus Samad at BootScreen Labs."
                             }
                         )
                     }

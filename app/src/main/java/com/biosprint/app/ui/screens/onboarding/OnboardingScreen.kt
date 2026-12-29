@@ -97,7 +97,7 @@ fun OnboardingScreen(
                 BioSprintLogo(size = 34.dp)
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    text = "BioSprint",
+                    text = "SciSprint",
                     style = MaterialTheme.typography.titleMedium,
                     color = t.textPrimary
                 )

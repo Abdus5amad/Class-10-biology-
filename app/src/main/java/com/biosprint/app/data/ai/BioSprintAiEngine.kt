@@ -9,7 +9,7 @@ data class AiTutorReply(
     val body: String,
     val formulaOrTip: String? = null,
     val modeLabel: String = "OFFLINE VERIFIED NOTES",
-    val sourceNote: String = "Verified from BioSprint NCERT offline pack",
+    val sourceNote: String = "Verified from SciSprint NCERT offline pack",
     val isGreeting: Boolean = false
 )
 
@@ -59,7 +59,7 @@ private data class ScoredCandidate(
 )
 
 /**
- * BioSprint Hybrid AI Engine:
+ * SciSprint Hybrid AI Engine:
  * - Layer 1: Greeting / Thanks / Small-talk intent detection (NEVER triggers content retrieval)
  * - Layer 2: Follow-up & conversation context resolution ("where does it occur?", "in hindi", "example")
  * - Layer 3: Stop-word filtered, Hinglish/Hindi synonym-aware, WEIGHTED relevance scoring
@@ -167,7 +167,7 @@ object BioSprintAiEngine {
         // 0. Empty input check
         if (normalized.isEmpty()) {
             return AiTutorReply(
-                subject = "BioSprint Tutor",
+                subject = "SciSprint Tutor",
                 title = if (isHindi) "अपना प्रश्न लिखें" else "Please enter a question",
                 body = if (isHindi) {
                     "उदाहरण: \"What is photosynthesis?\", \"Ohm's law समझाओ\", या \"Explain acids and bases\"।"
@@ -184,12 +184,12 @@ object BioSprintAiEngine {
         } && normalized.split(" ").size <= 4
         if (isGreetingMatch) {
             val replyText = when {
-                normalized.contains("salam") -> "Wa Alaikum Assalam! Welcome to BioSprint. I'm your Science Tutor — ask me anything about Class 10 Biology, Chemistry, or Physics."
-                isHindi -> "नमस्ते! BioSprint में आपका स्वागत है। मैं आपका साइंस ट्यूटर हूँ। आप कक्षा 10 के जीव विज्ञान, रसायन विज्ञान या भौतिक विज्ञान से कुछ भी पूछ सकते हैं।"
-                else -> "Hello! Welcome to BioSprint. I'm your AI Science Tutor. You can ask me anything about Class 10 Biology, Chemistry, or Physics."
+                normalized.contains("salam") -> "Wa Alaikum Assalam! Welcome to SciSprint. I'm your Science Tutor — ask me anything about Class 10 Biology, Chemistry, or Physics."
+                isHindi -> "नमस्ते! SciSprint में आपका स्वागत है। मैं आपका साइंस ट्यूटर हूँ। आप कक्षा 10 के जीव विज्ञान, रसायन विज्ञान या भौतिक विज्ञान से कुछ भी पूछ सकते हैं।"
+                else -> "Hello! Welcome to SciSprint. I'm your AI Science Tutor. You can ask me anything about Class 10 Biology, Chemistry, or Physics."
             }
             return AiTutorReply(
-                subject = "BioSprint Tutor",
+                subject = "SciSprint Tutor",
                 title = if (isHindi) "स्वागत है!" else "Welcome!",
                 body = replyText,
                 modeLabel = "OFFLINE VERIFIED NOTES",
@@ -202,7 +202,7 @@ object BioSprintAiEngine {
         val isThanks = thanksPhrases.any { t -> normalized == t || normalized.contains(t) } && normalized.split(" ").size <= 5
         if (isThanks) {
             return AiTutorReply(
-                subject = "BioSprint Tutor",
+                subject = "SciSprint Tutor",
                 title = if (isHindi) "आपका स्वागत है!" else "You're welcome!",
                 body = if (isHindi) "पढ़ाई जारी रखें! कोई और प्रश्न हो तो ज़रूर पूछें।" else "You're welcome! Keep learning — feel free to ask your next Science question.",
                 modeLabel = "OFFLINE VERIFIED NOTES",
@@ -257,7 +257,7 @@ object BioSprintAiEngine {
                     title = matchedDiff.title,
                     body = "${matchedDiff.leftHeader} vs ${matchedDiff.rightHeader}:\n\n$rowsText",
                     modeLabel = "OFFLINE VERIFIED NOTES",
-                    sourceNote = "Verified from BioSprint Exam Booster Comparison Table"
+                    sourceNote = "Verified from SciSprint Exam Booster Comparison Table"
                 ) to context
             }
         }
@@ -278,7 +278,7 @@ object BioSprintAiEngine {
 
         if (isPronounFollowUp && context.lastTitle == null) {
             return AiTutorReply(
-                subject = if (isHindi) "BioSprint ट्यूटर" else "BioSprint Tutor",
+                subject = if (isHindi) "SciSprint ट्यूटर" else "SciSprint Tutor",
                 title = if (isHindi) "आप किस विषय के बारे में पूछ रहे हैं?" else "Which topic are you asking about?",
                 body = if (isHindi) {
                     "कृपया पहले विषय का नाम लिखें, जैसे:\n• \"प्रकाश संश्लेषण कहाँ होता है?\"\n• \"मनुष्य में निषेचन कहाँ होता है?\"\n• \"ओम का नियम क्या है?\""
@@ -383,7 +383,7 @@ object BioSprintAiEngine {
                             notes = tLoc.notes,
                             formulaOrTip = tLoc.examPoints.firstOrNull(),
                             example = tLoc.dailyExamples.firstOrNull(),
-                            sourceNote = if (isHindi) "BioSprint जीव विज्ञान सत्यापित हिंदी नोट्स से" else "Verified from BioSprint Biology Quick Notes"
+                            sourceNote = if (isHindi) "SciSprint जीव विज्ञान सत्यापित हिंदी नोट्स से" else "Verified from SciSprint Biology Quick Notes"
                         )
                     )
                 }
@@ -410,7 +410,7 @@ object BioSprintAiEngine {
                             notes = tLoc.notes,
                             formulaOrTip = tLoc.equations.firstOrNull() ?: tLoc.memoryTrick.takeIf { it.isNotBlank() },
                             example = tLoc.equations.getOrNull(1),
-                            sourceNote = if (isHindi) "BioSprint रसायन विज्ञान सत्यापित हिंदी नोट्स से" else "Verified from BioSprint Chemistry Quick Notes"
+                            sourceNote = if (isHindi) "SciSprint रसायन विज्ञान सत्यापित हिंदी नोट्स से" else "Verified from SciSprint Chemistry Quick Notes"
                         )
                     )
                 }
@@ -437,7 +437,7 @@ object BioSprintAiEngine {
                             notes = tLoc.notes,
                             formulaOrTip = tLoc.formulas.firstOrNull() ?: tLoc.memoryTrick.takeIf { it.isNotBlank() },
                             example = tLoc.formulas.getOrNull(1),
-                            sourceNote = if (isHindi) "BioSprint भौतिक विज्ञान सत्यापित हिंदी नोट्स से" else "Verified from BioSprint Physics Quick Notes"
+                            sourceNote = if (isHindi) "SciSprint भौतिक विज्ञान सत्यापित हिंदी नोट्स से" else "Verified from SciSprint Physics Quick Notes"
                         )
                     )
                 }

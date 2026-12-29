@@ -78,7 +78,7 @@ jobs:
 
           echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
-          echo "Building BioSprint versionName=$VERSION_NAME (versionCode=$VERSION_CODE)"
+          echo "Building SciSprint versionName=$VERSION_NAME (versionCode=$VERSION_CODE)"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -178,8 +178,8 @@ jobs:
           echo "$JARSIGNER_OUT" | grep -q "jar verified." || { echo "::error::AAB signature verification failed"; exit 1; }
 
           mkdir -p "$RUNNER_TEMP/verified"
-          FINAL_APK="$RUNNER_TEMP/verified/BioSprint-v${EXPECTED_NAME}-release.apk"
-          FINAL_AAB="$RUNNER_TEMP/verified/BioSprint-v${EXPECTED_NAME}-release.aab"
+          FINAL_APK="$RUNNER_TEMP/verified/SciSprint-v${EXPECTED_NAME}-release.apk"
+          FINAL_AAB="$RUNNER_TEMP/verified/SciSprint-v${EXPECTED_NAME}-release.aab"
           cp "$APK_FILE" "$FINAL_APK"
           cp "$AAB_FILE" "$FINAL_AAB"
 
@@ -190,7 +190,7 @@ jobs:
       - name: Upload signed APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BioSprint-APK-v${{ steps.version.outputs.version_name }}
+          name: SciSprint-APK-v${{ steps.version.outputs.version_name }}
           path: ${{ steps.verify.outputs.apk_path }}
           retention-days: 30
           if-no-files-found: error
@@ -198,7 +198,7 @@ jobs:
       - name: Upload signed AAB artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BioSprint-AAB-v${{ steps.version.outputs.version_name }}
+          name: SciSprint-AAB-v${{ steps.version.outputs.version_name }}
           path: ${{ steps.verify.outputs.aab_path }}
           retention-days: 30
           if-no-files-found: error

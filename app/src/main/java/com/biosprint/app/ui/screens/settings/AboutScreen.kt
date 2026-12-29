@@ -93,7 +93,7 @@ fun AboutScreen(
             }
             Spacer(Modifier.width(14.dp))
             Text(
-                text = "About BioSprint",
+                text = "About SciSprint",
                 style = MaterialTheme.typography.headlineMedium,
                 color = t.textPrimary
             )
@@ -120,13 +120,13 @@ fun AboutScreen(
                         BioSprintLogo(size = 84.dp)
                         Spacer(Modifier.height(16.dp))
                         Text(
-                            text = "BioSprint",
+                            text = "SciSprint",
                             style = MaterialTheme.typography.displaySmall,
                             color = t.textPrimary
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            text = "Understand Biology. Remember Faster.",
+                            text = "Learn Smart. Practice Better. Score Higher.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = t.accentLink,
                             fontWeight = FontWeight.SemiBold,

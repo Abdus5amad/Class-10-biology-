@@ -1,4 +1,4 @@
-# BioSprint Online AI Backend Proxy
+# SciSprint Online AI Backend Proxy
 
 This lightweight **Cloudflare Worker** keeps your AI provider API key (`GEMINI_API_KEY` or `OPENAI_API_KEY`) strictly on the server — **never** inside the Android APK or public repo.
 
@@ -24,5 +24,5 @@ This lightweight **Cloudflare Worker** keeps your AI provider API key (`GEMINI_A
 6. Pass `-PaiBackendUrl=${{ vars.AI_BACKEND_URL }}` in `.github/workflows/android-build.yml`.
 
 ## Behaviour
-- When `AI_BACKEND_URL` is **configured & reachable**: BioSprint displays **`ONLINE AI`** and grounds responses in retrieved local NCERT notes.
-- When **offline or unconfigured**: BioSprint automatically and honestly falls back to **`OFFLINE VERIFIED NOTES`** without faking live AI output.
+- When `AI_BACKEND_URL` is **configured & reachable**: SciSprint displays **`ONLINE AI`** and grounds responses in retrieved local NCERT notes.
+- When **offline or unconfigured**: SciSprint automatically and honestly falls back to **`OFFLINE VERIFIED NOTES`** without faking live AI output.
