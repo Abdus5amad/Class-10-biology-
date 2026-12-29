@@ -70,7 +70,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.biosprint.app.ui.components.BioBadge
@@ -602,7 +604,8 @@ private fun NotebookChapterReader(
                 .padding(horizontal = if (fullScreen) 4.dp else 10.dp, vertical = if (fullScreen) statusBarTop + 6.dp else 10.dp),
             contentAlignment = Alignment.TopCenter
         ) {
-            Column(
+            // Outer scrollable sheet — white paper moves smoothly with content
+            Box(
                 modifier = Modifier
                     .widthIn(max = 760.dp)
                     .fillMaxSize()
@@ -610,131 +613,139 @@ private fun NotebookChapterReader(
                     .shadow(6.dp, RoundedCornerShape(10.dp))
                     .clip(RoundedCornerShape(10.dp))
                     .background(Color(0xFFFFFEF9))
-                    .drawBehind {
-                        // Crisp evenly-spaced horizontal ruled lines aligned with 28.sp line height
-                        val step = 28.dp.toPx()
-                        var y = step
-                        while (y < size.height) {
-                            drawLine(RuledLine, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.25f)
-                            y += step
-                        }
-                        // Classic double coral vertical notebook margin line
-                        val marginX = 36.dp.toPx()
-                        drawLine(MarginRed, Offset(marginX, 0f), Offset(marginX, size.height), strokeWidth = 2f)
-                        drawLine(MarginRed.copy(alpha = 0.45f), Offset(marginX + 3.dp.toPx(), 0f), Offset(marginX + 3.dp.toPx(), size.height), strokeWidth = 1f)
-                    }
                     .verticalScroll(scrollState)
-                    .padding(start = 48.dp, end = 18.dp, top = 14.dp, bottom = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // Page header strip
-                Row(
-                    modifier = Modifier.fillMaxWidth().background(Color(0xFFFFFEF9).copy(alpha = 0.92f)).padding(vertical = 2.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "${currentPage.subject.uppercase()} · ${chapter.boardBadge}",
-                        fontFamily = FontFamily.SansSerif,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = sectionTextColor,
-                        maxLines = 1
-                    )
-                    Text(
-                        "Page ${pageIndex + 1} / ${pages.size}",
-                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF475569),
-                        maxLines = 1
-                    )
-                }
-
-                // Highlighted handwritten-style topic title
-                Box(
+                // Inner content column — margin line is drawn INSIDE scroll so it never freezes or drifts
+                Column(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(HighlightYellow)
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .fillMaxWidth()
+                        .drawBehind {
+                            val marginX = 36.dp.toPx()
+                            // Double coral vertical notebook margin line spanning full scrolled height
+                            drawLine(MarginRed, Offset(marginX, 0f), Offset(marginX, size.height), strokeWidth = 2f)
+                            drawLine(
+                                MarginRed.copy(alpha = 0.45f),
+                                Offset(marginX + 3.dp.toPx(), 0f),
+                                Offset(marginX + 3.dp.toPx(), size.height),
+                                strokeWidth = 1f
+                            )
+                            // Classic top double notebook header line
+                            val headerY = 44.dp.toPx()
+                            drawLine(MarginRed.copy(alpha = 0.65f), Offset(0f, headerY), Offset(size.width, headerY), strokeWidth = 1.4f)
+                            drawLine(MarginRed.copy(alpha = 0.35f), Offset(0f, headerY + 3.dp.toPx()), Offset(size.width, headerY + 3.dp.toPx()), strokeWidth = 1f)
+                        }
+                        .padding(start = 48.dp, end = 18.dp, top = 14.dp, bottom = 32.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(
-                        currentPage.topicTitle,
-                        fontFamily = FontFamily.Serif,
-                        fontStyle = FontStyle.Italic,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 20.sp,
-                        lineHeight = 26.sp,
-                        color = InkBlue,
-                        textDecoration = TextDecoration.Underline
-                    )
-                }
-
-                // Clean readable body intro aligned to ruled lines
-                Text(
-                    currentPage.intro,
-                    fontFamily = FontFamily.SansSerif,
-                    fontSize = 15.sp,
-                    lineHeight = 28.sp,
-                    color = InkDark
-                )
-
-                // Key handwritten bullet notes with subject-colored highlighter label
-                if (currentPage.notes.isNotEmpty()) {
-                    Box(modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(sectionHighlight).padding(horizontal = 8.dp, vertical = 3.dp)) {
+                    // Page header strip above the red double header line
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Text(
-                            if (isHindi) "★ मुख्य बिंदु" else "★ Key Points",
+                            "${currentPage.subject.uppercase()} · ${chapter.boardBadge}",
                             fontFamily = FontFamily.Serif,
+                            fontStyle = FontStyle.Italic,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp,
-                            color = sectionTextColor
+                            color = sectionTextColor,
+                            maxLines = 1
+                        )
+                        Text(
+                            "Page ${pageIndex + 1} / ${pages.size}",
+                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFF475569),
+                            maxLines = 1
                         )
                     }
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        currentPage.notes.forEach { note ->
-                            Row(modifier = Modifier.fillMaxWidth()) {
-                                Text("→ ", fontWeight = FontWeight.Bold, color = Color(0xFFDC2626), fontSize = 15.sp, lineHeight = 26.sp)
+
+                    // Highlighted handwritten-style topic title
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(HighlightYellow)
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            currentPage.topicTitle,
+                            fontFamily = FontFamily.Serif,
+                            fontStyle = FontStyle.Italic,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 20.sp,
+                            lineHeight = 26.sp,
+                            color = InkBlue,
+                            textDecoration = TextDecoration.Underline
+                        )
+                    }
+
+                    // Baseline-locked ruled notebook introduction
+                    NotebookRuledText(
+                        text = currentPage.intro,
+                        fontSize = 15.sp,
+                        lineHeight = 28.sp,
+                        color = InkDark,
+                        italic = true
+                    )
+
+                    // Key handwritten bullet notes with subject-colored highlighter label
+                    if (currentPage.notes.isNotEmpty()) {
+                        Box(modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(sectionHighlight).padding(horizontal = 8.dp, vertical = 3.dp)) {
+                            Text(
+                                if (isHindi) "★ मुख्य बिंदु" else "★ Key Points",
+                                fontFamily = FontFamily.Serif,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                color = sectionTextColor
+                            )
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            currentPage.notes.forEach { note ->
+                                Row(modifier = Modifier.fillMaxWidth()) {
+                                    Text("→ ", fontWeight = FontWeight.Bold, color = Color(0xFFDC2626), fontSize = 15.sp, lineHeight = 27.sp)
+                                    NotebookRuledText(
+                                        text = note,
+                                        fontSize = 14.5.sp,
+                                        lineHeight = 27.sp,
+                                        color = InkBlue,
+                                        italic = false,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Opaque boxed formulas / equations / definitions (ruled lines never cut through)
+                    if (currentPage.formulasOrEquations.isNotEmpty()) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Color(0xFFEFF6FF))
+                                .border(BorderStroke(1.5.dp, InkBlue), RoundedCornerShape(8.dp))
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                if (isHindi) "सूत्र / परिभाषाएँ / समीकरण" else "Definitions / Formulas / Equations",
+                                fontFamily = FontFamily.Serif,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.5.sp,
+                                color = InkBlue
+                            )
+                            currentPage.formulasOrEquations.forEach { eq ->
                                 Text(
-                                    note,
-                                    fontFamily = FontFamily.SansSerif,
-                                    fontSize = 14.5.sp,
-                                    lineHeight = 26.sp,
-                                    color = InkBlue,
-                                    modifier = Modifier.weight(1f)
+                                    "• $eq",
+                                    fontFamily = FontFamily.Serif,
+                                    fontSize = 14.sp,
+                                    lineHeight = 22.sp,
+                                    color = InkDark
                                 )
                             }
                         }
                     }
-                }
-
-                // Opaque boxed formulas / equations / definitions (ruled lines never cut through)
-                if (currentPage.formulasOrEquations.isNotEmpty()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(Color(0xFFEFF6FF))
-                            .border(BorderStroke(1.5.dp, InkBlue), RoundedCornerShape(8.dp))
-                            .padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            if (isHindi) "सूत्र / परिभाषाएँ / समीकरण" else "Definitions / Formulas / Equations",
-                            fontFamily = FontFamily.Serif,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 13.5.sp,
-                            color = InkBlue
-                        )
-                        currentPage.formulasOrEquations.forEach { eq ->
-                            Text(
-                                "• $eq",
-                                fontFamily = FontFamily.SansSerif,
-                                fontSize = 14.sp,
-                                lineHeight = 22.sp,
-                                color = InkDark
-                            )
-                        }
-                    }
-                }
 
                 // Embedded Biology hand-drawn NCERT diagram if available
                 if (!currentPage.diagramId.isNullOrBlank()) {
@@ -792,6 +803,7 @@ private fun NotebookChapterReader(
                             color = Color(0xFF713F12)
                         )
                     }
+                }
                 }
             }
 
@@ -872,4 +884,43 @@ private fun NotebookChapterReader(
             }
         }
     }
+}
+
+/**
+ * Renders handwritten-style notebook text where EVERY line (including wrapped lines,
+ * large font scaling, and Hindi Devanagari) sits naturally on its own ruled horizontal
+ * blue line using exact TextLayoutResult baselines.
+ */
+@Composable
+private fun NotebookRuledText(
+    text: String,
+    fontSize: TextUnit,
+    lineHeight: TextUnit,
+    color: Color,
+    italic: Boolean,
+    modifier: Modifier = Modifier
+) {
+    var layoutResult by remember(text, fontSize, lineHeight) { mutableStateOf<TextLayoutResult?>(null) }
+    Text(
+        text = text,
+        fontFamily = FontFamily.Serif,
+        fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
+        fontSize = fontSize,
+        lineHeight = lineHeight,
+        color = color,
+        onTextLayout = { layoutResult = it },
+        modifier = modifier.drawBehind {
+            val lr = layoutResult ?: return@drawBehind
+            val offsetPx = 4.dp.toPx()
+            for (line in 0 until lr.lineCount) {
+                val y = lr.getLineBaseline(line) + offsetPx
+                drawLine(
+                    color = RuledLine,
+                    start = Offset(0f, y),
+                    end = Offset(size.width, y),
+                    strokeWidth = 1.4f
+                )
+            }
+        }
+    )
 }
