@@ -53,6 +53,37 @@ val SkyInfo = Color(0xFFF9A066)          // Warm Apricot
 val SkyDeep = Color(0xFFA6531A)
 val VioletAccent = Color(0xFF7C86E8)     // Physics Periwinkle
 
+// --- Centralized Notebook Paper Tokens (Handwritten Notes) ---
+object NotebookPaperTokens {
+    val paperBg = Color(0xFFFFFFFF)
+    val paperWarm = Color(0xFFFFFEF9)
+    val ruledLine = Color(0xFFD6E4F0)
+    val marginCoral = Color(0xFFFCA5A5)
+    val inkBlack = Color(0xFF161A1E)
+    val inkCharcoal = Color(0xFF1E242B)
+    val inkTermUnderline = Color(0xFF0F2942)
+    val highlightYellow = Color(0xFFFEF08A)
+    val highlightOrange = Color(0xFFFED7AA)
+    val highlightPink = Color(0xFFFBCFE8)
+    val highlightBlue = Color(0xFFBAE6FD)
+    val formulaBoxBg = Color(0xFFEFF6FF)
+}
+
+/**
+ * Single source of truth for subject accent & soft tint colors.
+ */
+fun subjectAccentColor(subject: String, isDark: Boolean): Color = when (subject.uppercase()) {
+    "CHEMISTRY" -> if (isDark) Color(0xFFFCA46E) else Color(0xFFA6531A)
+    "PHYSICS" -> if (isDark) Color(0xFF8F98F5) else Color(0xFF3C46AE)
+    else -> if (isDark) Color(0xFF34D37B) else Color(0xFF136A39)
+}
+
+fun subjectTintColor(subject: String, isDark: Boolean): Color = when (subject.uppercase()) {
+    "CHEMISTRY" -> if (isDark) Color(0xFF2A1A11) else Color(0xFFFDEEE3)
+    "PHYSICS" -> if (isDark) Color(0xFF191C36) else Color(0xFFE6E8FC)
+    else -> if (isDark) Color(0xFF0F261A) else Color(0xFFE0F6E8)
+}
+
 @Immutable
 data class BioSprintColorTokens(
     val isDark: Boolean,

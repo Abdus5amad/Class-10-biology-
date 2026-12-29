@@ -1,11 +1,11 @@
 package com.biosprint.app.ui.screens.tools
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import com.biosprint.app.ui.theme.NotebookPaperTokens
 
 /**
  * Semantic annotator that applies natural handwritten underlines ONLY to verified
@@ -20,7 +20,7 @@ object ScientificTermHighlighter {
     private val underlineStyle = SpanStyle(
         textDecoration = TextDecoration.Underline,
         fontWeight = FontWeight.Bold,
-        color = Color(0xFF0F2942)
+        color = NotebookPaperTokens.inkTermUnderline
     )
 
     // Curated NCERT Class 10 scientific terminology (EN + Hindi Devanagari), sorted longest-first.

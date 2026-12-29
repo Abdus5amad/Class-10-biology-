@@ -81,20 +81,22 @@ import com.biosprint.app.ui.components.ScientificDiagramCard
 import com.biosprint.app.ui.components.tactileClickable
 import com.biosprint.app.ui.theme.BioSprintTokens
 import com.biosprint.app.ui.theme.HandwrittenFontFamily
+import com.biosprint.app.ui.theme.NotebookPaperTokens
+import com.biosprint.app.ui.theme.subjectAccentColor
 import com.biosprint.app.ui.viewmodel.MainViewModel
 
 private const val HW_PREFS = "scisprint_handwritten_prefs"
 
-// Plain white notebook paper palette — natural black ballpoint ink + pastel highlighters
-private val PaperBg = Color(0xFFFFFFFF)
-private val RuledLine = Color(0xFFD6E4F0)
-private val MarginRed = Color(0xFFFCA5A5)
-private val InkBlue = Color(0xFF1E242B)   // natural black/charcoal ballpoint pen
-private val InkDark = Color(0xFF161A1E)
-private val HighlightYellow = Color(0xFFFEF08A)
-private val HighlightGreen = Color(0xFFFED7AA) // pastel orange highlighter
-private val HighlightPink = Color(0xFFFBCFE8)
-private val HighlightBlue = Color(0xFFBAE6FD)
+// Centralized notebook paper tokens from ui/theme/Color.kt
+private val PaperBg = NotebookPaperTokens.paperBg
+private val RuledLine = NotebookPaperTokens.ruledLine
+private val MarginRed = NotebookPaperTokens.marginCoral
+private val InkBlue = NotebookPaperTokens.inkCharcoal
+private val InkDark = NotebookPaperTokens.inkBlack
+private val HighlightYellow = NotebookPaperTokens.highlightYellow
+private val HighlightGreen = NotebookPaperTokens.highlightOrange
+private val HighlightPink = NotebookPaperTokens.highlightPink
+private val HighlightBlue = NotebookPaperTokens.highlightBlue
 
 private data class NotebookPage(
     val id: String,
@@ -385,11 +387,7 @@ fun HandwrittenNotesScreen(
                     ) {
                         // Mini white ruled-notebook thumbnail badge (clean 2-digit number, never splits "Chapter")
                         val shortNum = ch.number.filter { it.isDigit() }.ifBlank { ch.number.take(2) }.padStart(2, '0')
-                        val subjAccent = when (ch.subject) {
-                            "CHEMISTRY" -> Color(0xFF0284C7)
-                            "PHYSICS" -> Color(0xFF4F46E5)
-                            else -> Color(0xFF16A34A)
-                        }
+                        val subjAccent = subjectAccentColor(ch.subject, isDark = false)
                         Box(
                             modifier = Modifier
                                 .size(54.dp)
