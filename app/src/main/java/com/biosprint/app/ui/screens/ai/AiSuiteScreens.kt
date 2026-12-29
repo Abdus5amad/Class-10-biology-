@@ -52,6 +52,7 @@ import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -176,13 +177,25 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     var isLoading by remember { mutableStateOf(false) }
+    // Real live connection state — NEVER show ONLINE AI until backend actually responds HTTP 200!
+    var liveStatus by remember { mutableStateOf(if (OnlineAiClient.isConfigured) "CHECKING" else "OFFLINE") }
+
+    LaunchedEffect(Unit) {
+        if (OnlineAiClient.isConfigured) {
+            val health = OnlineAiClient.checkHealth()
+            liveStatus = if (health.reachable) "ONLINE" else "UNAVAILABLE"
+        } else {
+            liveStatus = "OFFLINE"
+        }
+    }
 
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     LaunchedEffect(messages.size, isLoading) {
-        if (messages.isNotEmpty()) {
-            listState.animateScrollToItem(messages.size - 1)
+        val targetIndex = if (isLoading) messages.size else messages.size - 1
+        if (targetIndex >= 0) {
+            listState.animateScrollToItem(targetIndex)
         }
     }
 
@@ -217,11 +230,19 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 history = histSnapshot
             )
             isLoading = false
-            val finalReply = onlineResult.getOrElse { err ->
-                offlineReply.copy(
-                    sourceNote = "${offlineReply.sourceNote} · Online AI unavailable (${err.message ?: "offline"})"
-                )
-            }
+            val finalReply = onlineResult.fold(
+                onSuccess = {
+                    liveStatus = "ONLINE"
+                    it
+                },
+                onFailure = { err ->
+                    liveStatus = "UNAVAILABLE"
+                    offlineReply.copy(
+                        modeLabel = "OFFLINE FALLBACK",
+                        sourceNote = "AI unavailable: ${err.message ?: "connection error"} · Showing offline notes"
+                    )
+                }
+            )
             messages.add(clean to finalReply)
         }
     }
@@ -242,11 +263,13 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text("AI Science Tutor", style = MaterialTheme.typography.titleLarge, color = t.textPrimary)
-                BioBadge(
-                    text = if (OnlineAiClient.isConfigured) "ONLINE AI · HYBRID" else "OFFLINE VERIFIED NOTES",
-                    containerColor = t.accentTint,
-                    contentColor = t.accentLink
-                )
+                val (badgeText, badgeBg, badgeFg) = when (liveStatus) {
+                    "ONLINE" -> Triple("ONLINE AI TUTOR", t.accentTint, t.accentLink)
+                    "CHECKING" -> Triple("CHECKING AI SERVICE...", t.elevated, t.textSecondary)
+                    "UNAVAILABLE" -> Triple("AI UNAVAILABLE · OFFLINE NOTES", t.errorBg, t.error)
+                    else -> Triple("OFFLINE MODE · SAVED NOTES", t.elevated, t.textSecondary)
+                }
+                BioBadge(text = badgeText, containerColor = badgeBg, contentColor = badgeFg)
             }
             if (messages.isNotEmpty()) {
                 Box(
@@ -408,7 +431,15 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                BioBadge(text = reply.subject, containerColor = t.accentTint, contentColor = t.accentLink)
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    BioBadge(text = reply.subject, containerColor = t.accentTint, contentColor = t.accentLink)
+                                    val isLive = reply.modeLabel.contains("ONLINE", ignoreCase = true)
+                                    BioBadge(
+                                        text = if (isLive) "LIVE AI" else "OFFLINE",
+                                        containerColor = if (isLive) t.accentTint else t.elevated,
+                                        contentColor = if (isLive) t.accentLink else t.textSecondary
+                                    )
+                                }
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Icon(
                                         Icons.Outlined.ContentCopy, "Copy", tint = t.textTertiary,
@@ -463,6 +494,28 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     }
                 }
             }
+            if (isLoading) {
+                item(key = "loading_indicator") {
+                    BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = t.accent
+                            )
+                            Text(
+                                if (isHindi) "AI उत्तर तैयार हो रहा है..." else "Generating AI answer...",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = t.textSecondary
+                            )
+                        }
+                    }
+                }
+            }
         }
 
         // Responsive keyboard-aware composer
@@ -473,10 +526,23 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
         ) {
             Box(modifier = Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(999.dp)).background(t.card).border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp)).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
                 if (input.isEmpty()) Text("Ask any Science question...", style = MaterialTheme.typography.bodyMedium, color = t.textTertiary)
-                BasicTextField(value = input, onValueChange = { input = it }, singleLine = true, textStyle = MaterialTheme.typography.bodyMedium.copy(color = t.textPrimary), cursorBrush = SolidColor(t.accent), modifier = Modifier.fillMaxWidth())
+                BasicTextField(
+                    value = input,
+                    onValueChange = { input = it },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(onSend = { if (input.isNotBlank() && !isLoading) send(input) }),
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = t.textPrimary),
+                    cursorBrush = SolidColor(t.accent),
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
-            Box(modifier = Modifier.size(48.dp).tactileClickable { send(input) }.clip(CircleShape).background(t.accent), contentAlignment = Alignment.Center) {
-                Icon(Icons.AutoMirrored.Rounded.Send, "Send", tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(20.dp))
+            Box(modifier = Modifier.size(48.dp).tactileClickable { if (!isLoading) send(input) }.clip(CircleShape).background(if (isLoading) t.elevated else t.accent), contentAlignment = Alignment.Center) {
+                if (isLoading) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = t.accent)
+                } else {
+                    Icon(Icons.AutoMirrored.Rounded.Send, "Send", tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(20.dp))
+                }
             }
         }
     }

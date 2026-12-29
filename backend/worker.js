@@ -1,20 +1,28 @@
 /**
  * BioSprint Secure AI Backend Proxy (Cloudflare Worker)
  *
- * Keeps your OpenAI or Gemini API key strictly on the server — NEVER inside the APK.
- * Deploy in 2 minutes:
- *   1. npx wrangler deploy backend/worker.js --name biosprint-ai
- *   2. npx wrangler secret put AI_API_KEY
- *   3. Optionally set env var AI_PROVIDER = "openai" | "gemini" (default: "gemini")
- *      and AI_MODEL = "gemini-2.0-flash" | "gpt-4o-mini"
- *   4. Add your worker URL (e.g. https://biosprint-ai.<subdomain>.workers.dev)
- *      to GitHub Actions Repository Variable: AI_BACKEND_URL
+ * - Keeps AI_API_KEY strictly in Cloudflare Worker secrets (NEVER in Android APK/repo).
+ * - Automatic exponential-backoff retry on HTTP 429 and 503.
+ * - Automatic Gemini model fallback chain when primary model reports 503/404.
+ * - Per-attempt AbortController timeout so requests never hang indefinitely.
  */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function fetchWithTimeout(url, options, timeoutMs = 12000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const corsHeaders = {
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
     };
 
@@ -23,6 +31,22 @@ export default {
     }
 
     const url = new URL(request.url);
+    const provider = (env.AI_PROVIDER || "gemini").toLowerCase();
+    const defaultModel = provider === "openai" ? "gpt-4o-mini" : "gemini-2.0-flash";
+    const configuredModel = env.AI_MODEL || defaultModel;
+
+    if (url.pathname === "/health" && request.method === "GET") {
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          provider,
+          model: configuredModel,
+          hasKey: Boolean(env.AI_API_KEY),
+        }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     if (url.pathname !== "/api/tutor" || request.method !== "POST") {
       return new Response(JSON.stringify({ error: "Not found" }), {
         status: 404,
@@ -40,11 +64,19 @@ export default {
         });
       }
 
+      const apiKey = env.AI_API_KEY;
+      if (!apiKey) {
+        return new Response(JSON.stringify({ error: "Server AI_API_KEY secret not set", retryable: false }), {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
       const subject = String(body.subject || "ALL");
       const board = String(body.board || "CBSE (NCERT)");
       const language = String(body.language || "English");
       const mode = String(body.responseMode || "SIMPLE");
-      const context = String(body.retrievedContext || "").slice(0, 3500);
+      const context = String(body.retrievedContext || "").slice(0, 3000);
       const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
 
       const systemPrompt = [
@@ -56,72 +88,124 @@ export default {
         context ? `\nVerified BioSprint NCERT Reference Notes:\n${context}` : "",
       ].join("\n");
 
-      const provider = (env.AI_PROVIDER || "gemini").toLowerCase();
-      const apiKey = env.AI_API_KEY;
-      if (!apiKey) {
-        return new Response(JSON.stringify({ error: "Server AI_API_KEY secret not set" }), {
-          status: 500,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-
-      let answer = "";
-      let model = "";
-
       if (provider === "openai") {
-        model = env.AI_MODEL || "gpt-4o-mini";
         const messages = [
           { role: "system", content: systemPrompt },
-          ...history.map((h) => ({ role: h.role === "assistant" ? "assistant" : "user", content: String(h.content || "") })),
+          ...history.map((h) => ({
+            role: h.role === "assistant" ? "assistant" : "user",
+            content: String(h.content || ""),
+          })),
           { role: "user", content: query },
         ];
-        const res = await fetch("https://api.openai.com/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify({ model, messages, temperature: 0.4, max_tokens: 900 }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || `OpenAI HTTP ${res.status}`);
-        answer = data.choices?.[0]?.message?.content?.trim() || "";
-      } else {
-        model = env.AI_MODEL || "gemini-2.0-flash";
-        const contents = [
-          ...history.map((h) => ({
-            role: h.role === "assistant" ? "model" : "user",
-            parts: [{ text: String(h.content || "") }],
-          })),
-          { role: "user", parts: [{ text: query }] },
-        ];
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
+        let lastErr = "OpenAI request failed";
+        let lastStatus = 502;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const res = await fetchWithTimeout("https://api.openai.com/v1/chat/completions", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemPrompt }] },
-              contents,
-              generationConfig: { temperature: 0.4, maxOutputTokens: 900 },
-            }),
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${apiKey}`,
+            },
+            body: JSON.stringify({ model: configuredModel, messages, temperature: 0.4, max_tokens: 900 }),
+          });
+          lastStatus = res.status;
+          const data = await res.json().catch(() => ({}));
+          if (res.ok) {
+            const answer = data.choices?.[0]?.message?.content?.trim() || "";
+            if (!answer) throw new Error("Empty response from OpenAI");
+            return new Response(
+              JSON.stringify({ answer, model: configuredModel, source: "BioSprint Live AI (OPENAI)" }),
+              { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+            );
           }
+          lastErr = data.error?.message || `OpenAI HTTP ${res.status}`;
+          if ((res.status === 429 || res.status === 503) && attempt === 0) {
+            await sleep(1000);
+            continue;
+          }
+          break;
+        }
+        return new Response(
+          JSON.stringify({ error: lastErr, status: lastStatus, retryable: lastStatus === 429 || lastStatus === 503 }),
+          { status: lastStatus, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || `Gemini HTTP ${res.status}`);
-        answer = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+      }
+
+      // Gemini provider with fallback model chain & exponential backoff on 429/503
+      const candidateModels = [...new Set([configuredModel, "gemini-2.0-flash", "gemini-2.5-flash", "gemini-1.5-flash"])];
+      const contents = [
+        ...history.map((h) => ({
+          role: h.role === "assistant" ? "model" : "user",
+          parts: [{ text: String(h.content || "") }],
+        })),
+        { role: "user", parts: [{ text: query }] },
+      ];
+
+      let lastErr = "Gemini request failed";
+      let lastStatus = 503;
+
+      for (const model of candidateModels) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const res = await fetchWithTimeout(
+              `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  systemInstruction: { parts: [{ text: systemPrompt }] },
+                  contents,
+                  generationConfig: { temperature: 0.4, maxOutputTokens: 900 },
+                }),
+              },
+              12000
+            );
+            lastStatus = res.status;
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+              const answer = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+              if (!answer) {
+                lastErr = `Empty candidate from ${model}`;
+                break;
+              }
+              return new Response(
+                JSON.stringify({ answer, model, source: `BioSprint Live AI (GEMINI)` }),
+                { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+              );
+            }
+            lastErr = data.error?.message || `Gemini HTTP ${res.status} (${model})`;
+            if ((res.status === 429 || res.status === 503) && attempt === 0) {
+              await sleep(1000 * (attempt + 1));
+              continue;
+            }
+            // Try next fallback model on 404/429/503
+            if (res.status === 404 || res.status === 429 || res.status === 503) break;
+            // Non-retryable error (e.g. 400/401/403)
+            return new Response(
+              JSON.stringify({ error: lastErr, status: res.status, retryable: false }),
+              { status: res.status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+            );
+          } catch (fetchErr) {
+            lastStatus = 504;
+            lastErr = `${model} timeout/network error`;
+            if (attempt === 0) {
+              await sleep(800);
+              continue;
+            }
+          }
+        }
       }
 
       return new Response(
         JSON.stringify({
-          answer,
-          model,
-          source: `BioSprint Live AI (${provider.toUpperCase()}, grounded in NCERT)`,
+          error: lastErr,
+          status: lastStatus,
+          retryable: lastStatus === 429 || lastStatus === 503 || lastStatus === 504,
         }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        { status: lastStatus === 200 ? 503 : lastStatus, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     } catch (err) {
-      return new Response(JSON.stringify({ error: String(err.message || err) }), {
+      return new Response(JSON.stringify({ error: String(err.message || err), retryable: true }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });

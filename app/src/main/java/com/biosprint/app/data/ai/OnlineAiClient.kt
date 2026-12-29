@@ -1,30 +1,78 @@
 package com.biosprint.app.data.ai
 
+import android.util.Log
 import com.biosprint.app.BuildConfig
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
 import java.net.URL
 
 /**
  * Secure Online AI Client for BioSprint.
  *
- * Security rule: NEVER store OpenAI/Gemini API keys inside the Android app or APK.
- * Calls your own backend proxy URL configured via BuildConfig.AI_BACKEND_URL
- * (see backend/worker.js + backend/README.md for 2-minute Cloudflare Worker setup).
- *
- * When AI_BACKEND_URL is blank or unreachable, returns null so the UI honestly
- * falls back to OFFLINE VERIFIED NOTES instead of faking a live AI answer.
+ * - NEVER embeds OpenAI/Gemini API keys inside the Android APK or repo.
+ * - Calls your Cloudflare Worker proxy configured via BuildConfig.AI_BACKEND_URL.
+ * - Retries transient HTTP 429 / 503 / timeout errors with exponential backoff.
+ * - Safe diagnostic logging (HTTP status, latency, error class — NEVER API keys).
  */
 object OnlineAiClient {
+
+    private const val TAG = "BioSprintAI"
 
     val isConfigured: Boolean
         get() = BuildConfig.AI_BACKEND_URL.startsWith("https://") ||
             BuildConfig.AI_BACKEND_URL.startsWith("http://")
+
+    data class HealthStatus(
+        val reachable: Boolean,
+        val provider: String = "",
+        val model: String = "",
+        val hasKey: Boolean = false,
+        val message: String = ""
+    )
+
+    suspend fun checkHealth(): HealthStatus = withContext(Dispatchers.IO) {
+        if (!isConfigured) {
+            return@withContext HealthStatus(false, message = "Backend URL not configured")
+        }
+        var conn: HttpURLConnection? = null
+        try {
+            val base = BuildConfig.AI_BACKEND_URL.trimEnd('/')
+            conn = (URL("$base/health").openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 8_000
+                readTimeout = 8_000
+            }
+            val code = conn.responseCode
+            val text = (if (code in 200..299) conn.inputStream else conn.errorStream)
+                ?.use { BufferedReader(InputStreamReader(it, Charsets.UTF_8)).readText() }
+                .orEmpty()
+            Log.d(TAG, "GET /health -> HTTP $code")
+            if (code !in 200..299) {
+                return@withContext HealthStatus(false, message = "HTTP $code")
+            }
+            val json = JSONObject(text)
+            val hasKey = json.optBoolean("hasKey", false)
+            HealthStatus(
+                reachable = json.optBoolean("ok", false) && hasKey,
+                provider = json.optString("provider", ""),
+                model = json.optString("model", ""),
+                hasKey = hasKey,
+                message = if (hasKey) "Connected" else "Server key missing"
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "GET /health failed: ${e.javaClass.simpleName}: ${e.message}")
+            HealthStatus(false, message = e.javaClass.simpleName)
+        } finally {
+            conn?.disconnect()
+        }
+    }
 
     suspend fun askOnlineTutor(
         query: String,
@@ -39,73 +87,102 @@ object OnlineAiClient {
             return@withContext Result.failure(IllegalStateException("Online AI backend URL is not configured."))
         }
 
-        var conn: HttpURLConnection? = null
-        try {
-            val base = BuildConfig.AI_BACKEND_URL.trimEnd('/')
-            val endpoint = URL("$base/api/tutor")
-            conn = (endpoint.openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                connectTimeout = 15_000
-                readTimeout = 30_000
-                doOutput = true
-                setRequestProperty("Content-Type", "application/json; charset=UTF-8")
-                setRequestProperty("Accept", "application/json")
-            }
+        val maxAttempts = 2
+        var lastError: Exception = RuntimeException("Unknown network error")
 
-            val historyArr = JSONArray()
-            history.takeLast(6).forEach { (q, a) ->
-                historyArr.put(JSONObject().put("role", "user").put("content", q))
-                historyArr.put(JSONObject().put("role", "assistant").put("content", a))
-            }
+        for (attempt in 1..maxAttempts) {
+            var conn: HttpURLConnection? = null
+            val startMs = System.currentTimeMillis()
+            try {
+                val base = BuildConfig.AI_BACKEND_URL.trimEnd('/')
+                val endpoint = URL("$base/api/tutor")
+                conn = (endpoint.openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    connectTimeout = 12_000
+                    readTimeout = 28_000
+                    doOutput = true
+                    setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+                    setRequestProperty("Accept", "application/json")
+                }
 
-            val payload = JSONObject()
-                .put("query", query)
-                .put("subject", subject)
-                .put("board", board)
-                .put("language", language)
-                .put("responseMode", responseMode)
-                .put("retrievedContext", retrievedContext)
-                .put("history", historyArr)
+                val historyArr = JSONArray()
+                history.takeLast(6).forEach { (q, a) ->
+                    historyArr.put(JSONObject().put("role", "user").put("content", q))
+                    historyArr.put(JSONObject().put("role", "assistant").put("content", a))
+                }
 
-            conn.outputStream.use { os ->
-                os.write(payload.toString().toByteArray(Charsets.UTF_8))
-                os.flush()
-            }
+                val payload = JSONObject()
+                    .put("query", query)
+                    .put("subject", subject)
+                    .put("board", board)
+                    .put("language", language)
+                    .put("responseMode", responseMode)
+                    .put("retrievedContext", retrievedContext)
+                    .put("history", historyArr)
 
-            val code = conn.responseCode
-            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-            val bodyText = stream?.use { s ->
-                BufferedReader(InputStreamReader(s, Charsets.UTF_8)).readText()
-            }.orEmpty()
+                conn.outputStream.use { os ->
+                    os.write(payload.toString().toByteArray(Charsets.UTF_8))
+                    os.flush()
+                }
 
-            if (code !in 200..299) {
-                return@withContext Result.failure(
-                    RuntimeException("Backend returned HTTP $code")
+                val code = conn.responseCode
+                val latencyMs = System.currentTimeMillis() - startMs
+                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                val bodyText = stream?.use { s ->
+                    BufferedReader(InputStreamReader(s, Charsets.UTF_8)).readText()
+                }.orEmpty()
+
+                Log.d(TAG, "POST /api/tutor attempt=$attempt -> HTTP $code (${latencyMs}ms)")
+
+                if (code !in 200..299) {
+                    val serverErr = runCatching { JSONObject(bodyText).optString("error", "") }.getOrDefault("")
+                    val humanMsg = when (code) {
+                        503 -> "AI service is busy (HTTP 503). Please try again shortly."
+                        429 -> "Rate limit reached (HTTP 429). Please wait a few seconds."
+                        504 -> "AI service timed out (HTTP 504)."
+                        else -> serverErr.ifBlank { "Backend returned HTTP $code" }
+                    }
+                    lastError = RuntimeException(humanMsg)
+                    if ((code == 429 || code == 503 || code == 504) && attempt < maxAttempts) {
+                        delay(1_200L * attempt)
+                        continue
+                    }
+                    return@withContext Result.failure(lastError)
+                }
+
+                val json = JSONObject(bodyText)
+                val answer = json.optString("answer", "").trim()
+                if (answer.isEmpty()) {
+                    return@withContext Result.failure(RuntimeException("Empty answer received from AI backend."))
+                }
+
+                val source = json.optString("source", "BioSprint Live AI")
+                val model = json.optString("model", "online-ai")
+
+                return@withContext Result.success(
+                    AiTutorReply(
+                        subject = subject.lowercase().replaceFirstChar { it.uppercase() },
+                        title = if (language.equals("Hindi", true)) "ऑनलाइन AI उत्तर" else "Live AI Answer",
+                        body = answer,
+                        modeLabel = "ONLINE AI TUTOR",
+                        sourceNote = "$source · $model"
+                    )
                 )
+            } catch (e: SocketTimeoutException) {
+                Log.w(TAG, "POST /api/tutor attempt=$attempt timeout")
+                lastError = RuntimeException("Connection timed out while contacting AI service.")
+                if (attempt < maxAttempts) {
+                    delay(1_200L * attempt)
+                    continue
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "POST /api/tutor attempt=$attempt failed: ${e.javaClass.simpleName}: ${e.message}")
+                lastError = RuntimeException("AI backend unreachable (${e.javaClass.simpleName}).")
+                break
+            } finally {
+                conn?.disconnect()
             }
-
-            val json = JSONObject(bodyText)
-            val answer = json.optString("answer", "").trim()
-            if (answer.isEmpty()) {
-                return@withContext Result.failure(RuntimeException("Empty answer from backend."))
-            }
-
-            val source = json.optString("source", "Live AI Teacher (grounded in NCERT)")
-            val model = json.optString("model", "online-ai")
-
-            Result.success(
-                AiTutorReply(
-                    subject = subject.lowercase().replaceFirstChar { it.uppercase() },
-                    title = if (language.equals("Hindi", true)) "ऑनलाइन AI उत्तर" else "Live AI Answer",
-                    body = answer,
-                    modeLabel = "ONLINE AI",
-                    sourceNote = "$source · $model"
-                )
-            )
-        } catch (e: Exception) {
-            Result.failure(e)
-        } finally {
-            conn?.disconnect()
         }
+        Result.failure(lastError)
     }
 }
