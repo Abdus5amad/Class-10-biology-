@@ -64,8 +64,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -428,10 +426,10 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
         ) {
             listOf(
                 "SIMPLE" to (if (isHindi) "सरल उत्तर" else "Simple"),
-                "ELI10" to (if (isHindi) "आसान भाषा" else "ELI10"),
+                "ELI10" to (if (isHindi) "आसान भाषा" else "Like I'm 10"),
                 "NCERT" to (if (isHindi) "NCERT उत्तर" else "NCERT"),
                 "BOARD" to (if (isHindi) "बोर्ड उत्तर" else "Board Answer"),
-                "REVISION" to (if (isHindi) "त्वरित रिवीजन" else "Quick Revision")
+                "REVISION" to (if (isHindi) "त्वरित रिवीजन" else "Bullet Notes")
             ).forEach { (modeId, lbl) ->
                 val sel = responseMode == modeId
                 Box(
@@ -446,25 +444,7 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             }
         }
 
-        // 4. Explain Like I'm 10 toggle (explicitly placed above topic search)
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                if (isHindi) "आसान भाषा मोड (ELI10)" else "Explain Like I'm 10",
-                style = MaterialTheme.typography.labelLarge,
-                color = t.textPrimary
-            )
-            Switch(
-                checked = responseMode == "ELI10",
-                onCheckedChange = { checked -> responseMode = if (checked) "ELI10" else "SIMPLE" },
-                colors = SwitchDefaults.colors(checkedTrackColor = t.accent)
-            )
-        }
-
-        // 5. Topic Search Bar — placed BELOW subject, mode chips & ELI10 toggle
+        // Topic Search Bar — placed cleanly BELOW subject & learning-mode chips (no duplicate ELI10 toggle)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -973,7 +953,7 @@ fun AiStudyPlannerScreen(viewModel: MainViewModel, onBack: () -> Unit) {
 fun AiAnswerEvaluatorScreen(onBack: () -> Unit) {
     val t = BioSprintTokens.colors
     val samples = listOf(
-        Triple("What is photosynthesis?", listOf("sunlight", "chlorophyll", "glucose", "carbon dioxide", "oxygen"), "Plants make food using sunlight, chlorophyll, water, and CO2."),
+        Triple("What is photosynthesis?", listOf("sunlight", "chlorophyll", "glucose", "carbon dioxide", "oxygen"), "Plants make food using sunlight, chlorophyll, water, and CO₂."),
         Triple("State Ohm's Law.", listOf("potential difference", "current", "proportional", "temperature", "resistance"), "At constant temperature, V is directly proportional to I."),
         Triple("What is a neutralisation reaction?", listOf("acid", "base", "salt", "water"), "Acid reacts with a base to form salt and water.")
     )

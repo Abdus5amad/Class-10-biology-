@@ -63,8 +63,8 @@ private val memoryTricks = listOf(
         "Aerobic vs Anaerobic Respiration",
         "Oxygen + Mitochondria = 38 ATP (high energy)",
         listOf(
-            "Aerobic: Needs O2 → CO2 + H2O + High Energy.",
-            "Anaerobic (Yeast): No O2 → Ethanol + CO2 + Low Energy.",
+            "Aerobic: Needs O₂ → CO₂ + H₂O + High Energy.",
+            "Anaerobic (Yeast): No O₂ → Ethanol + CO₂ + Low Energy.",
             "Muscle cells (O2 lack): Lactic acid + Low Energy (causes cramps)."
         )
     ),

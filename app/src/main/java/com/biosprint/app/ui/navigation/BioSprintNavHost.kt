@@ -3,6 +3,8 @@ package com.biosprint.app.ui.navigation
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -99,13 +101,13 @@ private data class BottomNavItem(
     val activeIcon: ImageVector
 )
 
+// 5 Balanced Tabs — Profile & Settings live cleanly on the Home header avatar/menu.
 private val bottomNavItems = listOf(
     BottomNavItem(Routes.HOME, "Home", Icons.Outlined.Home, Icons.Rounded.Home),
-    BottomNavItem(Routes.AI_TUTOR, "AI Tutor", Icons.Outlined.AutoAwesome, Icons.Rounded.AutoAwesome),
     BottomNavItem(Routes.QUICK_NOTES, "Notes", Icons.Outlined.MenuBook, Icons.Rounded.MenuBook),
+    BottomNavItem(Routes.AI_TUTOR, "Tutor", Icons.Outlined.AutoAwesome, Icons.Rounded.AutoAwesome),
     BottomNavItem(Routes.FLASHCARDS, "Cards", Icons.Outlined.Style, Icons.Rounded.Style),
-    BottomNavItem(Routes.PRACTICE, "Practice", Icons.Outlined.Quiz, Icons.Rounded.Quiz),
-    BottomNavItem(Routes.PROFILE, "Profile", Icons.Outlined.Person, Icons.Rounded.Person)
+    BottomNavItem(Routes.PRACTICE, "Practice", Icons.Outlined.Quiz, Icons.Rounded.Quiz)
 )
 
 @Composable
@@ -568,66 +570,92 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
             composable(Routes.AI_EVALUATOR) { AiAnswerEvaluatorScreen(onBack = { navController.popBackStack() }) }
         }
 
-        // Frosted minimalist floating-surface bottom navigation bar
+        // Floating Obsidian Liquid Glass 5-Tab Pill Navigation Bar
         if (showBottomBar) {
-            Column(
+            Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .background(t.navBar)
                     .navigationBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                HorizontalDivider(thickness = 1.dp, color = t.navBorder)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(62.dp)
-                        .padding(horizontal = 4.dp),
+                        .height(64.dp)
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(999.dp))
+                        .background(t.navBar)
+                        .border(
+                            androidx.compose.foundation.BorderStroke(
+                                1.dp,
+                                androidx.compose.ui.graphics.Brush.verticalGradient(
+                                    listOf(
+                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.28f),
+                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f)
+                                    )
+                                )
+                            ),
+                            androidx.compose.foundation.shape.RoundedCornerShape(999.dp)
+                        )
+                        .padding(horizontal = 8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     bottomNavItems.forEach { item ->
                         val selected = currentRoute == item.route
-                        val tint by animateColorAsState(
-                            targetValue = if (selected) t.accent else t.textTertiary,
+                        val isCenterTutor = item.route == Routes.AI_TUTOR
+                        val iconTint by animateColorAsState(
+                            targetValue = when {
+                                selected -> androidx.compose.ui.graphics.Color(0xFF1D2027)
+                                isCenterTutor -> androidx.compose.ui.graphics.Color(0xFF8F98F5)
+                                else -> androidx.compose.ui.graphics.Color(0xFFA2A8B8)
+                            },
                             animationSpec = tween(180),
                             label = "nav_tint"
                         )
                         val localizedLabel = when (item.route) {
                             Routes.HOME -> s.navHome
-                            Routes.AI_TUTOR -> "AI Tutor"
                             Routes.QUICK_NOTES -> s.navNotes
+                            Routes.AI_TUTOR -> "Tutor"
                             Routes.FLASHCARDS -> s.navCards
                             Routes.PRACTICE -> s.navPractice
-                            Routes.PROFILE -> s.navProfile
                             else -> item.label
                         }
-                        Column(
+                        Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .height(52.dp)
+                                .height(48.dp)
+                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(999.dp))
+                                .background(
+                                    if (selected) androidx.compose.ui.graphics.Color(0xFF34D37B)
+                                    else androidx.compose.ui.graphics.Color.Transparent
+                                )
                                 .tactileClickable { navigateTab(item.route) },
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
+                            contentAlignment = Alignment.Center
                         ) {
-                            Icon(
-                                imageVector = if (selected) item.activeIcon else item.inactiveIcon,
-                                contentDescription = localizedLabel,
-                                tint = tint,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(Modifier.height(3.dp))
-                            Text(
-                                text = localizedLabel,
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontSize = 10.sp,
-                                    letterSpacing = 0.sp
-                                ),
-                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                color = tint,
-                                maxLines = 1,
-                                softWrap = false
-                            )
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = if (selected) item.activeIcon else item.inactiveIcon,
+                                    contentDescription = localizedLabel,
+                                    tint = iconTint,
+                                    modifier = Modifier.size(if (isCenterTutor) 22.dp else 20.dp)
+                                )
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    text = localizedLabel,
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontSize = 10.sp,
+                                        letterSpacing = 0.sp
+                                    ),
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    color = iconTint,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
                         }
                     }
                 }

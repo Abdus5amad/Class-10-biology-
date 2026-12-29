@@ -68,7 +68,7 @@ private val coreDefinitions = listOf(
     BioDefEntry("Neuron", "तंत्रिका कोशिका", "Control & Coordination", "Structural and functional unit of the nervous system that conducts electrical impulses.", "Sensory & motor neurons"),
     BioDefEntry("Non-biodegradable", "अजैव निम्नीकरणीय", "Our Environment", "Substances that cannot be decomposed naturally by microbes and persist.", "Plastics, DDT, glass"),
     BioDefEntry("Nutrition", "पोषण", "Life Processes", "Process of obtaining food and utilizing it for energy, growth, and repair.", "Autotrophic & holozoic nutrition"),
-    BioDefEntry("Photosynthesis", "प्रकाश संश्लेषण", "Life Processes", "Process by which green plants convert CO2 and water into glucose using sunlight and chlorophyll.", "6CO2 + 6H2O → C6H12O6 + 6O2"),
+    BioDefEntry("Photosynthesis", "प्रकाश संश्लेषण", "Life Processes", "Process by which green plants convert CO₂ and water into glucose using sunlight and chlorophyll.", "6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂"),
     BioDefEntry("Pollination", "परागण", "Reproduction", "Transfer of pollen grains from the anther to the stigma of a flower.", "Self and cross-pollination"),
     BioDefEntry("Recessive Trait", "अप्रभावी लक्षण", "Heredity", "A trait expressed only when both alleles are identical recessive copies (e.g. tt).", "Dwarf height in pea plants"),
     BioDefEntry("Reflex Action", "प्रतिवर्ती क्रिया", "Control & Coordination", "Rapid, automatic, involuntary response to a stimulus mediated by the spinal cord.", "Withdrawing hand from hot object"),

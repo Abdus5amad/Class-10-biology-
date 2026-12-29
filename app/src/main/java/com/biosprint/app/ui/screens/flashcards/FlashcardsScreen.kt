@@ -141,7 +141,7 @@ fun FlashcardsScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SmartDeckCard(if (isHindi) "दैनिक 10 चुनौती" else "Daily 10 Challenge", if (isHindi) "मिश्रित पुनरावृत्ति" else "Mixed revision", Icons.Outlined.Bolt, t.chapterAmber, t.chapterAmberBg, Modifier.weight(1f)) {
+                    SmartDeckCard(if (isHindi) "दैनिक 10" else "Daily 10", if (isHindi) "मिश्रित पुनरावृत्ति" else "Mixed revision", Icons.Outlined.Bolt, t.chapterAmber, t.chapterAmberBg, Modifier.weight(1f)) {
                         onOpenDeck(if (isHindi) "दैनिक 10-कार्ड चुनौती" else "Daily 10-Card Challenge", subjectCards.shuffled().take(10))
                     }
                     SmartDeckCard(if (isHindi) "यादृच्छिक रिवीजन" else "Random Revision", if (isHindi) "सभी ${subjectCards.size} कार्ड" else "All ${subjectCards.size} cards", Icons.Outlined.Shuffle, t.chapterSky, t.chapterSkyBg, Modifier.weight(1f)) {

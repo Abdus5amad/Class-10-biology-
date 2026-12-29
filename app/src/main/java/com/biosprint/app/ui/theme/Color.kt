@@ -3,55 +3,55 @@ package com.biosprint.app.ui.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
-// --- Premium Dark Charcoal Mode Tokens ---
-val AmoledCanvas = Color(0xFF0F1115)
-val AmoledCard = Color(0xFF171A21)
-val AmoledElevated = Color(0xFF21252E)
-val AmoledTrack = Color(0xFF282D38)
-val AmoledBorder = Color(0xFF2B303C)
-val AmoledDivider = Color(0xFF232833)
-val AmoledTextPrimary = Color(0xFFF4F6FA)
-val AmoledTextSecondary = Color(0xFF9AA3B2)
-val AmoledTextTertiary = Color(0xFF6F7888)
-val AmoledEmerald = Color(0xFF22C55E)
-val AmoledEmeraldTint = Color(0x1F22C55E) // rgba(34, 197, 94, 0.12)
-val AmoledNavBar = Color(0xFF12151B)      // solid opaque dark charcoal bottom bar
-val AmoledHeroStart = Color(0xFF16A34A)
-val AmoledHeroEnd = Color(0xFF0F5132)
-val AmoledMockStart = Color(0xFF1E3A5F)
-val AmoledMockEnd = Color(0xFF141414)
-val AmoledMockBorder = Color(0x4D3B82F6)  // rgba(59, 130, 246, 0.30)
+// --- AMOLED Dark Mode Tokens (Calm OLED, Tonal Separation) ---
+val AmoledCanvas = Color(0xFF000000)
+val AmoledCard = Color(0xFF181B23)
+val AmoledElevated = Color(0xFF111318)
+val AmoledTrack = Color(0xFF232732)
+val AmoledBorder = Color(0x0FFFFFFF)     // ultra-subtle rgba(255,255,255,0.06)
+val AmoledDivider = Color(0x0FFFFFFF)
+val AmoledTextPrimary = Color(0xFFF4F5F7)
+val AmoledTextSecondary = Color(0xFFA2A8B8)
+val AmoledTextTertiary = Color(0xFF717889)
+val AmoledEmerald = Color(0xFF34D37B)    // Biology signature emerald (softened for OLED)
+val AmoledEmeraldTint = Color(0xFF0F261A)
+val AmoledNavBar = Color(0xEB171A21)     // translucent Obsidian Liquid Glass pill
+val AmoledHeroStart = Color(0xFF133322)
+val AmoledHeroEnd = Color(0xFF0F261A)
+val AmoledMockStart = Color(0xFF191C36)
+val AmoledMockEnd = Color(0xFF111318)
+val AmoledMockBorder = Color(0x388F98F5)
 
-// --- Warm Light Reading Mode Tokens ---
-val WarmCanvas = Color(0xFFF7F7F4)
+// --- Warm Light Mode Tokens (Tactile Editorial Ed-Tech Palette) ---
+val WarmCanvas = Color(0xFFF7F7F7)
 val WarmCard = Color(0xFFFFFFFF)
-val WarmElevated = Color(0xFFEFEFEA)
-val WarmTrack = Color(0xFFEFEFEA)
-val WarmBorder = Color(0xFFE5E5DF)
-val WarmDivider = Color(0xFFECECE7)
-val WarmTextPrimary = Color(0xFF18181B)
-val WarmTextSecondary = Color(0xFF52525B)
-val WarmTextTertiary = Color(0xFF71717A)
-val WarmEmerald = Color(0xFF16A34A)
-val WarmEmeraldLink = Color(0xFF15803D)   // WCAG AA contrast for small text links
-val WarmEmeraldTint = Color(0x1A16A34A)   // rgba(22, 163, 74, 0.10)
-val WarmNavBar = Color(0xFFFFFFFF)        // solid opaque bottom bar (prevents text bleed)
-val WarmHeroStart = Color(0xFF16A34A)
-val WarmHeroEnd = Color(0xFF15803D)
-val WarmMockStart = Color(0xFF2563EB)
-val WarmMockEnd = Color(0xFF1D4ED8)
+val WarmElevated = Color(0xFFF0F1F4)
+val WarmTrack = Color(0xFFE6E8EC)
+val WarmBorder = Color(0xFFE5E7EB)
+val WarmDivider = Color(0xFFECEEF2)
+val WarmTextPrimary = Color(0xFF1D2027)  // Anchor Obsidian ink
+val WarmTextSecondary = Color(0xFF525866)
+val WarmTextTertiary = Color(0xFF717889)
+val WarmEmerald = Color(0xFF22C55E)      // Biology signature emerald
+val WarmEmeraldLink = Color(0xFF136A39)  // WCAG AA high-contrast text on light
+val WarmEmeraldTint = Color(0xFFE0F6E8)
+val WarmNavBar = Color(0xEB1D2027)       // floating Anchor Obsidian Liquid Glass pill
+val WarmHeroStart = Color(0xFF1D2027)
+val WarmHeroEnd = Color(0xFF2A2F3A)
+val WarmMockStart = Color(0xFF3C46AE)    // Periwinkle deep
+val WarmMockEnd = Color(0xFF7C86E8)      // Periwinkle primary
 val WarmMockBorder = Color(0x00000000)
 
-// --- Brand / Chapter Accents (shared across legacy screens & diagrams) ---
-val EmeraldPrimary = Color(0xFF16A34A)
-val EmeraldDark = Color(0xFF15803D)
-val EmeraldLight = Color(0xFF22C55E)
-val AmberAccent = Color(0xFFD97706)
-val AmberSoft = Color(0xFFF59E0B)
-val CoralError = Color(0xFFEF4444)
-val SkyInfo = Color(0xFF3B82F6)
-val SkyDeep = Color(0xFF2563EB)
-val VioletAccent = Color(0xFF8B5CF6)
+// --- Brand / Subject Accents (Single Source of Truth) ---
+val EmeraldPrimary = Color(0xFF22C55E)   // Biology
+val EmeraldDark = Color(0xFF136A39)
+val EmeraldLight = Color(0xFF34D37B)
+val AmberAccent = Color(0xFFA6531A)      // Chemistry Terracotta data/cap accent
+val AmberSoft = Color(0xFFF9A066)        // Chemistry Apricot
+val CoralError = Color(0xFFE55847)       // Alert Coral (mistakes, unread dot)
+val SkyInfo = Color(0xFFF9A066)          // Warm Apricot
+val SkyDeep = Color(0xFFA6531A)
+val VioletAccent = Color(0xFF7C86E8)     // Physics Periwinkle
 
 @Immutable
 data class BioSprintColorTokens(
@@ -116,16 +116,16 @@ val DarkBioSprintTokens = BioSprintColorTokens(
     mockCtaText = Color.Black,
     navBar = AmoledNavBar,
     navBorder = AmoledDivider,
-    chapterEmerald = Color(0xFF4ADE80),
-    chapterEmeraldBg = Color(0x1F22C55E),
-    chapterSky = Color(0xFF60A5FA),
-    chapterSkyBg = Color(0x1F3B82F6),
-    chapterViolet = Color(0xFFA78BFA),
-    chapterVioletBg = Color(0x1F8B5CF6),
-    chapterAmber = Color(0xFFFBBF24),
-    chapterAmberBg = Color(0x1FF59E0B),
-    error = Color(0xFFF87171),
-    errorBg = Color(0x1FEF4444)
+    chapterEmerald = Color(0xFF34D37B),
+    chapterEmeraldBg = Color(0xFF0F261A),
+    chapterSky = Color(0xFFFCA46E),
+    chapterSkyBg = Color(0xFF2A1A11),
+    chapterViolet = Color(0xFF8F98F5),
+    chapterVioletBg = Color(0xFF191C36),
+    chapterAmber = Color(0xFFF5C842),
+    chapterAmberBg = Color(0x26F5C842),
+    error = Color(0xFFE55847),
+    errorBg = Color(0x24E55847)
 )
 
 val LightBioSprintTokens = BioSprintColorTokens(
@@ -153,14 +153,14 @@ val LightBioSprintTokens = BioSprintColorTokens(
     mockCtaText = Color(0xFF1D4ED8),
     navBar = WarmNavBar,
     navBorder = WarmBorder,
-    chapterEmerald = Color(0xFF15803D),
-    chapterEmeraldBg = Color(0x1A16A34A),
-    chapterSky = Color(0xFF1D4ED8),
-    chapterSkyBg = Color(0x1A2563EB),
-    chapterViolet = Color(0xFF6D28D9),
-    chapterVioletBg = Color(0x1A7C3AED),
-    chapterAmber = Color(0xFFB45309),
-    chapterAmberBg = Color(0x1AD97706),
-    error = Color(0xFFDC2626),
-    errorBg = Color(0x1AEF4444)
+    chapterEmerald = Color(0xFF136A39),
+    chapterEmeraldBg = Color(0xFFE0F6E8),
+    chapterSky = Color(0xFFA6531A),
+    chapterSkyBg = Color(0xFFFDEEE3),
+    chapterViolet = Color(0xFF3C46AE),
+    chapterVioletBg = Color(0xFFE6E8FC),
+    chapterAmber = Color(0xFF1D2027),
+    chapterAmberBg = Color(0xFFF5C842),
+    error = Color(0xFFE55847),
+    errorBg = Color(0x1AE55847)
 )

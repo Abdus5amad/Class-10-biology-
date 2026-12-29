@@ -271,7 +271,7 @@ fun SettingsScreen(
                         )
 
                         Spacer(Modifier.height(16.dp))
-                        Text("Daily Flashcard Target (cards)", style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
+                        Text("Daily Flashcard Target", style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
                         Spacer(Modifier.height(10.dp))
                         EqualRowChips(
                             options = listOf(5 to "5", 10 to "10", 15 to "15", 20 to "20", 30 to "30"),
@@ -298,7 +298,7 @@ fun SettingsScreen(
                         ) {
                             Column {
                                 Text(
-                                    text = "Live preview: Photosynthesis converts CO2 and water into glucose using sunlight.",
+                                    text = "Live preview: Photosynthesis converts CO₂ and water into glucose using sunlight.",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = t.textPrimary
                                 )
