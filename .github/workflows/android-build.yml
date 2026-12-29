@@ -128,6 +128,7 @@ jobs:
           gradle clean assembleRelease bundleRelease \
             -PversionCode="${{ steps.version.outputs.version_code }}" \
             -PversionName="${{ steps.version.outputs.version_name }}" \
+            -PaiBackendUrl="${{ vars.AI_BACKEND_URL }}" \
             --stacktrace
 
       - name: Verify APK & AAB signatures and metadata
