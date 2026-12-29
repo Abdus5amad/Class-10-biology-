@@ -1,8 +1,14 @@
 package com.biosprint.app.ui.screens.ai
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -52,14 +58,15 @@ import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -69,6 +76,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -167,8 +176,10 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     var input by remember { mutableStateOf("") }
     var searchQuery by remember { mutableStateOf("") }
     var subject by remember { mutableStateOf("ALL") }
-    var eli10 by remember { mutableStateOf(false) }
     var responseMode by remember { mutableStateOf("SIMPLE") }
+    var voiceLocale by remember(isHindi) {
+        mutableStateOf(if (isHindi) VoiceLocale.HINDI else VoiceLocale.ENGLISH)
+    }
     var chatContext by remember { mutableStateOf(TutorConversationContext()) }
     val messages = remember { mutableStateListOf<Pair<String, AiTutorReply>>() }
     val recentSearches = remember { mutableStateListOf<String>() }
@@ -176,14 +187,62 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     val listState = rememberLazyListState()
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
+    var activeJob by remember { mutableStateOf<Job?>(null) }
     var isLoading by remember { mutableStateOf(false) }
-    // Real live connection state — NEVER show ONLINE AI until backend actually responds HTTP 200!
-    var liveStatus by remember { mutableStateOf(if (OnlineAiClient.isConfigured) "CHECKING" else "OFFLINE") }
+    var lastFailedInfo by remember { mutableStateOf<Pair<String, String>?>(null) }
+    // Honest connection state: CONNECTING | ONLINE | UNAVAILABLE | OFFLINE
+    var liveStatus by remember { mutableStateOf(if (OnlineAiClient.isConfigured) "CONNECTING" else "OFFLINE") }
+
+    val voiceController = rememberVoiceInputController(context) { recognizedText ->
+        input = if (input.isBlank()) recognizedText else "$input $recognizedText"
+    }
+
+    val micPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            voiceController.startListening(voiceLocale)
+        } else {
+            Toast.makeText(
+                context,
+                if (isHindi) "आवाज़ से प्रश्न पूछने के लिए माइक्रोफोन अनुमति दें।" else "Microphone permission denied. Enable it in Settings to use voice input.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    fun triggerMic() {
+        if (voiceController.isListening) {
+            voiceController.stopListening()
+            return
+        }
+        val granted = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.RECORD_AUDIO
+        ) == PackageManager.PERMISSION_GRANTED
+        if (granted) {
+            voiceController.startListening(voiceLocale)
+        } else {
+            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            activeJob?.cancel()
+            voiceController.release()
+        }
+    }
 
     LaunchedEffect(Unit) {
         if (OnlineAiClient.isConfigured) {
+            liveStatus = "CONNECTING"
             val health = OnlineAiClient.checkHealth()
-            liveStatus = if (health.reachable) "ONLINE" else "UNAVAILABLE"
+            liveStatus = when {
+                health.reachable -> "ONLINE"
+                health.message.startsWith("HTTP ") -> "UNAVAILABLE"
+                else -> "OFFLINE"
+            }
         } else {
             liveStatus = "OFFLINE"
         }
@@ -192,34 +251,58 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    LaunchedEffect(messages.size, isLoading) {
-        val targetIndex = if (isLoading) messages.size else messages.size - 1
+    LaunchedEffect(messages.size, isLoading, lastFailedInfo) {
+        val extra = (if (isLoading) 1 else 0) + (if (lastFailedInfo != null) 1 else 0)
+        val targetIndex = messages.size - 1 + extra
         if (targetIndex >= 0) {
             listState.animateScrollToItem(targetIndex)
         }
     }
 
-    fun send(text: String) {
+    fun send(text: String, replaceIndex: Int? = null, fromSearch: Boolean = false) {
         val clean = text.trim()
         if (clean.isEmpty() || isLoading) return
+        if (voiceController.isListening) voiceController.cancel()
+        lastFailedInfo = null
+
         if (clean.length >= 3 && !recentSearches.contains(clean)) {
             recentSearches.add(0, clean)
             if (recentSearches.size > 6) recentSearches.removeAt(recentSearches.lastIndex)
         }
-        val (offlineReply, nextCtx) = BioSprintAiEngine.askTutor(clean, subject, eli10 || responseMode == "ELI10", isHindi, viewModel, chatContext, responseMode)
+        val (offlineReply, nextCtx) = BioSprintAiEngine.askTutor(
+            query = clean,
+            selectedSubject = subject,
+            eli10 = (responseMode == "ELI10"),
+            isHindi = isHindi,
+            viewModel = viewModel,
+            context = chatContext,
+            responseMode = responseMode
+        )
         chatContext = nextCtx
-        input = ""
-        searchQuery = ""
+        if (fromSearch) {
+            searchQuery = ""
+        } else if (replaceIndex == null) {
+            input = ""
+        }
         focusManager.clearFocus()
 
-        if (!OnlineAiClient.isConfigured || offlineReply.isGreeting) {
-            messages.add(clean to offlineReply)
+        if (!OnlineAiClient.isConfigured) {
+            liveStatus = "OFFLINE"
+            if (replaceIndex != null && replaceIndex in messages.indices) {
+                messages[replaceIndex] = clean to offlineReply
+            } else {
+                messages.add(clean to offlineReply)
+            }
             return
         }
 
-        val histSnapshot = messages.map { it.first to it.second.body }
+        val histSnapshot = (if (replaceIndex != null) messages.take(replaceIndex) else messages.toList())
+            .map { it.first to it.second.body }
+
         isLoading = true
-        scope.launch {
+        liveStatus = "CONNECTING"
+        activeJob?.cancel()
+        activeJob = scope.launch {
             val onlineResult = OnlineAiClient.askOnlineTutor(
                 query = clean,
                 subject = subject,
@@ -230,52 +313,77 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 history = histSnapshot
             )
             isLoading = false
-            val finalReply = onlineResult.fold(
-                onSuccess = {
+            onlineResult.fold(
+                onSuccess = { aiReply ->
                     liveStatus = "ONLINE"
-                    it
+                    if (replaceIndex != null && replaceIndex in messages.indices) {
+                        messages[replaceIndex] = clean to aiReply
+                    } else {
+                        messages.add(clean to aiReply)
+                    }
                 },
                 onFailure = { err ->
-                    liveStatus = "UNAVAILABLE"
-                    offlineReply.copy(
-                        modeLabel = "OFFLINE FALLBACK",
-                        sourceNote = "AI unavailable: ${err.message ?: "connection error"} · Showing offline notes"
-                    )
+                    val msg = err.message ?: "Connection error"
+                    liveStatus = if (msg.contains("unreachable", ignoreCase = true) || msg.contains("UnknownHost", ignoreCase = true)) {
+                        "OFFLINE"
+                    } else {
+                        "UNAVAILABLE"
+                    }
+                    // Preserve student's question cleanly & allow retry without duplicates
+                    if (!fromSearch && replaceIndex == null) {
+                        lastFailedInfo = clean to msg
+                    } else {
+                        val fallback = offlineReply.copy(
+                            modeLabel = "OFFLINE FALLBACK",
+                            sourceNote = "AI unavailable: $msg · Showing verified offline notes"
+                        )
+                        if (replaceIndex != null && replaceIndex in messages.indices) {
+                            messages[replaceIndex] = clean to fallback
+                        } else {
+                            messages.add(clean to fallback)
+                        }
+                    }
                 }
             )
-            messages.add(clean to finalReply)
         }
     }
 
     val liveSuggestions = remember(searchQuery, subject, isHindi) {
         BioSprintAiEngine.searchTopics(searchQuery, subject, isHindi, viewModel, limit = 5)
+            .distinctBy { it.second.lowercase() }
     }
 
     Column(modifier = Modifier.fillMaxSize().background(t.canvas).imePadding()) {
-        // Header with Clear button
+        // 1. Clean Header with honest connection status
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = statusBarTop + 14.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(modifier = Modifier.size(40.dp).tactileClickable(onClick = onBack).clip(CircleShape).background(t.card).border(BorderStroke(1.dp, t.border), CircleShape), contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier.size(40.dp).tactileClickable(onClick = onBack).clip(CircleShape).background(t.card).border(BorderStroke(1.dp, t.border), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = t.textPrimary, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text("AI Science Tutor", style = MaterialTheme.typography.titleLarge, color = t.textPrimary)
                 val (badgeText, badgeBg, badgeFg) = when (liveStatus) {
-                    "ONLINE" -> Triple("ONLINE AI TUTOR", t.accentTint, t.accentLink)
-                    "CHECKING" -> Triple("CHECKING AI SERVICE...", t.elevated, t.textSecondary)
-                    "UNAVAILABLE" -> Triple("AI UNAVAILABLE · OFFLINE NOTES", t.errorBg, t.error)
-                    else -> Triple("OFFLINE MODE · SAVED NOTES", t.elevated, t.textSecondary)
+                    "ONLINE" -> Triple("ONLINE AI", t.accentTint, t.accentLink)
+                    "CONNECTING" -> Triple("CONNECTING...", t.elevated, t.textSecondary)
+                    "UNAVAILABLE" -> Triple("AI UNAVAILABLE", t.errorBg, t.error)
+                    else -> Triple("OFFLINE", t.elevated, t.textSecondary)
                 }
                 BioBadge(text = badgeText, containerColor = badgeBg, contentColor = badgeFg)
             }
-            if (messages.isNotEmpty()) {
+            if (messages.isNotEmpty() || lastFailedInfo != null) {
                 Box(
                     modifier = Modifier.size(38.dp).tactileClickable {
+                        activeJob?.cancel()
+                        isLoading = false
                         messages.clear()
                         feedbackMap.clear()
+                        lastFailedInfo = null
                         chatContext = TutorConversationContext()
                         Toast.makeText(context, "Conversation cleared", Toast.LENGTH_SHORT).show()
                     }.clip(CircleShape).background(t.card).border(BorderStroke(1.dp, t.border), CircleShape),
@@ -286,74 +394,17 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             }
         }
 
-        // Prominent Top Search Bar (Offline Indexed across all 3 subjects)
+        // 2. Subject Filter Chips
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 4.dp)
-                .height(46.dp)
-                .clip(RoundedCornerShape(999.dp))
-                .background(t.card)
-                .border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp))
-                .padding(horizontal = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Icon(Icons.Outlined.Search, null, tint = t.textTertiary, modifier = Modifier.size(19.dp))
-            Spacer(Modifier.width(8.dp))
-            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                if (searchQuery.isEmpty()) {
-                    Text(
-                        if (isHindi) "कोई भी विषय, प्रश्न या अवधारणा खोजें..." else "Search any topic, question or concept...",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = t.textTertiary,
-                        maxLines = 1
-                    )
-                }
-                BasicTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { if (searchQuery.isNotBlank()) send(searchQuery) }),
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = t.textPrimary),
-                    cursorBrush = SolidColor(t.accent),
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-            if (searchQuery.isNotEmpty()) {
-                Icon(Icons.Rounded.Close, "Clear search", tint = t.textSecondary, modifier = Modifier.size(18.dp).tactileClickable { searchQuery = "" })
-                Spacer(Modifier.width(8.dp))
-                Box(
-                    modifier = Modifier.size(30.dp).tactileClickable { send(searchQuery) }.clip(CircleShape).background(t.accent),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.AutoMirrored.Rounded.Send, "Search", tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(15.dp))
-                }
-            }
-        }
-
-        // Live Offline Search Suggestions dropdown
-        AnimatedVisibility(visible = liveSuggestions.isNotEmpty()) {
-            BioCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), cornerRadius = 18.dp) {
-                Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                    liveSuggestions.forEachIndexed { idx, (subjLbl, title) ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().tactileClickable { send(title) }.padding(horizontal = 14.dp, vertical = 9.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(title, style = MaterialTheme.typography.bodySmall, color = t.textPrimary, modifier = Modifier.weight(1f))
-                            BioBadge(text = subjLbl, containerColor = t.accentTint, contentColor = t.accentLink)
-                        }
-                        if (idx < liveSuggestions.lastIndex) HorizontalDivider(thickness = 1.dp, color = t.divider)
-                    }
-                }
-            }
-        }
-
-        // Functional Subject Filter Chips
-        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("ALL" to (if (isHindi) "सभी" else "All"), "BIOLOGY" to (if (isHindi) "जीव विज्ञान" else "Biology"), "CHEMISTRY" to (if (isHindi) "रसायन" else "Chemistry"), "PHYSICS" to (if (isHindi) "भौतिक" else "Physics")).forEach { (id, lbl) ->
+            listOf(
+                "ALL" to (if (isHindi) "सभी" else "All"),
+                "BIOLOGY" to (if (isHindi) "जीव विज्ञान" else "Biology"),
+                "CHEMISTRY" to (if (isHindi) "रसायन" else "Chemistry"),
+                "PHYSICS" to (if (isHindi) "भौतिक" else "Physics")
+            ).forEach { (id, lbl) ->
                 val sel = subject == id
                 Box(
                     modifier = Modifier.tactileClickable { subject = id }
@@ -366,8 +417,12 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 }
             }
         }
-        // Response Mode Chips (5 modes including NCERT-Based Answer)
-        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+
+        // 3. Learning Mode Chips (5 modes including NCERT & Board Answer)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             listOf(
                 "SIMPLE" to (if (isHindi) "सरल उत्तर" else "Simple"),
                 "ELI10" to (if (isHindi) "आसान भाषा" else "ELI10"),
@@ -377,25 +432,96 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             ).forEach { (modeId, lbl) ->
                 val sel = responseMode == modeId
                 Box(
-                    modifier = Modifier.tactileClickable { responseMode = modeId; eli10 = (modeId == "ELI10") }
+                    modifier = Modifier.tactileClickable { responseMode = modeId }
                         .clip(RoundedCornerShape(999.dp))
                         .background(if (sel) t.accentTint else t.elevated)
                         .border(BorderStroke(1.dp, if (sel) t.accent else t.border), RoundedCornerShape(999.dp))
-                        .padding(horizontal = 12.dp, vertical = 5.dp)
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     Text(lbl, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = if (sel) t.accentLink else t.textSecondary)
                 }
             }
         }
 
-        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Explain Like I'm 10 mode", style = MaterialTheme.typography.labelLarge, color = t.textPrimary)
-            Switch(checked = eli10, onCheckedChange = { eli10 = it }, colors = SwitchDefaults.colors(checkedTrackColor = t.accent))
+        // 4. Topic Search Bar — placed BELOW subject & mode filters, clearly separate from chat composer
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 8.dp)
+                .height(44.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(t.elevated)
+                .border(BorderStroke(1.dp, t.border), RoundedCornerShape(14.dp))
+                .padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Outlined.Search, null, tint = t.textTertiary, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                if (searchQuery.isEmpty()) {
+                    Text(
+                        if (isHindi) "अध्याय या विषय खोजें..." else "Search chapters or topics...",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = t.textTertiary,
+                        maxLines = 1
+                    )
+                }
+                BasicTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(
+                        onSearch = {
+                            val top = liveSuggestions.firstOrNull()?.second ?: searchQuery.trim()
+                            if (top.isNotBlank()) send(top, fromSearch = true)
+                        }
+                    ),
+                    textStyle = MaterialTheme.typography.bodySmall.copy(color = t.textPrimary),
+                    cursorBrush = SolidColor(t.accent),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            if (searchQuery.isNotEmpty()) {
+                Icon(
+                    Icons.Rounded.Close,
+                    "Clear search",
+                    tint = t.textSecondary,
+                    modifier = Modifier.size(18.dp).tactileClickable { searchQuery = "" }
+                )
+            }
         }
 
-        LazyColumn(state = listState, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (messages.isEmpty()) {
-                item {
+        // Live Topic Suggestions (strictly filtered by selected subject, deduplicated)
+        AnimatedVisibility(visible = liveSuggestions.isNotEmpty(), enter = fadeIn(), exit = fadeOut()) {
+            BioCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp), cornerRadius = 16.dp) {
+                Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                    liveSuggestions.forEachIndexed { idx, (subjLbl, title) ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().tactileClickable { send(title, fromSearch = true) }.padding(horizontal = 14.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(title, style = MaterialTheme.typography.bodySmall, color = t.textPrimary, modifier = Modifier.weight(1f))
+                            BioBadge(text = subjLbl, containerColor = t.accentTint, contentColor = t.accentLink)
+                        }
+                        if (idx < liveSuggestions.lastIndex) HorizontalDivider(thickness = 1.dp, color = t.divider)
+                    }
+                }
+            }
+        }
+
+        HorizontalDivider(modifier = Modifier.padding(top = 4.dp), thickness = 1.dp, color = t.divider)
+
+        // 5. Chat Conversation Area
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (messages.isEmpty() && !isLoading && lastFailedInfo == null) {
+                item(key = "empty_state") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (recentSearches.isNotEmpty()) {
                             Text(if (isHindi) "हाल की खोज:" else "Recent searches:", style = MaterialTheme.typography.labelLarge, color = t.textSecondary)
@@ -407,11 +533,11 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                                 }
                             }
                         }
-                        Text(if (isHindi) "पूछकर देखें:" else "Try asking:", style = MaterialTheme.typography.labelLarge, color = t.textSecondary)
+                        Text(if (isHindi) "पूछकर देखें (टाइप करें या बोलें):" else "Try asking (type or speak):", style = MaterialTheme.typography.labelLarge, color = t.textSecondary)
                         val starters = if (isHindi) {
-                            listOf("नमस्ते", "प्रकाश संश्लेषण क्या है?", "ओम का नियम क्या है?", "अम्ल और क्षारक समझाओ", "नेफ्रॉन की संरचना")
+                            listOf("प्रकाश संश्लेषण के संक्षिप्त नोट्स दो", "ओम का नियम क्या है?", "अम्ल और क्षारक समझाओ", "कार्बन यौगिक के संक्षिप्त नोट्स")
                         } else {
-                            listOf("Hii", "What is photosynthesis?", "What is Ohm's law?", "Explain acids and bases", "Explain nephron")
+                            listOf("Short notes on photosynthesis", "What is Ohm's law?", "Explain acids and bases", "Give me short notes on carbon compounds")
                         }
                         starters.forEach { prompt ->
                             BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 16.dp, onClick = { send(prompt) }) {
@@ -421,7 +547,7 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     }
                 }
             }
-            itemsIndexed(messages) { idx, (question, reply) ->
+            itemsIndexed(messages, key = { idx, _ -> "msg_$idx" }) { idx, (question, reply) ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         Box(modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(t.accent).padding(horizontal = 14.dp, vertical = 10.dp)) {
@@ -440,7 +566,7 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                                         contentColor = if (isLive) t.accentLink else t.textSecondary
                                     )
                                 }
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Icon(
                                         Icons.Outlined.ContentCopy, "Copy", tint = t.textTertiary,
                                         modifier = Modifier.size(18.dp).tactileClickable {
@@ -459,15 +585,15 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                                         }
                                     )
                                     Icon(
-                                        Icons.Outlined.Refresh, "Retry", tint = t.textTertiary,
-                                        modifier = Modifier.size(18.dp).tactileClickable { send(question) }
+                                        Icons.Outlined.Refresh, "Regenerate", tint = t.textTertiary,
+                                        modifier = Modifier.size(18.dp).tactileClickable { send(question, replaceIndex = idx) }
                                     )
                                 }
                             }
+                            Spacer(Modifier.height(8.dp))
+                            Text(reply.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = t.textPrimary)
                             Spacer(Modifier.height(6.dp))
-                            Text(reply.title, style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
-                            Spacer(Modifier.height(6.dp))
-                            Text(reply.body, style = MaterialTheme.typography.bodyMedium, color = t.textPrimary)
+                            AiMarkdownText(rawText = reply.body)
                             reply.formulaOrTip?.let {
                                 Spacer(Modifier.height(8.dp))
                                 Text("Key Tip / Formula: $it", style = MaterialTheme.typography.labelMedium, color = t.accentLink)
@@ -502,13 +628,9 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp,
-                                color = t.accent
-                            )
+                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = t.accent)
                             Text(
-                                if (isHindi) "AI उत्तर तैयार हो रहा है..." else "Generating AI answer...",
+                                if (isHindi) "AI उत्तर तैयार हो रहा है..." else "Thinking with live AI...",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = t.textSecondary
                             )
@@ -516,16 +638,137 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     }
                 }
             }
+            lastFailedInfo?.let { (failedQ, errReason) ->
+                item(key = "failed_banner") {
+                    BioCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        cornerRadius = 18.dp,
+                        containerColor = t.errorBg,
+                        borderColor = t.error.copy(alpha = 0.35f)
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("Couldn't get a live answer", style = MaterialTheme.typography.titleSmall, color = t.error)
+                            Text(errReason, style = MaterialTheme.typography.bodySmall, color = t.textPrimary)
+                            Text("Your question: \"$failedQ\"", style = MaterialTheme.typography.labelSmall, color = t.textSecondary)
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {
+                                Box(
+                                    modifier = Modifier.tactileClickable { send(failedQ) }
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(t.accent)
+                                        .padding(horizontal = 14.dp, vertical = 6.dp)
+                                ) {
+                                    Text("Retry", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = if (t.isDark) Color.Black else Color.White)
+                                }
+                                Box(
+                                    modifier = Modifier.tactileClickable {
+                                        input = failedQ
+                                        lastFailedInfo = null
+                                    }
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(t.card)
+                                        .border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp))
+                                        .padding(horizontal = 14.dp, vertical = 6.dp)
+                                ) {
+                                    Text("Edit Question", style = MaterialTheme.typography.labelMedium, color = t.textPrimary)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
 
-        // Responsive keyboard-aware composer
+        // 6. Voice Listening / Error Banner (only visible when mic active or error occurs)
+        AnimatedVisibility(visible = voiceController.isListening || voiceController.errorMessage != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(t.card)
+                    .border(BorderStroke(1.dp, if (voiceController.isListening) t.accent.copy(alpha = 0.4f) else t.error.copy(alpha = 0.35f)))
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (voiceController.isListening) {
+                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = t.accent)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "Listening (${voiceLocale.displayLabel})...",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = t.accentLink
+                        )
+                        if (voiceController.partialText.isNotEmpty()) {
+                            Text(voiceController.partialText, style = MaterialTheme.typography.bodySmall, color = t.textPrimary, maxLines = 2)
+                        }
+                    }
+                    // Cycle EN / HI / UR voice language
+                    Box(
+                        modifier = Modifier.tactileClickable {
+                            val next = when (voiceLocale) {
+                                VoiceLocale.ENGLISH -> VoiceLocale.HINDI
+                                VoiceLocale.HINDI -> VoiceLocale.URDU
+                                VoiceLocale.URDU -> VoiceLocale.ENGLISH
+                            }
+                            voiceLocale = next
+                            voiceController.cancel()
+                            voiceController.startListening(next)
+                        }.clip(RoundedCornerShape(999.dp)).background(t.elevated).padding(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text(voiceLocale.shortLabel, style = MaterialTheme.typography.labelSmall, color = t.textPrimary)
+                    }
+                    Box(
+                        modifier = Modifier.tactileClickable { voiceController.cancel() }
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(t.errorBg)
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text("Cancel", style = MaterialTheme.typography.labelSmall, color = t.error)
+                    }
+                } else {
+                    Text(
+                        voiceController.errorMessage.orEmpty(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = t.error,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Icon(
+                        Icons.Rounded.Close,
+                        "Dismiss",
+                        tint = t.textSecondary,
+                        modifier = Modifier.size(18.dp).tactileClickable { voiceController.clearError() }
+                    )
+                }
+            }
+        }
+
+        // 7. Chat Composer with Microphone (never auto-sends) + Send button
         Row(
-            modifier = Modifier.fillMaxWidth().background(t.navBar).padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = navBarBottom + 12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(t.navBar)
+                .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = navBarBottom + 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Box(modifier = Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(999.dp)).background(t.card).border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp)).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
-                if (input.isEmpty()) Text("Ask any Science question...", style = MaterialTheme.typography.bodyMedium, color = t.textTertiary)
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(t.card)
+                    .border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp))
+                    .padding(horizontal = 16.dp),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                if (input.isEmpty()) {
+                    Text(
+                        if (isHindi) "कोई भी विज्ञान प्रश्न पूछें..." else "Ask any Science question...",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = t.textTertiary,
+                        maxLines = 1
+                    )
+                }
                 BasicTextField(
                     value = input,
                     onValueChange = { input = it },
@@ -537,11 +780,41 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-            Box(modifier = Modifier.size(48.dp).tactileClickable { if (!isLoading) send(input) }.clip(CircleShape).background(if (isLoading) t.elevated else t.accent), contentAlignment = Alignment.Center) {
+            // Microphone button (English / Hindi / Urdu via SpeechRecognizer)
+            Box(
+                modifier = Modifier
+                    .size(46.dp)
+                    .tactileClickable { triggerMic() }
+                    .clip(CircleShape)
+                    .background(if (voiceController.isListening) t.errorBg else t.elevated)
+                    .border(BorderStroke(1.dp, if (voiceController.isListening) t.error else t.border), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (voiceController.isListening) Icons.Rounded.Stop else Icons.Rounded.Mic,
+                    contentDescription = if (voiceController.isListening) "Stop listening" else "Voice input",
+                    tint = if (voiceController.isListening) t.error else t.accent,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            // Separate Send button
+            Box(
+                modifier = Modifier
+                    .size(46.dp)
+                    .tactileClickable { if (!isLoading && input.isNotBlank()) send(input) }
+                    .clip(CircleShape)
+                    .background(if (isLoading || input.isBlank()) t.elevated else t.accent),
+                contentAlignment = Alignment.Center
+            ) {
                 if (isLoading) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = t.accent)
                 } else {
-                    Icon(Icons.AutoMirrored.Rounded.Send, "Send", tint = if (t.isDark) Color.Black else Color.White, modifier = Modifier.size(20.dp))
+                    Icon(
+                        Icons.AutoMirrored.Rounded.Send,
+                        "Send",
+                        tint = if (input.isBlank()) t.textTertiary else if (t.isDark) Color.Black else Color.White,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
         }

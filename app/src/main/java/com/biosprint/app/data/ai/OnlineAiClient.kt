@@ -2,6 +2,7 @@ package com.biosprint.app.data.ai
 
 import android.util.Log
 import com.biosprint.app.BuildConfig
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -25,9 +26,9 @@ object OnlineAiClient {
 
     private const val TAG = "BioSprintAI"
 
+    // Strict HTTPS-only enforcement for production security.
     val isConfigured: Boolean
-        get() = BuildConfig.AI_BACKEND_URL.startsWith("https://") ||
-            BuildConfig.AI_BACKEND_URL.startsWith("http://")
+        get() = BuildConfig.AI_BACKEND_URL.startsWith("https://")
 
     data class HealthStatus(
         val reachable: Boolean,
@@ -137,13 +138,15 @@ object OnlineAiClient {
                 if (code !in 200..299) {
                     val serverErr = runCatching { JSONObject(bodyText).optString("error", "") }.getOrDefault("")
                     val humanMsg = when (code) {
-                        503 -> "AI service is busy (HTTP 503). Please try again shortly."
+                        401, 403 -> "AI authentication error (HTTP $code). Please check server configuration."
                         429 -> "Rate limit reached (HTTP 429). Please wait a few seconds."
+                        500, 502 -> "AI backend error (HTTP $code). Please try again."
+                        503 -> "AI service is temporarily overloaded (HTTP 503). Please try again shortly."
                         504 -> "AI service timed out (HTTP 504)."
                         else -> serverErr.ifBlank { "Backend returned HTTP $code" }
                     }
                     lastError = RuntimeException(humanMsg)
-                    if ((code == 429 || code == 503 || code == 504) && attempt < maxAttempts) {
+                    if ((code == 429 || code == 502 || code == 503 || code == 504) && attempt < maxAttempts) {
                         delay(1_200L * attempt)
                         continue
                     }
@@ -168,6 +171,8 @@ object OnlineAiClient {
                         sourceNote = "$source · $model"
                     )
                 )
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: SocketTimeoutException) {
                 Log.w(TAG, "POST /api/tutor attempt=$attempt timeout")
                 lastError = RuntimeException("Connection timed out while contacting AI service.")
