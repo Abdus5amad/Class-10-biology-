@@ -576,14 +576,16 @@ fun SettingsScreen(
         )
     }
 
-    if (infoDialogTitle != null && infoDialogBody != null) {
+    val dialogTitle = infoDialogTitle
+    val dialogBody = infoDialogBody
+    if (dialogTitle != null && dialogBody != null) {
         AlertDialog(
             onDismissRequest = { infoDialogTitle = null; infoDialogBody = null },
             containerColor = t.card,
             titleContentColor = t.textPrimary,
             textContentColor = t.textSecondary,
-            title = { Text(infoDialogTitle!!) },
-            text = { Text(infoDialogBody!!) },
+            title = { Text(dialogTitle) },
+            text = { Text(dialogBody) },
             confirmButton = {
                 TextButton(onClick = { infoDialogTitle = null; infoDialogBody = null }) {
                     Text("Close", color = t.accentLink, fontWeight = FontWeight.Bold)

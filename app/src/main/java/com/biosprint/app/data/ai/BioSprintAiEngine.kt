@@ -291,9 +291,8 @@ object BioSprintAiEngine {
             ) to context
         }
 
-        val isFollowUp = context.lastTitle != null && isPronounFollowUp
-        if (isFollowUp) {
-            val prevTitle = context.lastTitle!!
+        val prevTitle = context.lastTitle
+        if (prevTitle != null && isPronounFollowUp) {
             val replyBody = when {
                 normalized.contains("where does it") || normalized.contains("where do they") -> {
                     val notesMatch = context.lastNotes.firstOrNull {

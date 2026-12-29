@@ -3,6 +3,7 @@ package com.biosprint.app.ui.screens.ai
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -129,7 +130,8 @@ class VoiceInputController(
     fun stopListening() {
         try {
             recognizer?.stopListening()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.w("SciSprintVoice", "stopListening failed: ${e.javaClass.simpleName}")
         } finally {
             isListening = false
         }
@@ -138,7 +140,8 @@ class VoiceInputController(
     fun cancel() {
         try {
             recognizer?.cancel()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.w("SciSprintVoice", "cancel failed: ${e.javaClass.simpleName}")
         } finally {
             isListening = false
             partialText = ""
@@ -149,7 +152,8 @@ class VoiceInputController(
         try {
             recognizer?.cancel()
             recognizer?.destroy()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.w("SciSprintVoice", "release failed: ${e.javaClass.simpleName}")
         } finally {
             recognizer = null
             isListening = false
