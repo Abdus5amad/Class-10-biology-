@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Quiz
@@ -86,6 +87,7 @@ fun HomeScreen(
     onOpenDefinitions: () -> Unit,
     onOpenDiagrams: () -> Unit,
     onOpenMemoryTricks: () -> Unit,
+    onOpenHandwrittenNotes: () -> Unit,
     onOpenChemistry: () -> Unit,
     onOpenPhysics: () -> Unit,
     onStartFullScienceMock: () -> Unit,
@@ -631,6 +633,16 @@ fun HomeScreen(
                         onClick = onOpenMemoryTricks
                     )
                 }
+                Spacer(Modifier.height(12.dp))
+                QuickAccessCard(
+                    title = if (isHindi) "हस्तलिखित नोट्स" else "Handwritten Notes",
+                    subtitle = if (isHindi) "आरेखों सहित पूर्ण अध्याय नोट्स" else "Complete chapter notes with diagrams",
+                    icon = Icons.Outlined.EditNote,
+                    accent = t.accent,
+                    accentBg = t.accentTint,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onOpenHandwrittenNotes
+                )
             }
         }
 

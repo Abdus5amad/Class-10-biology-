@@ -86,6 +86,7 @@ import com.biosprint.app.ui.screens.settings.SettingsScreen
 import com.biosprint.app.ui.screens.splash.SplashScreen
 import com.biosprint.app.ui.screens.tools.DefinitionsScreen
 import com.biosprint.app.ui.screens.tools.DiagramsScreen
+import com.biosprint.app.ui.screens.tools.HandwrittenNotesScreen
 import com.biosprint.app.ui.screens.tools.MemoryTricksScreen
 import com.biosprint.app.ui.theme.BioSprintStrings
 import com.biosprint.app.ui.theme.BioSprintTokens
@@ -180,6 +181,7 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                     onOpenDefinitions = { navController.navigate(Routes.DEFINITIONS) },
                     onOpenDiagrams = { navController.navigate(Routes.DIAGRAMS) },
                     onOpenMemoryTricks = { navController.navigate(Routes.MEMORY_TRICKS) },
+                    onOpenHandwrittenNotes = { navController.navigate(Routes.HANDWRITTEN_NOTES) },
                     onOpenChemistry = { navController.navigate(Routes.CHEMISTRY_HOME) },
                     onOpenPhysics = { navController.navigate(Routes.PHYSICS_HOME) },
                     onStartFullScienceMock = {
@@ -352,6 +354,13 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
 
             composable(Routes.MEMORY_TRICKS) {
                 MemoryTricksScreen(
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.HANDWRITTEN_NOTES) {
+                HandwrittenNotesScreen(
+                    viewModel = viewModel,
                     onBack = { navController.popBackStack() }
                 )
             }
