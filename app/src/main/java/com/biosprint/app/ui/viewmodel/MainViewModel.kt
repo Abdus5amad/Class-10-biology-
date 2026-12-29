@@ -345,20 +345,41 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Deterministic 20-Test Series per subject (60 total mock slots).
-     * Draws 20 UNIQUE non-repeating MCQs from the verified subject pool using a stable test seed.
-     * Note: Tests share questions across the series until the pool reaches 400 unique MCQs/subject.
+     * Deterministic 40-Test Series per subject (120 total mock slots: 40 Bio + 40 Chem + 40 Phys).
+     * Draws 20 UNIQUE non-repeating MCQs from the verified subject pool using a stable test seed,
+     * with optional difficulty / Assertion-Reason filtering.
+     * Note: Honestly reflects actual pool size — tests sample across the verified pool until it
+     * reaches 800 unique MCQs per subject.
      */
-    fun startSubjectMockTest(subject: String, testNumber: Int) {
+    fun startSubjectMockTest(subject: String, testNumber: Int, filter: String = "ALL") {
         val hi = isHindiNow
         val upper = subject.uppercase()
-        val pool = when (upper) {
+        val fullPool = when (upper) {
             "CHEMISTRY" -> chemistryRepository.getAllMcqs(hi)
             "PHYSICS" -> physicsRepository.getAllMcqs(hi)
             else -> getAllQuestionsLocalized(hi).filter { it.options.isNotEmpty() }
         }.distinctBy { it.id }
-        val seed = (upper.hashCode() * 31L) + testNumber * 997L
-        val chosen = pool.shuffled(kotlin.random.Random(seed)).take(20)
+
+        val filteredPool = when (filter.uppercase()) {
+            "EASY" -> fullPool.filter { it.difficulty.equals("Easy", true) }
+            "MEDIUM", "MODERATE" -> fullPool.filter { it.difficulty.equals("Medium", true) || it.difficulty.equals("Moderate", true) }
+            "HARD", "DIFFICULT" -> fullPool.filter { it.difficulty.equals("Hard", true) || it.difficulty.equals("Difficult", true) }
+            "AR" -> fullPool.filter {
+                it.type.contains("ASSERT", true) ||
+                    it.prompt.contains("Assertion", true) ||
+                    it.prompt.contains("कथन", true)
+            }
+            else -> fullPool
+        }
+        val seed = (upper.hashCode() * 31L) + testNumber * 997L + filter.hashCode() * 17L
+        val rng = kotlin.random.Random(seed)
+        val chosen = if (filteredPool.size >= 20) {
+            filteredPool.shuffled(rng).take(20)
+        } else {
+            // Keep all matching questions first, top up with remaining unique pool MCQs
+            val usedIds = filteredPool.map { it.id }.toSet()
+            (filteredPool.shuffled(rng) + fullPool.filter { it.id !in usedIds }.shuffled(rng)).take(20)
+        }
         val numStr = testNumber.toString().padStart(2, '0')
         val label = when {
             hi && upper == "CHEMISTRY" -> "रसायन मॉक टेस्ट $numStr"

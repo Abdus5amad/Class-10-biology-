@@ -34,6 +34,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -225,15 +228,19 @@ fun PracticeScreen(
             }
         }
 
-        // 20-Test Subject Mock Series (60 total mock slots: 20 Bio + 20 Chem + 20 Phys)
+        // 40-Test Subject Mock Series (120 total mock slots: 40 Bio + 40 Chem + 40 Phys)
         item {
-            val subjectPoolSize = when (subject) {
-                "CHEMISTRY" -> viewModel.chemistryRepository.getAllMcqs().size
-                "PHYSICS" -> viewModel.physicsRepository.getAllMcqs().size
-                else -> viewModel.allQuestions.count { it.options.isNotEmpty() }
+            var mockFilter by remember { mutableStateOf("ALL") }
+            val subjectPool = remember(subject, isHindi) {
+                when (subject) {
+                    "CHEMISTRY" -> viewModel.chemistryRepository.getAllMcqs(isHindi)
+                    "PHYSICS" -> viewModel.physicsRepository.getAllMcqs(isHindi)
+                    else -> viewModel.getAllQuestionsLocalized(isHindi).filter { it.options.isNotEmpty() }
+                }.distinctBy { it.id }
             }
-            val completedMocks = (1..20).count { viewModel.mockTestBestScore(subject, it) != null }
-            val avgBest = (1..20).mapNotNull { viewModel.mockTestBestScore(subject, it) }.takeIf { it.isNotEmpty() }?.average()?.toInt()
+            val subjectPoolSize = subjectPool.size
+            val completedMocks = (1..40).count { viewModel.mockTestBestScore(subject, it) != null }
+            val avgBest = (1..40).mapNotNull { viewModel.mockTestBestScore(subject, it) }.takeIf { it.isNotEmpty() }?.average()?.toInt()
             val subjAccent = when (subject) {
                 "CHEMISTRY" -> chemAccent
                 "PHYSICS" -> physAccent
@@ -258,13 +265,13 @@ fun PracticeScreen(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                if (isHindi) "$subjName — 20 मॉक टेस्ट सीरीज़" else "$subjName — 20 Mock Tests",
+                                if (isHindi) "$subjName — 40 मॉक टेस्ट सीरीज़" else "$subjName — 40 Mock Tests",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = t.textPrimary
                             )
                             Text(
                                 buildString {
-                                    append(if (isHindi) "$completedMocks/20 पूर्ण" else "$completedMocks/20 completed")
+                                    append(if (isHindi) "$completedMocks/40 पूर्ण" else "$completedMocks/40 completed")
                                     if (avgBest != null) append(if (isHindi) " · औसत: $avgBest%" else " · Avg best: $avgBest%")
                                 },
                                 style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TabularNumsFeature),
@@ -272,21 +279,48 @@ fun PracticeScreen(
                             )
                         }
                         BioBadge(
-                            text = if (isHindi) "${subjectPoolSize} सत्यापित प्रश्न" else "$subjectPoolSize Q pool",
+                            text = if (isHindi) "$subjectPoolSize अद्वितीय प्रश्न" else "$subjectPoolSize Q pool",
                             containerColor = subjBg,
                             contentColor = subjAccent
                         )
                     }
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        if (isHindi) "प्रत्येक टेस्ट में 20 अद्वितीय प्रश्न (20 मिनट)। टेस्ट के बीच कुछ प्रश्न $subjectPoolSize प्रश्न पूल से दोहराए जाते हैं।"
-                        else "Each test picks 20 non-repeating MCQs (20 min). Sets sample across the $subjectPoolSize verified MCQ pool.",
+                        if (isHindi) "प्रत्येक टेस्ट में 20 अद्वितीय प्रश्न (20 मिनट)। टेस्ट के बीच प्रश्न वास्तविक $subjectPoolSize प्रश्न पूल से लिए जाते हैं (कोई नकली प्रश्न नहीं)।"
+                        else "Each test picks 20 unique MCQs (20 min). Sets sample across the real $subjectPoolSize MCQ pool (no fake or duplicate intra-test Qs).",
                         style = MaterialTheme.typography.labelSmall,
                         color = t.textSecondary
                     )
+                    Spacer(Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf("ALL" to "All", "EASY" to "Easy", "MEDIUM" to "Mod", "HARD" to "Hard", "AR" to "A&R").forEach { (id, lbl) ->
+                            val sel = mockFilter == id
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(if (sel) subjAccent else t.elevated)
+                                    .tactileClickable { mockFilter = id }
+                                    .padding(vertical = 5.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    lbl,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (sel) (if (t.isDark && subject == "BIOLOGY") Color.Black else Color.White) else t.textSecondary,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                        }
+                    }
                     Spacer(Modifier.height(12.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (rowIdx in 0 until 5) {
+                        for (rowIdx in 0 until 10) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 for (colIdx in 0 until 4) {
                                     val testNum = rowIdx * 4 + colIdx + 1
@@ -299,7 +333,7 @@ fun PracticeScreen(
                                             .background(if (done) subjBg else t.elevated)
                                             .border(BorderStroke(1.dp, if (done) subjAccent.copy(alpha = 0.5f) else t.border), RoundedCornerShape(14.dp))
                                             .tactileClickable {
-                                                viewModel.startSubjectMockTest(subject, testNum)
+                                                viewModel.startSubjectMockTest(subject, testNum, mockFilter)
                                                 onOpenQuizPlayer()
                                             }
                                             .padding(vertical = 8.dp),
