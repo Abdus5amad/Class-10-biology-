@@ -682,7 +682,7 @@
     ],
     "terminology": [
       "Adrenaline",
-      "Thyroxin",
+      "Thyroxine",
       "Iodine",
       "Goitre",
       "Insulin",
@@ -711,10 +711,10 @@
         "options": [
           "Insulin",
           "Adrenaline",
-          "Thyroxin",
+          "Thyroxine",
           "Testosterone"
         ],
-        "answer": "Thyroxin",
+        "answer": "Thyroxine",
         "explanation": "Iodine is essential for the thyroid gland to make thyroxin."
       },
       {
@@ -723,7 +723,7 @@
         "difficulty": "Easy",
         "prompt": "Deficiency of which hormone causes diabetes?",
         "options": [
-          "Thyroxin",
+          "Thyroxine",
           "Growth hormone",
           "Insulin",
           "Oestrogen"
@@ -761,7 +761,7 @@
           "Potassium"
         ],
         "answer": "Iodine",
-        "explanation": "Thyroxin regulates carbohydrate, protein, and fat metabolism. Deficiency of iodine causes goitre."
+        "explanation": "Thyroxine regulates carbohydrate, protein, and fat metabolism. Deficiency of iodine causes goitre."
       }
     ]
   },
