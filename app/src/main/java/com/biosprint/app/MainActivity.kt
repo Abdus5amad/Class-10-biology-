@@ -1,6 +1,9 @@
 package com.biosprint.app
 
+import android.os.Build
 import android.os.Bundle
+import android.util.Log
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -22,6 +25,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        configurePreferredRefreshRate()
         setContent {
             val viewModel: MainViewModel = viewModel()
             val settings by viewModel.settings.collectAsState()
@@ -54,6 +58,40 @@ class MainActivity : ComponentActivity() {
                     BioSprintNavHost(viewModel = viewModel)
                 }
             }
+        }
+    }
+
+    /**
+     * Requests the highest refresh rate supported by the current display (60 / 90 / 120 Hz)
+     * without forcing unsupported modes.
+     */
+    private fun configurePreferredRefreshRate() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        try {
+            val activeDisplay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                display
+            } else {
+                @Suppress("DEPRECATION")
+                windowManager.defaultDisplay
+            } ?: return
+
+            val currentMode = activeDisplay.mode
+            val bestMode = activeDisplay.supportedModes
+                .filter {
+                    it.physicalWidth == currentMode.physicalWidth &&
+                        it.physicalHeight == currentMode.physicalHeight
+                }
+                .maxByOrNull { it.refreshRate }
+                ?: return
+
+            if (bestMode.refreshRate > currentMode.refreshRate) {
+                val attrs = window.attributes
+                attrs.preferredDisplayModeId = bestMode.modeId
+                window.attributes = attrs
+                Log.d("SciSprintPerf", "Requested display mode ${bestMode.modeId} (${bestMode.refreshRate} Hz)")
+            }
+        } catch (e: Exception) {
+            Log.w("SciSprintPerf", "Display refresh-rate query failed: ${e.javaClass.simpleName}")
         }
     }
 }
