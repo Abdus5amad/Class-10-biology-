@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -192,7 +193,12 @@ fun HandwrittenNotesScreen(
                 )
             }
             else -> viewModel.getChaptersLocalized(isHindi).map { ch ->
+                // Deduplicate shared diagrams within the same chapter so each appears once
+                // on its primary topic page instead of repeating across consecutive pages.
+                val seenDiagrams = mutableSetOf<String>()
                 val topicPages = viewModel.getTopicsForChapterLocalized(ch.id, isHindi).map { tp ->
+                    val rawDiagramId = tp.diagramId.takeIf { it.isNotBlank() && it != "none" }
+                    val uniqueDiagramId = rawDiagramId?.takeIf { seenDiagrams.add(it) }
                     NotebookPage(
                         id = "hw_bio_${tp.id}",
                         subject = if (isHindi) "जीव विज्ञान" else "Biology",
@@ -204,9 +210,9 @@ fun HandwrittenNotesScreen(
                         formulasOrEquations = tp.definitions.map { "${it.term}: ${it.definition}" },
                         examTip = tp.examPoints.firstOrNull(),
                         memoryTrick = tp.commonMistakes.firstOrNull()?.let { (if (isHindi) "बचें: " else "Avoid mistake: ") + it },
-                        diagramId = tp.diagramId.takeIf { it.isNotBlank() && it != "none" },
-                        diagramTitle = tp.diagramTitle,
-                        diagramCaption = tp.diagramCaption
+                        diagramId = uniqueDiagramId,
+                        diagramTitle = if (uniqueDiagramId != null) tp.diagramTitle else null,
+                        diagramCaption = if (uniqueDiagramId != null) tp.diagramCaption else null
                     )
                 }
                 NotebookChapterSummary(
@@ -374,38 +380,67 @@ fun HandwrittenNotesScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        // Mini white ruled-notebook thumbnail badge
+                        // Mini white ruled-notebook thumbnail badge (clean 2-digit number, never splits "Chapter")
+                        val shortNum = ch.number.filter { it.isDigit() }.ifBlank { ch.number.take(2) }.padStart(2, '0')
+                        val subjAccent = when (ch.subject) {
+                            "CHEMISTRY" -> Color(0xFF0284C7)
+                            "PHYSICS" -> Color(0xFF4F46E5)
+                            else -> Color(0xFF16A34A)
+                        }
                         Box(
                             modifier = Modifier
-                                .size(50.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .size(54.dp)
+                                .clip(RoundedCornerShape(14.dp))
                                 .background(PaperBg)
-                                .border(BorderStroke(1.dp, Color(0xFFD1D5DB)), RoundedCornerShape(12.dp))
+                                .border(BorderStroke(1.5.dp, subjAccent.copy(alpha = 0.55f)), RoundedCornerShape(14.dp))
                                 .drawBehind {
-                                    drawLine(MarginRed, Offset(12f, 0f), Offset(12f, size.height), strokeWidth = 2f)
-                                    for (y in listOf(18f, 32f, 46f)) {
-                                        drawLine(RuledLine, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.5f)
+                                    drawLine(MarginRed, Offset(11.dp.toPx(), 0f), Offset(11.dp.toPx(), size.height), strokeWidth = 1.5f)
+                                    for (frac in listOf(0.28f, 0.52f, 0.76f)) {
+                                        val y = size.height * frac
+                                        drawLine(RuledLine, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.2f)
                                     }
                                 },
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                ch.number,
+                                text = shortNum,
                                 fontFamily = FontFamily.Serif,
-                                fontStyle = FontStyle.Italic,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.ExtraBold,
                                 color = InkBlue,
-                                fontSize = 15.sp
+                                fontSize = 18.sp,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(start = 6.dp)
                             )
                         }
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(ch.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = t.textPrimary)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = "Ch. $shortNum",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = subjAccent,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                                Text(
+                                    text = "· ${ch.boardBadge}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = t.textTertiary,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                            Text(ch.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = t.textPrimary, maxLines = 2)
                             Text(ch.subtitle, style = MaterialTheme.typography.bodySmall, color = t.textSecondary, maxLines = 1)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 BioBadge(text = "${ch.pages.size} pages", containerColor = t.accentTint, contentColor = t.accentLink)
                                 Text("${ch.estimatedMinutes} min", style = MaterialTheme.typography.labelSmall, color = t.textTertiary)
                                 if (lastPage > 0) {
-                                    Text("· p.${lastPage + 1}", style = MaterialTheme.typography.labelSmall, color = t.accentLink)
+                                    Text("· Resume p.${lastPage + 1}", style = MaterialTheme.typography.labelSmall, color = t.accentLink)
                                 }
                             }
                         }
@@ -542,61 +577,80 @@ private fun NotebookChapterReader(
             }
         }
 
-        // Authentic white/off-white ruled notebook page with pinch-to-zoom
+        // Authentic white ruled notebook paper (responsive max width in landscape)
+        val sectionHighlight = when (chapter.subject) {
+            "CHEMISTRY" -> Color(0xFFBAE6FD)
+            "PHYSICS" -> Color(0xFFDDD6FE)
+            else -> HighlightGreen
+        }
+        val sectionTextColor = when (chapter.subject) {
+            "CHEMISTRY" -> Color(0xFF0C4A6E)
+            "PHYSICS" -> Color(0xFF4C1D95)
+            else -> Color(0xFF14532D)
+        }
         Box(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .pointerInput(Unit) {
                     detectTransformGestures { _, _, zoom, _ ->
-                        scale = (scale * zoom).coerceIn(1f, 2.5f)
+                        if (zoom != 1f) {
+                            scale = (scale * zoom).coerceIn(1f, 2.5f)
+                        }
                     }
                 }
-                .padding(horizontal = if (fullScreen) 4.dp else 10.dp, vertical = if (fullScreen) statusBarTop + 6.dp else 10.dp)
+                .padding(horizontal = if (fullScreen) 4.dp else 10.dp, vertical = if (fullScreen) statusBarTop + 6.dp else 10.dp),
+            contentAlignment = Alignment.TopCenter
         ) {
             Column(
                 modifier = Modifier
+                    .widthIn(max = 760.dp)
                     .fillMaxSize()
                     .graphicsLayer(scaleX = scale, scaleY = scale)
                     .shadow(6.dp, RoundedCornerShape(10.dp))
                     .clip(RoundedCornerShape(10.dp))
-                    .background(PaperBg)
+                    .background(Color(0xFFFFFEF9))
                     .drawBehind {
-                        // Horizontal light-blue ruled lines
+                        // Crisp evenly-spaced horizontal ruled lines aligned with 28.sp line height
                         val step = 28.dp.toPx()
                         var y = step
                         while (y < size.height) {
-                            drawLine(RuledLine, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.2f)
+                            drawLine(RuledLine, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.25f)
                             y += step
                         }
-                        // Coral vertical notebook margin line
-                        val marginX = 34.dp.toPx()
+                        // Classic double coral vertical notebook margin line
+                        val marginX = 36.dp.toPx()
                         drawLine(MarginRed, Offset(marginX, 0f), Offset(marginX, size.height), strokeWidth = 2f)
+                        drawLine(MarginRed.copy(alpha = 0.45f), Offset(marginX + 3.dp.toPx(), 0f), Offset(marginX + 3.dp.toPx(), size.height), strokeWidth = 1f)
                     }
                     .verticalScroll(scrollState)
-                    .padding(start = 46.dp, end = 18.dp, top = 16.dp, bottom = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                    .padding(start = 48.dp, end = 18.dp, top = 14.dp, bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 // Page header strip
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().background(Color(0xFFFFFEF9).copy(alpha = 0.92f)).padding(vertical = 2.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
-                        currentPage.subject.uppercase(),
-                        fontFamily = FontFamily.Serif,
-                        fontStyle = FontStyle.Italic,
+                        "${currentPage.subject.uppercase()} · ${chapter.boardBadge}",
+                        fontFamily = FontFamily.SansSerif,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF0F766E)
+                        color = sectionTextColor,
+                        maxLines = 1
                     )
                     Text(
                         "Page ${pageIndex + 1} / ${pages.size}",
-                        fontFamily = FontFamily.Serif,
-                        fontStyle = FontStyle.Italic,
-                        fontSize = 11.sp,
-                        color = Color(0xFF6B7280)
+                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color(0xFF475569),
+                        maxLines = 1
                     )
                 }
 
-                // Highlighted handwritten chapter + topic title
+                // Highlighted handwritten-style topic title
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(4.dp))
@@ -608,44 +662,42 @@ private fun NotebookChapterReader(
                         fontFamily = FontFamily.Serif,
                         fontStyle = FontStyle.Italic,
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 21.sp,
-                        lineHeight = 27.sp,
+                        fontSize = 20.sp,
+                        lineHeight = 26.sp,
                         color = InkBlue,
                         textDecoration = TextDecoration.Underline
                     )
                 }
 
-                // Natural blue ballpoint introduction
+                // Clean readable body intro aligned to ruled lines
                 Text(
                     currentPage.intro,
-                    fontFamily = FontFamily.Serif,
-                    fontStyle = FontStyle.Italic,
-                    fontSize = 15.5.sp,
-                    lineHeight = 25.sp,
+                    fontFamily = FontFamily.SansSerif,
+                    fontSize = 15.sp,
+                    lineHeight = 28.sp,
                     color = InkDark
                 )
 
-                // Key handwritten bullet notes
+                // Key handwritten bullet notes with subject-colored highlighter label
                 if (currentPage.notes.isNotEmpty()) {
-                    Box(modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(HighlightGreen).padding(horizontal = 6.dp, vertical = 2.dp)) {
+                    Box(modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(sectionHighlight).padding(horizontal = 8.dp, vertical = 3.dp)) {
                         Text(
                             if (isHindi) "★ मुख्य बिंदु" else "★ Key Points",
                             fontFamily = FontFamily.Serif,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp,
-                            color = Color(0xFF14532D)
+                            color = sectionTextColor
                         )
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         currentPage.notes.forEach { note ->
                             Row(modifier = Modifier.fillMaxWidth()) {
-                                Text("→ ", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = Color(0xFFDC2626), fontSize = 15.sp)
+                                Text("→ ", fontWeight = FontWeight.Bold, color = Color(0xFFDC2626), fontSize = 15.sp, lineHeight = 26.sp)
                                 Text(
                                     note,
-                                    fontFamily = FontFamily.Serif,
-                                    fontStyle = FontStyle.Italic,
-                                    fontSize = 15.sp,
-                                    lineHeight = 24.sp,
+                                    fontFamily = FontFamily.SansSerif,
+                                    fontSize = 14.5.sp,
+                                    lineHeight = 26.sp,
                                     color = InkBlue,
                                     modifier = Modifier.weight(1f)
                                 )
@@ -654,19 +706,19 @@ private fun NotebookChapterReader(
                     }
                 }
 
-                // Boxed formulas / equations / definitions
+                // Opaque boxed formulas / equations / definitions (ruled lines never cut through)
                 if (currentPage.formulasOrEquations.isNotEmpty()) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
-                            .background(HighlightBlue.copy(alpha = 0.55f))
+                            .background(Color(0xFFEFF6FF))
                             .border(BorderStroke(1.5.dp, InkBlue), RoundedCornerShape(8.dp))
                             .padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            if (isHindi) "सूत्र / परिभाषाएँ / समीकरण" else "Formulas / Equations / Definitions",
+                            if (isHindi) "सूत्र / परिभाषाएँ / समीकरण" else "Definitions / Formulas / Equations",
                             fontFamily = FontFamily.Serif,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.5.sp,
@@ -675,9 +727,9 @@ private fun NotebookChapterReader(
                         currentPage.formulasOrEquations.forEach { eq ->
                             Text(
                                 "• $eq",
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = FontFamily.SansSerif,
                                 fontSize = 14.sp,
-                                lineHeight = 21.sp,
+                                lineHeight = 22.sp,
                                 color = InkDark
                             )
                         }
