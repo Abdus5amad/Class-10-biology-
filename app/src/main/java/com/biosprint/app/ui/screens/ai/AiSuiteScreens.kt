@@ -271,8 +271,8 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
         }
         val (offlineReply, nextCtx) = BioSprintAiEngine.askTutor(
             query = clean,
-            selectedSubject = subject,
-            eli10 = (responseMode == "ELI10"),
+            preferredSubject = subject,
+            explainLikeIm10 = (responseMode == "ELI10"),
             isHindi = isHindi,
             viewModel = viewModel,
             context = chatContext,
