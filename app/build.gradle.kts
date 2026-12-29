@@ -69,6 +69,11 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+
+        val aiBackendUrl = (project.findProperty("aiBackendUrl")?.toString()
+            ?: System.getenv("AI_BACKEND_URL")
+            ?: "").trim().replace("\"", "")
+        buildConfigField("String", "AI_BACKEND_URL", "\"$aiBackendUrl\"")
     }
 
     signingConfigs {

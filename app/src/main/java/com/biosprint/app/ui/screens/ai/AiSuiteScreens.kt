@@ -1,5 +1,6 @@
 package com.biosprint.app.ui.screens.ai
 
+import android.content.Intent
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
@@ -46,6 +47,7 @@ import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.rounded.Check
@@ -64,7 +66,9 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -83,6 +87,7 @@ import com.biosprint.app.data.ai.AiTutorReply
 import com.biosprint.app.data.ai.AnswerEvaluation
 import com.biosprint.app.data.ai.BioSprintAiEngine
 import com.biosprint.app.data.ai.NumericalSolution
+import com.biosprint.app.data.ai.OnlineAiClient
 import com.biosprint.app.data.ai.TutorConversationContext
 import com.biosprint.app.ui.components.BioBadge
 import com.biosprint.app.ui.components.BioCard
@@ -169,11 +174,13 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     val feedbackMap = remember { mutableStateMapOf<Int, Boolean>() }
     val listState = rememberLazyListState()
     val focusManager = LocalFocusManager.current
+    val scope = rememberCoroutineScope()
+    var isLoading by remember { mutableStateOf(false) }
 
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    LaunchedEffect(messages.size) {
+    LaunchedEffect(messages.size, isLoading) {
         if (messages.isNotEmpty()) {
             listState.animateScrollToItem(messages.size - 1)
         }
@@ -181,17 +188,42 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
 
     fun send(text: String) {
         val clean = text.trim()
-        if (clean.isEmpty()) return
+        if (clean.isEmpty() || isLoading) return
         if (clean.length >= 3 && !recentSearches.contains(clean)) {
             recentSearches.add(0, clean)
             if (recentSearches.size > 6) recentSearches.removeAt(recentSearches.lastIndex)
         }
-        val (reply, nextCtx) = BioSprintAiEngine.askTutor(clean, subject, eli10 || responseMode == "ELI10", isHindi, viewModel, chatContext, responseMode)
+        val (offlineReply, nextCtx) = BioSprintAiEngine.askTutor(clean, subject, eli10 || responseMode == "ELI10", isHindi, viewModel, chatContext, responseMode)
         chatContext = nextCtx
-        messages.add(clean to reply)
         input = ""
         searchQuery = ""
         focusManager.clearFocus()
+
+        if (!OnlineAiClient.isConfigured || offlineReply.isGreeting) {
+            messages.add(clean to offlineReply)
+            return
+        }
+
+        val histSnapshot = messages.map { it.first to it.second.body }
+        isLoading = true
+        scope.launch {
+            val onlineResult = OnlineAiClient.askOnlineTutor(
+                query = clean,
+                subject = subject,
+                board = settings.selectedBoard,
+                language = if (isHindi) "Hindi" else "English",
+                responseMode = responseMode,
+                retrievedContext = "${offlineReply.title}\n${offlineReply.body}",
+                history = histSnapshot
+            )
+            isLoading = false
+            val finalReply = onlineResult.getOrElse { err ->
+                offlineReply.copy(
+                    sourceNote = "${offlineReply.sourceNote} · Online AI unavailable (${err.message ?: "offline"})"
+                )
+            }
+            messages.add(clean to finalReply)
+        }
     }
 
     val liveSuggestions = remember(searchQuery, subject, isHindi) {
@@ -210,7 +242,11 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text("AI Science Tutor", style = MaterialTheme.typography.titleLarge, color = t.textPrimary)
-                BioBadge(text = "OFFLINE VERIFIED NOTES", containerColor = t.accentTint, contentColor = t.accentLink)
+                BioBadge(
+                    text = if (OnlineAiClient.isConfigured) "ONLINE AI · HYBRID" else "OFFLINE VERIFIED NOTES",
+                    containerColor = t.accentTint,
+                    contentColor = t.accentLink
+                )
             }
             if (messages.isNotEmpty()) {
                 Box(
@@ -379,6 +415,16 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                                         modifier = Modifier.size(18.dp).tactileClickable {
                                             clipboard.setText(AnnotatedString("${reply.title}\n${reply.body}"))
                                             Toast.makeText(context, "Copied!", Toast.LENGTH_SHORT).show()
+                                        }
+                                    )
+                                    Icon(
+                                        Icons.Outlined.Share, "Share", tint = t.textTertiary,
+                                        modifier = Modifier.size(18.dp).tactileClickable {
+                                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                                type = "text/plain"
+                                                putExtra(Intent.EXTRA_TEXT, "${reply.title}\n\n${reply.body}\n\n— BioSprint")
+                                            }
+                                            context.startActivity(Intent.createChooser(shareIntent, "Share Answer"))
                                         }
                                     )
                                     Icon(
