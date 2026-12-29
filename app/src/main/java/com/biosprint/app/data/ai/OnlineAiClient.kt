@@ -42,37 +42,58 @@ object OnlineAiClient {
         if (!isConfigured) {
             return@withContext HealthStatus(false, message = "Backend URL not configured")
         }
-        var conn: HttpURLConnection? = null
-        try {
-            val base = BuildConfig.AI_BACKEND_URL.trimEnd('/')
-            conn = (URL("$base/health").openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 8_000
-                readTimeout = 8_000
+        val maxAttempts = 2
+        var lastMessage = "Connection error"
+        for (attempt in 1..maxAttempts) {
+            var conn: HttpURLConnection? = null
+            try {
+                val base = BuildConfig.AI_BACKEND_URL.trim().trimEnd('/')
+                conn = (URL("$base/health").openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = 12_000
+                    readTimeout = 12_000
+                    setRequestProperty("Accept", "application/json")
+                }
+                val code = conn.responseCode
+                val text = (if (code in 200..299) conn.inputStream else conn.errorStream)
+                    ?.use { BufferedReader(InputStreamReader(it, Charsets.UTF_8)).readText() }
+                    .orEmpty()
+                Log.d(TAG, "GET /health attempt=$attempt -> HTTP $code")
+                if (code !in 200..299) {
+                    lastMessage = "HTTP $code"
+                    if ((code == 429 || code == 502 || code == 503 || code == 504) && attempt < maxAttempts) {
+                        delay(800L * attempt)
+                        continue
+                    }
+                    return@withContext HealthStatus(false, message = lastMessage)
+                }
+                val json = JSONObject(text)
+                val hasKey = json.optBoolean("hasKey", false)
+                return@withContext HealthStatus(
+                    reachable = json.optBoolean("ok", false) && hasKey,
+                    provider = json.optString("provider", ""),
+                    model = json.optString("model", ""),
+                    hasKey = hasKey,
+                    message = if (hasKey) "Connected" else "Server key missing"
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: SocketTimeoutException) {
+                Log.w(TAG, "GET /health attempt=$attempt timeout")
+                lastMessage = "Timeout"
+                if (attempt < maxAttempts) {
+                    delay(800L * attempt)
+                    continue
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "GET /health attempt=$attempt failed: ${e.javaClass.simpleName}: ${e.message}")
+                lastMessage = e.javaClass.simpleName
+                break
+            } finally {
+                conn?.disconnect()
             }
-            val code = conn.responseCode
-            val text = (if (code in 200..299) conn.inputStream else conn.errorStream)
-                ?.use { BufferedReader(InputStreamReader(it, Charsets.UTF_8)).readText() }
-                .orEmpty()
-            Log.d(TAG, "GET /health -> HTTP $code")
-            if (code !in 200..299) {
-                return@withContext HealthStatus(false, message = "HTTP $code")
-            }
-            val json = JSONObject(text)
-            val hasKey = json.optBoolean("hasKey", false)
-            HealthStatus(
-                reachable = json.optBoolean("ok", false) && hasKey,
-                provider = json.optString("provider", ""),
-                model = json.optString("model", ""),
-                hasKey = hasKey,
-                message = if (hasKey) "Connected" else "Server key missing"
-            )
-        } catch (e: Exception) {
-            Log.w(TAG, "GET /health failed: ${e.javaClass.simpleName}: ${e.message}")
-            HealthStatus(false, message = e.javaClass.simpleName)
-        } finally {
-            conn?.disconnect()
         }
+        HealthStatus(false, message = lastMessage)
     }
 
     suspend fun askOnlineTutor(

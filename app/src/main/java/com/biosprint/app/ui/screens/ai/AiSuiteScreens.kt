@@ -64,6 +64,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -121,7 +123,7 @@ fun AiHubScreen(
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Column(modifier = Modifier.fillMaxSize().background(t.canvas)) {
-        AiHeader("AI Science Suite", "Offline-first smart tools · Zero API keys needed", statusBarTop, onBack)
+        AiHeader("AI Science Suite", "Secure Cloud AI Tutor (Gemini) + Smart Study Tools", statusBarTop, onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = navBarBottom + 36.dp),
@@ -130,7 +132,11 @@ fun AiHubScreen(
             item {
                 BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp, containerColor = t.accentTint, borderColor = t.accent.copy(alpha = 0.28f)) {
                     Text(
-                        text = "Mode: OFFLINE VERIFIED NOTES — runs locally on your device with greeting detection, follow-up context, and strict relevance scoring. No API keys stored in the APK.",
+                        text = if (OnlineAiClient.isConfigured) {
+                            "Online AI Tutor connected via BioSprint Secure Cloud Proxy (Gemini). Zero API keys are stored in this APK."
+                        } else {
+                            "Online AI backend URL is not configured in this build."
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = t.textPrimary,
                         modifier = Modifier.padding(14.dp)
@@ -189,9 +195,25 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var activeJob by remember { mutableStateOf<Job?>(null) }
     var isLoading by remember { mutableStateOf(false) }
-    var lastFailedInfo by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var lastFailedInfo by remember { mutableStateOf<Triple<String, String, AiTutorReply>?>(null) }
     // Honest connection state: CONNECTING | ONLINE | UNAVAILABLE | OFFLINE
     var liveStatus by remember { mutableStateOf(if (OnlineAiClient.isConfigured) "CONNECTING" else "OFFLINE") }
+
+    fun refreshConnectionStatus() {
+        if (!OnlineAiClient.isConfigured) {
+            liveStatus = "OFFLINE"
+            return
+        }
+        scope.launch {
+            liveStatus = "CONNECTING"
+            val health = OnlineAiClient.checkHealth()
+            liveStatus = when {
+                health.reachable -> "ONLINE"
+                health.message.startsWith("HTTP ") -> "UNAVAILABLE"
+                else -> "OFFLINE"
+            }
+        }
+    }
 
     val voiceController = rememberVoiceInputController(context) { recognizedText ->
         input = if (input.isBlank()) recognizedText else "$input $recognizedText"
@@ -235,17 +257,7 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     }
 
     LaunchedEffect(Unit) {
-        if (OnlineAiClient.isConfigured) {
-            liveStatus = "CONNECTING"
-            val health = OnlineAiClient.checkHealth()
-            liveStatus = when {
-                health.reachable -> "ONLINE"
-                health.message.startsWith("HTTP ") -> "UNAVAILABLE"
-                else -> "OFFLINE"
-            }
-        } else {
-            liveStatus = "OFFLINE"
-        }
+        refreshConnectionStatus()
     }
 
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -329,20 +341,9 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     } else {
                         "UNAVAILABLE"
                     }
-                    // Preserve student's question cleanly & allow retry without duplicates
-                    if (!fromSearch && replaceIndex == null) {
-                        lastFailedInfo = clean to msg
-                    } else {
-                        val fallback = offlineReply.copy(
-                            modeLabel = "OFFLINE FALLBACK",
-                            sourceNote = "AI unavailable: $msg · Showing verified offline notes"
-                        )
-                        if (replaceIndex != null && replaceIndex in messages.indices) {
-                            messages[replaceIndex] = clean to fallback
-                        } else {
-                            messages.add(clean to fallback)
-                        }
-                    }
+                    // Never silently replace a failed online AI request with offline notes.
+                    // Preserve the student's question with Retry + optional explicit offline view.
+                    lastFailedInfo = Triple(clean, msg, offlineReply)
                 }
             )
         }
@@ -371,10 +372,12 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 val (badgeText, badgeBg, badgeFg) = when (liveStatus) {
                     "ONLINE" -> Triple("ONLINE AI", t.accentTint, t.accentLink)
                     "CONNECTING" -> Triple("CONNECTING...", t.elevated, t.textSecondary)
-                    "UNAVAILABLE" -> Triple("AI UNAVAILABLE", t.errorBg, t.error)
-                    else -> Triple("OFFLINE", t.elevated, t.textSecondary)
+                    "UNAVAILABLE" -> Triple("AI UNAVAILABLE · TAP TO RETRY", t.errorBg, t.error)
+                    else -> Triple("OFFLINE · TAP TO RETRY", t.elevated, t.textSecondary)
                 }
-                BioBadge(text = badgeText, containerColor = badgeBg, contentColor = badgeFg)
+                Box(modifier = Modifier.tactileClickable { if (liveStatus == "OFFLINE" || liveStatus == "UNAVAILABLE") refreshConnectionStatus() }) {
+                    BioBadge(text = badgeText, containerColor = badgeBg, contentColor = badgeFg)
+                }
             }
             if (messages.isNotEmpty() || lastFailedInfo != null) {
                 Box(
@@ -443,7 +446,25 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             }
         }
 
-        // 4. Topic Search Bar — placed BELOW subject & mode filters, clearly separate from chat composer
+        // 4. Explain Like I'm 10 toggle (explicitly placed above topic search)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                if (isHindi) "आसान भाषा मोड (ELI10)" else "Explain Like I'm 10",
+                style = MaterialTheme.typography.labelLarge,
+                color = t.textPrimary
+            )
+            Switch(
+                checked = responseMode == "ELI10",
+                onCheckedChange = { checked -> responseMode = if (checked) "ELI10" else "SIMPLE" },
+                colors = SwitchDefaults.colors(checkedTrackColor = t.accent)
+            )
+        }
+
+        // 5. Topic Search Bar — placed BELOW subject, mode chips & ELI10 toggle
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -638,7 +659,7 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     }
                 }
             }
-            lastFailedInfo?.let { (failedQ, errReason) ->
+            lastFailedInfo?.let { (failedQ, errReason, offlineFallback) ->
                 item(key = "failed_banner") {
                     BioCard(
                         modifier = Modifier.fillMaxWidth(),
@@ -647,10 +668,10 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                         borderColor = t.error.copy(alpha = 0.35f)
                     ) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Couldn't get a live answer", style = MaterialTheme.typography.titleSmall, color = t.error)
+                            Text("Couldn't reach live Gemini AI", style = MaterialTheme.typography.titleSmall, color = t.error)
                             Text(errReason, style = MaterialTheme.typography.bodySmall, color = t.textPrimary)
                             Text("Your question: \"$failedQ\"", style = MaterialTheme.typography.labelSmall, color = t.textSecondary)
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
                                 Box(
                                     modifier = Modifier.tactileClickable { send(failedQ) }
                                         .clip(RoundedCornerShape(999.dp))
@@ -667,9 +688,26 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                                         .clip(RoundedCornerShape(999.dp))
                                         .background(t.card)
                                         .border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp))
-                                        .padding(horizontal = 14.dp, vertical = 6.dp)
+                                        .padding(horizontal = 12.dp, vertical = 6.dp)
                                 ) {
-                                    Text("Edit Question", style = MaterialTheme.typography.labelMedium, color = t.textPrimary)
+                                    Text("Edit", style = MaterialTheme.typography.labelMedium, color = t.textPrimary)
+                                }
+                                Box(
+                                    modifier = Modifier.tactileClickable {
+                                        messages.add(
+                                            failedQ to offlineFallback.copy(
+                                                modeLabel = "OFFLINE NOTES",
+                                                sourceNote = "User-requested offline fallback · Not generated by Gemini"
+                                            )
+                                        )
+                                        lastFailedInfo = null
+                                    }
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(t.elevated)
+                                        .border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp))
+                                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                                ) {
+                                    Text("Offline Notes", style = MaterialTheme.typography.labelMedium, color = t.textSecondary)
                                 }
                             }
                         }
