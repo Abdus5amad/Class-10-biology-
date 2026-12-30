@@ -26,6 +26,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SearchOff
@@ -68,7 +69,8 @@ fun QuickNotesScreen(
     onOpenChemistryChapter: (String) -> Unit,
     onOpenChemistryTopic: (String) -> Unit,
     onOpenPhysicsChapter: (String) -> Unit,
-    onOpenPhysicsTopic: (String) -> Unit
+    onOpenPhysicsTopic: (String) -> Unit,
+    onOpenHandwrittenChapter: (String, String) -> Unit
 ) {
     val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
@@ -182,7 +184,8 @@ fun QuickNotesScreen(
                             accent = if (ch.isBoardExam || BoardCurriculum.isBiharBoard(settings.selectedBoard)) chemAccent else t.chapterAmber,
                             accentBg = if (ch.isBoardExam || BoardCurriculum.isBiharBoard(settings.selectedBoard)) chemBg else t.chapterAmberBg,
                             isHindi = isHindi,
-                            onClick = { onOpenChemistryChapter(ch.id) }
+                            onOpenNormal = { onOpenChemistryChapter(ch.id) },
+                            onOpenHandwritten = { onOpenHandwrittenChapter("CHEMISTRY", ch.id) }
                         )
                     }
                 }
@@ -223,7 +226,8 @@ fun QuickNotesScreen(
                             accent = physAccent,
                             accentBg = physBg,
                             isHindi = isHindi,
-                            onClick = { onOpenPhysicsChapter(ch.id) }
+                            onOpenNormal = { onOpenPhysicsChapter(ch.id) },
+                            onOpenHandwritten = { onOpenHandwrittenChapter("PHYSICS", ch.id) }
                         )
                     }
                 }
@@ -265,7 +269,8 @@ fun QuickNotesScreen(
                             accent = accent,
                             accentBg = accentBg,
                             isHindi = isHindi,
-                            onClick = { onOpenChapter(ch.id) }
+                            onOpenNormal = { onOpenChapter(ch.id) },
+                            onOpenHandwritten = { onOpenHandwrittenChapter("BIOLOGY", ch.id) }
                         )
                     }
                 }
@@ -286,25 +291,103 @@ private fun ChapterNoteCard(
     accent: Color,
     accentBg: Color,
     isHindi: Boolean = false,
-    onClick: () -> Unit
+    onOpenNormal: () -> Unit,
+    onOpenHandwritten: () -> Unit
 ) {
     val t = BioSprintTokens.colors
-    BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 24.dp, onClick = onClick) {
-        Column(modifier = Modifier.padding(20.dp)) {
+    val hwAccent = if (t.isDark) Color(0xFFFBBF24) else Color(0xFFB45309)
+    val hwBg = if (t.isDark) Color(0x26F59E0B) else Color(0xFFFEF3C7)
+    val normalAccent = if (t.isDark) Color(0xFF34D37B) else Color(0xFF136A39)
+    val normalBg = if (t.isDark) Color(0xFF0F261A) else Color(0xFFE0F6E8)
+
+    BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 24.dp) {
+        Column(modifier = Modifier.padding(18.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 BioBadge(text = badge, containerColor = accentBg, contentColor = accent)
                 Text(if (isHindi) "$done/$total पूर्ण" else "$done/$total done", style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = TabularNumsFeature), color = t.textSecondary, maxLines = 1, softWrap = false)
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(10.dp))
             Text(title, style = MaterialTheme.typography.titleLarge, color = t.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(4.dp))
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = t.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(14.dp))
-            ProgressBarLine(progress = progress, color = accent, height = 6.dp)
+            Spacer(Modifier.height(3.dp))
+            Text(
+                if (isHindi) "$total विषय · ~$minutes मिनट · $subtitle" else "$total topics · ~$minutes min · $subtitle",
+                style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = TabularNumsFeature),
+                color = t.textSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
             Spacer(Modifier.height(12.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(if (isHindi) "$total विषय · ~$minutes मिनट" else "$total topics · ~$minutes min", style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = TabularNumsFeature), fontWeight = FontWeight.Normal, color = t.textTertiary)
-                Text(if (isHindi) "खोलें →" else "Open →", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = accent)
+            ProgressBarLine(progress = progress, color = accent, height = 6.dp)
+            Spacer(Modifier.height(14.dp))
+            // Side-by-side Dual Note Actions: [ Normal Notes ]  [ Handwritten Notes ]
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(normalBg)
+                        .border(BorderStroke(1.dp, normalAccent.copy(alpha = 0.35f)), RoundedCornerShape(16.dp))
+                        .tactileClickable(onClick = onOpenNormal)
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.MenuBook,
+                        contentDescription = if (isHindi) "सामान्य नोट्स" else "Normal Notes",
+                        tint = normalAccent,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = if (isHindi) "सामान्य नोट्स" else "Normal Notes",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = t.textPrimary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = if (isHindi) "विस्तृत अध्याय नोट्स" else "Detailed Chapter Notes",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = t.textSecondary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(hwBg)
+                        .border(BorderStroke(1.dp, hwAccent.copy(alpha = 0.40f)), RoundedCornerShape(16.dp))
+                        .tactileClickable(onClick = onOpenHandwritten)
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.EditNote,
+                        contentDescription = if (isHindi) "हस्तलिखित नोट्स" else "Handwritten Notes",
+                        tint = hwAccent,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = if (isHindi) "हस्तलिखित नोट्स" else "Handwritten Notes",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = t.textPrimary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = if (isHindi) "नोटबुक-शैली नोट्स" else "Notebook-Style Notes",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = t.textSecondary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
     }

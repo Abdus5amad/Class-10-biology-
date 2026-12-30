@@ -208,7 +208,10 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                     onOpenChemistryChapter = { navController.navigate(Routes.chemistryChapter(it)) },
                     onOpenChemistryTopic = { navController.navigate(Routes.chemistryTopic(it)) },
                     onOpenPhysicsChapter = { navController.navigate(Routes.physicsChapter(it)) },
-                    onOpenPhysicsTopic = { navController.navigate(Routes.physicsTopic(it)) }
+                    onOpenPhysicsTopic = { navController.navigate(Routes.physicsTopic(it)) },
+                    onOpenHandwrittenChapter = { subj, chId ->
+                        navController.navigate(Routes.handwrittenNotesChapter(subj, chId))
+                    }
                 )
             }
 
@@ -369,6 +372,23 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
             composable(Routes.HANDWRITTEN_NOTES) {
                 HandwrittenNotesScreen(
                     viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(
+                route = Routes.HANDWRITTEN_NOTES_CHAPTER,
+                arguments = listOf(
+                    navArgument("subject") { type = NavType.StringType },
+                    navArgument("chapterId") { type = NavType.StringType }
+                )
+            ) { entry ->
+                val subj = entry.arguments?.getString("subject") ?: "BIOLOGY"
+                val chId = entry.arguments?.getString("chapterId") ?: return@composable
+                HandwrittenNotesScreen(
+                    viewModel = viewModel,
+                    initialSubject = subj,
+                    initialChapterId = chId,
                     onBack = { navController.popBackStack() }
                 )
             }

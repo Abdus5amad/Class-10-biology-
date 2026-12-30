@@ -21,6 +21,7 @@ object Routes {
     const val DIAGRAMS = "diagrams"
     const val MEMORY_TRICKS = "memory_tricks"
     const val HANDWRITTEN_NOTES = "handwritten_notes"
+    const val HANDWRITTEN_NOTES_CHAPTER = "handwritten_notes/{subject}/{chapterId}"
     const val OMR_PRACTICE = "omr_practice"
     const val FORMULA_BANK = "formula_bank"
 
@@ -57,4 +58,5 @@ object Routes {
     fun chemistryTopic(topicId: String) = "chemistry_topic/$topicId"
     fun physicsChapter(chapterId: String) = "physics_chapter/$chapterId"
     fun physicsTopic(topicId: String) = "physics_topic/$topicId"
+    fun handwrittenNotesChapter(subject: String, chapterId: String) = "handwritten_notes/$subject/$chapterId"
 }

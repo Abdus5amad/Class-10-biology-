@@ -128,7 +128,9 @@ private data class NotebookChapterSummary(
 @Composable
 fun HandwrittenNotesScreen(
     viewModel: MainViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    initialSubject: String? = null,
+    initialChapterId: String? = null
 ) {
     val t = BioSprintTokens.colors
     val context = LocalContext.current
@@ -139,7 +141,7 @@ fun HandwrittenNotesScreen(
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    var selectedSubject by remember { mutableStateOf("BIOLOGY") }
+    var selectedSubject by remember(initialSubject) { mutableStateOf(initialSubject?.uppercase() ?: "BIOLOGY") }
     var searchQuery by remember { mutableStateOf("") }
     var openChapter by remember { mutableStateOf<NotebookChapterSummary?>(null) }
 
@@ -234,13 +236,18 @@ fun HandwrittenNotesScreen(
         }
     }
 
-    val activeChapter = openChapter
+    val activeChapter = openChapter ?: remember(chapters, initialChapterId) {
+        if (initialChapterId.isNullOrBlank()) null
+        else chapters.find { it.id.endsWith("_$initialChapterId") || it.id == initialChapterId }
+    }
     if (activeChapter != null) {
         NotebookChapterReader(
             chapter = activeChapter,
             prefs = prefs,
             isHindi = isHindi,
-            onBack = { openChapter = null }
+            onBack = {
+                if (initialChapterId != null) onBack() else openChapter = null
+            }
         )
         return
     }
