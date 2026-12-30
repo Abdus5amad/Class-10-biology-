@@ -585,10 +585,34 @@ fun HomeScreen(
             }
         }
 
-        // Exam Prep Tools (SciSprint) — 2×2 clean grid
+        // Exam Prep Tools (SciSprint) — balanced 3×2 grid + compact Definitions row
         item {
             Column {
                 SectionHeader(title = s.studyTools)
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    QuickAccessCard(
+                        title = if (isHindi) "हस्तलिखित नोट्स" else "Handwritten Notes",
+                        subtitle = if (isHindi) "आरेखों सहित अध्याय नोट्स" else "Notebook & diagrams",
+                        icon = Icons.Outlined.EditNote,
+                        accent = t.accent,
+                        accentBg = t.accentTint,
+                        modifier = Modifier.weight(1f),
+                        onClick = onOpenHandwrittenNotes
+                    )
+                    QuickAccessCard(
+                        title = if (isHindi) "OMR अभ्यास" else "OMR Practice",
+                        subtitle = if (isHindi) "40 सेट · टाइमर सहित" else "10 sets/subject · Timed",
+                        icon = Icons.Outlined.FactCheck,
+                        accent = t.chapterViolet,
+                        accentBg = t.chapterVioletBg,
+                        modifier = Modifier.weight(1f),
+                        onClick = onOpenOmrPractice
+                    )
+                }
                 Spacer(Modifier.height(12.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -604,13 +628,13 @@ fun HomeScreen(
                         onClick = onOpenPyqBank
                     )
                     QuickAccessCard(
-                        title = s.definitionsTitle,
-                        subtitle = s.definitionsSubtitle,
-                        icon = Icons.Outlined.MenuBook,
+                        title = if (isHindi) "सूत्र व प्रश्न बैंक" else "Formula Bank",
+                        subtitle = if (isHindi) "सूत्र, समीकरण व प्रश्न" else "Equations & Key Qs",
+                        icon = Icons.Outlined.Calculate,
                         accent = t.chapterSky,
                         accentBg = t.chapterSkyBg,
                         modifier = Modifier.weight(1f),
-                        onClick = onOpenDefinitions
+                        onClick = onOpenFormulaBank
                     )
                 }
                 Spacer(Modifier.height(12.dp))
@@ -638,38 +662,28 @@ fun HomeScreen(
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                QuickAccessCard(
-                    title = if (isHindi) "हस्तलिखित नोट्स" else "Handwritten Notes",
-                    subtitle = if (isHindi) "आरेखों सहित पूर्ण अध्याय नोट्स" else "Complete chapter notes with diagrams",
-                    icon = Icons.Outlined.EditNote,
-                    accent = t.accent,
-                    accentBg = t.accentTint,
+                BioCard(
                     modifier = Modifier.fillMaxWidth(),
-                    onClick = onOpenHandwrittenNotes
-                )
-                Spacer(Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    cornerRadius = 20.dp,
+                    onClick = onOpenDefinitions
                 ) {
-                    QuickAccessCard(
-                        title = if (isHindi) "OMR अभ्यास" else "OMR Practice",
-                        subtitle = if (isHindi) "20 / 40 / 60 प्रश्न शीट" else "Bubble sheet · Timed",
-                        icon = Icons.Outlined.FactCheck,
-                        accent = t.chapterViolet,
-                        accentBg = t.chapterVioletBg,
-                        modifier = Modifier.weight(1f),
-                        onClick = onOpenOmrPractice
-                    )
-                    QuickAccessCard(
-                        title = if (isHindi) "सूत्र व प्रश्न बैंक" else "Formula Bank",
-                        subtitle = if (isHindi) "सूत्र, समीकरण व महत्वपूर्ण प्रश्न" else "Equations & Key Qs",
-                        icon = Icons.Outlined.Calculate,
-                        accent = t.chapterSky,
-                        accentBg = t.chapterSkyBg,
-                        modifier = Modifier.weight(1f),
-                        onClick = onOpenFormulaBank
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(t.chapterSkyBg),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Outlined.MenuBook, contentDescription = s.definitionsTitle, tint = t.chapterSky, modifier = Modifier.size(20.dp))
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(s.definitionsTitle, style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
+                            Text(s.definitionsSubtitle, style = MaterialTheme.typography.bodySmall, color = t.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = t.textTertiary, modifier = Modifier.size(20.dp))
+                    }
                 }
             }
         }
@@ -680,7 +694,7 @@ fun HomeScreen(
                 SectionHeader(
                     title = "Chapters",
                     subtitle = "NCERT Class 10 Science — Biology",
-                    actionLabel = "All Notes",
+                    actionLabel = if (isHindi) "सभी देखें" else "View All",
                     onAction = onOpenQuickNotes
                 )
                 Spacer(Modifier.height(12.dp))
@@ -754,28 +768,43 @@ fun HomeScreen(
             }
         }
 
-        // Recently Studied
-        val recentTopics = stats.recentTopicIds.mapNotNull { viewModel.getTopic(it) }
+        // Recently Studied — deduplicated, maximum 4 recent topics
+        val recentTopics = stats.recentTopicIds
+            .mapNotNull { viewModel.getTopic(it) }
+            .distinctBy { it.id }
+            .take(4)
         if (recentTopics.isNotEmpty()) {
             item {
                 Column {
-                    SectionHeader(title = "Recently Studied")
+                    SectionHeader(title = if (isHindi) "हाल ही में पढ़ा गया" else "Recently Studied")
                     Spacer(Modifier.height(12.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(recentTopics) { topic ->
+                        items(recentTopics, key = { it.id }) { topic ->
+                            val isDone = stats.completedTopicIds.contains(topic.id)
                             BioCard(
-                                modifier = Modifier.width(210.dp),
-                                cornerRadius = 20.dp,
+                                modifier = Modifier.width(214.dp),
+                                cornerRadius = 22.dp,
                                 onClick = { onOpenTopic(topic.id) }
                             ) {
                                 Column(modifier = Modifier.padding(16.dp)) {
-                                    Text(
-                                        text = topic.readingTime,
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontFeatureSettings = TabularNumsFeature
-                                        ),
-                                        color = t.accentLink
-                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = "Biology · ${topic.readingTime}",
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontFeatureSettings = TabularNumsFeature
+                                            ),
+                                            color = t.accentLink
+                                        )
+                                        Text(
+                                            text = if (isDone) "Done" else "In progress",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (isDone) t.accent else t.textTertiary
+                                        )
+                                    }
                                     Spacer(Modifier.height(6.dp))
                                     Text(
                                         text = topic.title,
