@@ -522,10 +522,16 @@ fun SettingsScreen(
                         SettingsActionRow(
                             icon = Icons.Outlined.PrivacyTip,
                             title = "Privacy Policy",
-                            subtitle = "Tutor & study data processed 100% locally",
+                            subtitle = "View online · Tutor runs 100% locally",
                             onClick = {
-                                infoDialogTitle = "Privacy Policy"
-                                infoDialogBody = "SciSprint processes all Science Tutor questions locally on your device using bundled Class 10 Biology, Chemistry, and Physics educational content.\n\n• The Science Tutor does NOT send your questions to Gemini, Cloudflare, or any remote AI server.\n• Study progress, bookmarks, flashcard mastery, quiz scores, and Tutor chat history are stored locally on your device using SQLite and SharedPreferences.\n• Optional voice input uses your device's system SpeechRecognizer service when you tap the microphone.\n• External links (Telegram, support page) open only when you tap them."
+                                val policyIntent = Intent(
+                                    Intent.ACTION_VIEW,
+                                    Uri.parse("https://abdus5amad.github.io/scisprint-privacy/")
+                                )
+                                runCatching { context.startActivity(policyIntent) }.onFailure {
+                                    infoDialogTitle = "Privacy Policy"
+                                    infoDialogBody = "Visit https://abdus5amad.github.io/scisprint-privacy/\n\nSciSprint processes all Science Tutor questions locally on your device. No questions are sent to Gemini, Cloudflare, or any remote AI server."
+                                }
                             }
                         )
                         HorizontalDivider(thickness = 1.dp, color = t.divider)
