@@ -530,7 +530,7 @@ fun HomeScreen(
             }
         }
 
-        // Quick Access — clean 2×2 grid matching Flashcards (zero truncation)
+        // Quick Access — clean 2×2 grid: Exam Booster | Daily 10 Cards / Handwritten Notes | OMR Practice
         item {
             Column {
                 SectionHeader(title = s.quickAccess)
@@ -564,37 +564,6 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     QuickAccessCard(
-                        title = "Mistakes (${stats.mistakeQuestionIds.size})",
-                        subtitle = "Review wrong Qs",
-                        icon = Icons.Outlined.ErrorOutline,
-                        accent = t.error,
-                        accentBg = t.errorBg,
-                        modifier = Modifier.weight(1f),
-                        onClick = onOpenProfile
-                    )
-                    QuickAccessCard(
-                        title = "Bookmarks",
-                        subtitle = "${stats.bookmarkedTopicIds.size} saved topics",
-                        icon = Icons.Outlined.BookmarkBorder,
-                        accent = t.chapterAmber,
-                        accentBg = t.chapterAmberBg,
-                        modifier = Modifier.weight(1f),
-                        onClick = onOpenProfile
-                    )
-                }
-            }
-        }
-
-        // Exam Prep Tools (SciSprint) — balanced 3×2 grid + compact Definitions row
-        item {
-            Column {
-                SectionHeader(title = s.studyTools)
-                Spacer(Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    QuickAccessCard(
                         title = if (isHindi) "हस्तलिखित नोट्स" else "Handwritten Notes",
                         subtitle = if (isHindi) "आरेखों सहित अध्याय नोट्स" else "Notebook & diagrams",
                         icon = Icons.Outlined.EditNote,
@@ -607,12 +576,19 @@ fun HomeScreen(
                         title = if (isHindi) "OMR अभ्यास" else "OMR Practice",
                         subtitle = if (isHindi) "40 सेट · टाइमर सहित" else "10 sets/subject · Timed",
                         icon = Icons.Outlined.FactCheck,
-                        accent = t.chapterViolet,
-                        accentBg = t.chapterVioletBg,
+                        accent = t.chapterAmber,
+                        accentBg = t.chapterAmberBg,
                         modifier = Modifier.weight(1f),
                         onClick = onOpenOmrPractice
                     )
                 }
+            }
+        }
+
+        // Exam Prep Tools (SciSprint) — balanced 3×2 grid (zero duplicates)
+        item {
+            Column {
+                SectionHeader(title = s.studyTools)
                 Spacer(Modifier.height(12.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -662,111 +638,34 @@ fun HomeScreen(
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                BioCard(
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    cornerRadius = 20.dp,
-                    onClick = onOpenDefinitions
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(t.chapterSkyBg),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(Icons.Outlined.MenuBook, contentDescription = s.definitionsTitle, tint = t.chapterSky, modifier = Modifier.size(20.dp))
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(s.definitionsTitle, style = MaterialTheme.typography.titleSmall, color = t.textPrimary)
-                            Text(s.definitionsSubtitle, style = MaterialTheme.typography.bodySmall, color = t.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = t.textTertiary, modifier = Modifier.size(20.dp))
-                    }
+                    QuickAccessCard(
+                        title = s.definitionsTitle,
+                        subtitle = s.definitionsSubtitle,
+                        icon = Icons.Outlined.MenuBook,
+                        accent = t.chapterSky,
+                        accentBg = t.chapterSkyBg,
+                        modifier = Modifier.weight(1f),
+                        onClick = onOpenDefinitions
+                    )
+                    QuickAccessCard(
+                        title = if (isHindi) "अभ्यास व मॉक टेस्ट" else "Practice & Mocks",
+                        subtitle = if (isHindi) "120 मॉक टेस्ट" else "40 mocks/subject",
+                        icon = Icons.Outlined.Quiz,
+                        accent = t.accent,
+                        accentBg = t.accentTint,
+                        modifier = Modifier.weight(1f),
+                        onClick = onOpenPractice
+                    )
                 }
             }
         }
 
-        // Chapter Progress Cards
-        item {
-            Column {
-                SectionHeader(
-                    title = "Chapters",
-                    subtitle = "NCERT Class 10 Science — Biology",
-                    actionLabel = if (isHindi) "सभी देखें" else "View All",
-                    onAction = onOpenQuickNotes
-                )
-                Spacer(Modifier.height(12.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    viewModel.chapters.forEach { chapter ->
-                        val (accent, accentBg) = chapterAccentPair(chapter.accentColor)
-                        val done = viewModel.chapterCompletedCount(chapter.id)
-                        val total = viewModel.getTopicsForChapter(chapter.id).size
-                        val prog = if (total == 0) 0f else done.toFloat() / total.toFloat()
-
-                        BioCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            cornerRadius = 24.dp,
-                            onClick = { onOpenChapter(chapter.id) }
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(44.dp)
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .background(accentBg),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = chapter.number.removePrefix("Chapter "),
-                                        style = MaterialTheme.typography.titleMedium.copy(
-                                            fontFeatureSettings = TabularNumsFeature
-                                        ),
-                                        fontWeight = FontWeight.Bold,
-                                        color = accent
-                                    )
-                                }
-                                Spacer(Modifier.width(14.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = chapter.title,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = t.textPrimary,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Spacer(Modifier.height(2.dp))
-                                    Text(
-                                        text = "$done/$total topics · ${chapter.estimatedMinutes} min",
-                                        style = MaterialTheme.typography.bodySmall.copy(
-                                            fontFeatureSettings = TabularNumsFeature
-                                        ),
-                                        color = t.textSecondary,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                    Spacer(Modifier.height(10.dp))
-                                    ProgressBarLine(progress = prog, color = accent, height = 6.dp)
-                                }
-                                Spacer(Modifier.width(8.dp))
-                                Icon(
-                                    imageVector = Icons.Outlined.ChevronRight,
-                                    contentDescription = null,
-                                    tint = t.textTertiary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        // Biology Chapters section intentionally omitted from Home to avoid duplicating
+        // the dedicated Biology subject dashboard & Quick Notes chapter list.
 
         // Recently Studied — deduplicated, maximum 4 recent topics
         val recentTopics = stats.recentTopicIds

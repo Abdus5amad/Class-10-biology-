@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Quiz
@@ -103,13 +105,13 @@ private data class BottomNavItem(
     val activeIcon: ImageVector
 )
 
-// 5 Balanced Tabs — Profile & Settings live cleanly on the Home header avatar/menu.
+// 5 Balanced Tabs — Home | Notes | Tutor | Cards | Bookmarks (Practice stays in Exam Prep Tools)
 private val bottomNavItems = listOf(
     BottomNavItem(Routes.HOME, "Home", Icons.Outlined.Home, Icons.Rounded.Home),
     BottomNavItem(Routes.QUICK_NOTES, "Notes", Icons.Outlined.MenuBook, Icons.Rounded.MenuBook),
     BottomNavItem(Routes.AI_TUTOR, "Tutor", Icons.Outlined.AutoAwesome, Icons.Rounded.AutoAwesome),
     BottomNavItem(Routes.FLASHCARDS, "Cards", Icons.Outlined.Style, Icons.Rounded.Style),
-    BottomNavItem(Routes.PRACTICE, "Practice", Icons.Outlined.Quiz, Icons.Rounded.Quiz)
+    BottomNavItem(Routes.PROFILE, "Bookmarks", Icons.Outlined.BookmarkBorder, Icons.Rounded.Bookmark)
 )
 
 @Composable
@@ -636,7 +638,7 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                             Routes.QUICK_NOTES -> s.navNotes
                             Routes.AI_TUTOR -> "Tutor"
                             Routes.FLASHCARDS -> s.navCards
-                            Routes.PRACTICE -> s.navPractice
+                            Routes.PROFILE -> if (settings.language.contains("हिंदी") || settings.language.equals("Hindi", true)) "बुकमार्क" else "Bookmarks"
                             else -> item.label
                         }
                         Box(
