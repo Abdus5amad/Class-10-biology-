@@ -6,11 +6,13 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -48,7 +50,9 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.biosprint.app.BioSprintApplication
 import com.biosprint.app.data.model.BoardCurriculum
+import com.biosprint.app.monetization.ContentAccessManager
 import com.biosprint.app.ui.components.BioBadge
 import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.EmptyStateCard
@@ -56,6 +60,7 @@ import com.biosprint.app.ui.components.ProgressBarLine
 import com.biosprint.app.ui.components.SubjectSelector
 import com.biosprint.app.ui.components.chapterAccentPair
 import com.biosprint.app.ui.components.tactileClickable
+import com.biosprint.app.ui.screens.pro.ProLockBadge
 import com.biosprint.app.ui.theme.BioSprintStrings
 import com.biosprint.app.ui.theme.BioSprintTokens
 import com.biosprint.app.ui.theme.TabularNumsFeature
@@ -70,8 +75,12 @@ fun QuickNotesScreen(
     onOpenChemistryTopic: (String) -> Unit,
     onOpenPhysicsChapter: (String) -> Unit,
     onOpenPhysicsTopic: (String) -> Unit,
-    onOpenHandwrittenChapter: (String, String) -> Unit
+    onOpenHandwrittenChapter: (String, String) -> Unit,
+    onOpenPro: () -> Unit = {}
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val app = context.applicationContext as? BioSprintApplication
+    val isPro = app?.billingManager?.entitlement?.collectAsState()?.value?.isPro == true
     val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
     val t = BioSprintTokens.colors
@@ -184,8 +193,10 @@ fun QuickNotesScreen(
                             accent = if (ch.isBoardExam || BoardCurriculum.isBiharBoard(settings.selectedBoard)) chemAccent else t.chapterAmber,
                             accentBg = if (ch.isBoardExam || BoardCurriculum.isBiharBoard(settings.selectedBoard)) chemBg else t.chapterAmberBg,
                             isHindi = isHindi,
+                            isHandwrittenLocked = !ContentAccessManager.canAccessHandwrittenNotes("CHEMISTRY", isPro),
                             onOpenNormal = { onOpenChemistryChapter(ch.id) },
-                            onOpenHandwritten = { onOpenHandwrittenChapter("CHEMISTRY", ch.id) }
+                            onOpenHandwritten = { onOpenHandwrittenChapter("CHEMISTRY", ch.id) },
+                            onOpenPro = onOpenPro
                         )
                     }
                 }
@@ -226,8 +237,10 @@ fun QuickNotesScreen(
                             accent = physAccent,
                             accentBg = physBg,
                             isHindi = isHindi,
+                            isHandwrittenLocked = !ContentAccessManager.canAccessHandwrittenNotes("PHYSICS", isPro),
                             onOpenNormal = { onOpenPhysicsChapter(ch.id) },
-                            onOpenHandwritten = { onOpenHandwrittenChapter("PHYSICS", ch.id) }
+                            onOpenHandwritten = { onOpenHandwrittenChapter("PHYSICS", ch.id) },
+                            onOpenPro = onOpenPro
                         )
                     }
                 }
@@ -269,8 +282,10 @@ fun QuickNotesScreen(
                             accent = accent,
                             accentBg = accentBg,
                             isHindi = isHindi,
+                            isHandwrittenLocked = !ContentAccessManager.canAccessHandwrittenNotes("BIOLOGY", isPro),
                             onOpenNormal = { onOpenChapter(ch.id) },
-                            onOpenHandwritten = { onOpenHandwrittenChapter("BIOLOGY", ch.id) }
+                            onOpenHandwritten = { onOpenHandwrittenChapter("BIOLOGY", ch.id) },
+                            onOpenPro = onOpenPro
                         )
                     }
                 }
@@ -291,14 +306,12 @@ private fun ChapterNoteCard(
     accent: Color,
     accentBg: Color,
     isHindi: Boolean = false,
+    isHandwrittenLocked: Boolean = false,
     onOpenNormal: () -> Unit,
-    onOpenHandwritten: () -> Unit
+    onOpenHandwritten: () -> Unit,
+    onOpenPro: () -> Unit = {}
 ) {
     val t = BioSprintTokens.colors
-    val hwAccent = if (t.isDark) Color(0xFFFBBF24) else Color(0xFFB45309)
-    val hwBg = if (t.isDark) Color(0x26F59E0B) else Color(0xFFFEF3C7)
-    val normalAccent = if (t.isDark) Color(0xFF34D37B) else Color(0xFF136A39)
-    val normalBg = if (t.isDark) Color(0xFF0F261A) else Color(0xFFE0F6E8)
 
     BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 24.dp) {
         Column(modifier = Modifier.padding(18.dp)) {
@@ -319,76 +332,125 @@ private fun ChapterNoteCard(
             Spacer(Modifier.height(12.dp))
             ProgressBarLine(progress = progress, color = accent, height = 6.dp)
             Spacer(Modifier.height(14.dp))
-            // Side-by-side Dual Note Actions: [ Normal Notes ]  [ Handwritten Notes ]
+            DualChapterNoteButtons(
+                isHindi = isHindi,
+                isHandwrittenLocked = isHandwrittenLocked,
+                onOpenNormal = onOpenNormal,
+                onOpenHandwritten = onOpenHandwritten,
+                onOpenPro = onOpenPro
+            )
+        }
+    }
+}
+
+/**
+ * Shared side-by-side chapter cards rendered identically in Biology, Chemistry & Physics:
+ * [ Normal Notes ]  [ Handwritten Notes (or PRO-locked) ]
+ */
+@Composable
+fun DualChapterNoteButtons(
+    isHindi: Boolean,
+    isHandwrittenLocked: Boolean,
+    onOpenNormal: () -> Unit,
+    onOpenHandwritten: () -> Unit,
+    onOpenPro: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val t = BioSprintTokens.colors
+    val hwAccent = if (t.isDark) Color(0xFFFBBF24) else Color(0xFFB45309)
+    val hwBg = if (t.isDark) Color(0x26F59E0B) else Color(0xFFFEF3C7)
+    val normalAccent = if (t.isDark) Color(0xFF34D37B) else Color(0xFF136A39)
+    val normalBg = if (t.isDark) Color(0xFF0F261A) else Color(0xFFE0F6E8)
+    val proGold = Color(0xFFD4A017)
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Max),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .clip(RoundedCornerShape(16.dp))
+                .background(normalBg)
+                .border(BorderStroke(1.dp, normalAccent.copy(alpha = 0.35f)), RoundedCornerShape(16.dp))
+                .tactileClickable(onClick = onOpenNormal)
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.MenuBook,
+                contentDescription = if (isHindi) "सामान्य नोट्स" else "Normal Notes",
+                tint = normalAccent,
+                modifier = Modifier.size(20.dp)
+            )
+            Text(
+                text = if (isHindi) "सामान्य नोट्स" else "Normal Notes",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = t.textPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = if (isHindi) "विस्तृत अध्याय नोट्स" else "Detailed Chapter Notes",
+                style = MaterialTheme.typography.labelSmall,
+                color = t.textSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .clip(RoundedCornerShape(16.dp))
+                .background(if (isHandwrittenLocked) t.elevated else hwBg)
+                .border(
+                    BorderStroke(1.dp, if (isHandwrittenLocked) proGold.copy(alpha = 0.45f) else hwAccent.copy(alpha = 0.40f)),
+                    RoundedCornerShape(16.dp)
+                )
+                .tactileClickable(onClick = { if (isHandwrittenLocked) onOpenPro() else onOpenHandwritten() })
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(normalBg)
-                        .border(BorderStroke(1.dp, normalAccent.copy(alpha = 0.35f)), RoundedCornerShape(16.dp))
-                        .tactileClickable(onClick = onOpenNormal)
-                        .padding(horizontal = 12.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.MenuBook,
-                        contentDescription = if (isHindi) "सामान्य नोट्स" else "Normal Notes",
-                        tint = normalAccent,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Text(
-                        text = if (isHindi) "सामान्य नोट्स" else "Normal Notes",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = t.textPrimary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = if (isHindi) "विस्तृत अध्याय नोट्स" else "Detailed Chapter Notes",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = t.textSecondary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(hwBg)
-                        .border(BorderStroke(1.dp, hwAccent.copy(alpha = 0.40f)), RoundedCornerShape(16.dp))
-                        .tactileClickable(onClick = onOpenHandwritten)
-                        .padding(horizontal = 12.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.EditNote,
-                        contentDescription = if (isHindi) "हस्तलिखित नोट्स" else "Handwritten Notes",
-                        tint = hwAccent,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Text(
-                        text = if (isHindi) "हस्तलिखित नोट्स" else "Handwritten Notes",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = t.textPrimary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = if (isHindi) "नोटबुक-शैली नोट्स" else "Notebook-Style Notes",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = t.textSecondary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                Icon(
+                    imageVector = Icons.Outlined.EditNote,
+                    contentDescription = if (isHindi) "हस्तलिखित नोट्स" else "Handwritten Notes",
+                    tint = if (isHandwrittenLocked) proGold else hwAccent,
+                    modifier = Modifier.size(20.dp)
+                )
+                if (isHandwrittenLocked) {
+                    ProLockBadge()
                 }
             }
+            Text(
+                text = if (isHindi) "हस्तलिखित नोट्स" else "Handwritten Notes",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = t.textPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = when {
+                    isHandwrittenLocked && isHindi -> "SciSprint Pro से अनलॉक करें"
+                    isHandwrittenLocked -> "Unlock with SciSprint Pro"
+                    isHindi -> "नोटबुक-शैली नोट्स"
+                    else -> "Notebook-Style Notes"
+                },
+                style = MaterialTheme.typography.labelSmall,
+                color = if (isHandwrittenLocked) proGold else t.textSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

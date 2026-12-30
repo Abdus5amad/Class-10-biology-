@@ -215,7 +215,8 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                     onOpenPhysicsTopic = { navController.navigate(Routes.physicsTopic(it)) },
                     onOpenHandwrittenChapter = { subj, chId ->
                         navController.navigate(Routes.handwrittenNotesChapter(subj, chId))
-                    }
+                    },
+                    onOpenPro = { navController.navigate(Routes.PRO) }
                 )
             }
 
@@ -460,6 +461,8 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                     },
                     onOpenChapter = { navController.navigate(Routes.chemistryChapter(it)) },
                     onOpenTopic = { navController.navigate(Routes.chemistryTopic(it)) },
+                    onOpenHandwrittenChapter = { navController.navigate(Routes.handwrittenNotesChapter("CHEMISTRY", it)) },
+                    onOpenPro = { navController.navigate(Routes.PRO) },
                     onOpenBank = { navController.navigate(Routes.CHEMISTRY_BANK) },
                     onOpenDefinitions = { navController.navigate(Routes.CHEMISTRY_DEFINITIONS) },
                     onOpenTricks = { navController.navigate(Routes.CHEMISTRY_TRICKS) },
@@ -571,6 +574,8 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                     },
                     onOpenChapter = { navController.navigate(Routes.physicsChapter(it)) },
                     onOpenTopic = { navController.navigate(Routes.physicsTopic(it)) },
+                    onOpenHandwrittenChapter = { navController.navigate(Routes.handwrittenNotesChapter("PHYSICS", it)) },
+                    onOpenPro = { navController.navigate(Routes.PRO) },
                     onOpenBank = { navController.navigate(Routes.PHYSICS_BANK) },
                     onOpenFormulas = { navController.navigate(Routes.PHYSICS_FORMULAS) },
                     onOpenNumericals = { navController.navigate(Routes.PHYSICS_NUMERICALS) },

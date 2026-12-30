@@ -49,7 +49,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.biosprint.app.BioSprintApplication
+import com.biosprint.app.monetization.ContentAccessManager
 import com.biosprint.app.ui.components.BioBadge
+import com.biosprint.app.ui.screens.notes.DualChapterNoteButtons
 import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.CircularProgressRing
 import com.biosprint.app.ui.components.ProgressBarLine
@@ -75,8 +78,13 @@ fun PhysicsHomeScreen(
     onOpenDiagrams: () -> Unit,
     onOpenFlashcards: () -> Unit,
     onStartMockTest: () -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    onOpenHandwrittenChapter: (String) -> Unit = {},
+    onOpenPro: () -> Unit = {}
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val app = context.applicationContext as? BioSprintApplication
+    val isPro = app?.billingManager?.entitlement?.collectAsState()?.value?.isPro == true
     val t = BioSprintTokens.colors
     val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
@@ -202,6 +210,14 @@ fun PhysicsHomeScreen(
                     Text(ch.subtitle, style = MaterialTheme.typography.bodySmall, color = t.textSecondary, maxLines = 2)
                     Spacer(Modifier.height(12.dp))
                     ProgressBarLine(progress = prog, color = physAccent, height = 6.dp)
+                    Spacer(Modifier.height(14.dp))
+                    DualChapterNoteButtons(
+                        isHindi = isHindi,
+                        isHandwrittenLocked = !ContentAccessManager.canAccessHandwrittenNotes("PHYSICS", isPro),
+                        onOpenNormal = { onOpenChapter(ch.id) },
+                        onOpenHandwritten = { onOpenHandwrittenChapter(ch.id) },
+                        onOpenPro = onOpenPro
+                    )
                 }
             }
         }
