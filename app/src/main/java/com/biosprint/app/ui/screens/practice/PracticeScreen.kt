@@ -1,8 +1,6 @@
 package com.biosprint.app.ui.screens.practice
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,6 +51,8 @@ import com.biosprint.app.ui.components.chapterAccentPair
 import com.biosprint.app.ui.components.tactileClickable
 import com.biosprint.app.ui.theme.BioSprintTokens
 import com.biosprint.app.ui.theme.TabularNumsFeature
+import com.biosprint.app.ui.theme.subjectAccentColor
+import com.biosprint.app.ui.theme.subjectTintColor
 import com.biosprint.app.ui.viewmodel.MainViewModel
 
 @Composable
@@ -76,10 +76,10 @@ fun PracticeScreen(
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    val chemAccent = if (t.isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
-    val chemBg = if (t.isDark) Color(0x1F38BDF8) else Color(0x1A0284C7)
-    val physAccent = if (t.isDark) Color(0xFF818CF8) else Color(0xFF4F46E5)
-    val physBg = if (t.isDark) Color(0x1F818CF8) else Color(0x1A4F46E5)
+    val chemAccent = subjectAccentColor("CHEMISTRY", t.isDark)
+    val chemBg = subjectTintColor("CHEMISTRY", t.isDark)
+    val physAccent = subjectAccentColor("PHYSICS", t.isDark)
+    val physBg = subjectTintColor("PHYSICS", t.isDark)
 
     val heroTitle = when (subject) {
         "CHEMISTRY" -> if (isHindi) "रसायन विज्ञान मॉक टेस्ट" else "Full Chemistry Mock Test"
@@ -214,10 +214,10 @@ fun PracticeScreen(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(20, 40, 60).forEach { cnt ->
                             Box(
-                                modifier = Modifier.weight(1f).height(40.dp).tactileClickable {
+                                modifier = Modifier.weight(1f).height(44.dp).tactileClickable {
                                     viewModel.startCombinedScienceMock(cnt)
                                     onOpenQuizPlayer()
-                                }.clip(RoundedCornerShape(999.dp)).background(t.accentTint).border(BorderStroke(1.dp, t.accent.copy(alpha = 0.4f)), RoundedCornerShape(999.dp)),
+                                }.clip(RoundedCornerShape(999.dp)).background(t.accentTint),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(if (isHindi) "$cnt प्रश्न" else "$cnt Qs", style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = TabularNumsFeature), fontWeight = FontWeight.Bold, color = t.accentLink)
@@ -331,12 +331,11 @@ fun PracticeScreen(
                                             .weight(1f)
                                             .clip(RoundedCornerShape(14.dp))
                                             .background(if (done) subjBg else t.elevated)
-                                            .border(BorderStroke(1.dp, if (done) subjAccent.copy(alpha = 0.5f) else t.border), RoundedCornerShape(14.dp))
                                             .tactileClickable {
                                                 viewModel.startSubjectMockTest(subject, testNum, mockFilter)
                                                 onOpenQuizPlayer()
                                             }
-                                            .padding(vertical = 8.dp),
+                                            .padding(vertical = 10.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
                                         Text(
@@ -494,15 +493,15 @@ private fun ChapterTestCard(
             Spacer(Modifier.height(12.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(
-                    modifier = Modifier.weight(1f).height(38.dp).tactileClickable { onQuick10() }
-                        .clip(RoundedCornerShape(999.dp)).background(t.elevated).border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp)),
+                    modifier = Modifier.weight(1f).height(44.dp).tactileClickable { onQuick10() }
+                        .clip(RoundedCornerShape(999.dp)).background(t.elevated),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(if (isHindi) "10 प्रश्न" else "10 Qs Quick", style = MaterialTheme.typography.labelMedium, color = t.textPrimary, fontWeight = FontWeight.SemiBold)
                 }
                 Box(
-                    modifier = Modifier.weight(1f).height(38.dp).tactileClickable { onFull() }
-                        .clip(RoundedCornerShape(999.dp)).background(accentBg).border(BorderStroke(1.dp, accent.copy(alpha = 0.45f)), RoundedCornerShape(999.dp)),
+                    modifier = Modifier.weight(1f).height(44.dp).tactileClickable { onFull() }
+                        .clip(RoundedCornerShape(999.dp)).background(accentBg),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(if (isHindi) "सभी $totalCount प्रश्न" else "All $totalCount MCQs", style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = TabularNumsFeature), color = accent, fontWeight = FontWeight.Bold)

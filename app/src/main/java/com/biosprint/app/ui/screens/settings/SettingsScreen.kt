@@ -120,7 +120,7 @@ fun SettingsScreen(
         ) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(44.dp)
                     .tactileClickable(onClick = onBack)
                     .clip(CircleShape)
                     .background(t.card)
@@ -221,14 +221,10 @@ fun SettingsScreen(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(46.dp)
+                                        .height(48.dp)
                                         .tactileClickable { viewModel.updateSettings(settings.copy(preparationLevel = level)) }
                                         .clip(RoundedCornerShape(14.dp))
                                         .background(if (selected) t.accentTint else t.elevated)
-                                        .border(
-                                            BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) t.accent else t.border),
-                                            RoundedCornerShape(14.dp)
-                                        )
                                         .padding(horizontal = 14.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceBetween
@@ -293,7 +289,6 @@ fun SettingsScreen(
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(14.dp))
                                 .background(t.elevated)
-                                .border(BorderStroke(1.dp, t.border), RoundedCornerShape(14.dp))
                                 .padding(12.dp)
                         ) {
                             Column {
@@ -352,7 +347,7 @@ fun SettingsScreen(
                         HorizontalDivider(thickness = 1.dp, color = t.divider)
                         SettingsToggleRow(
                             title = "Learning streak alerts",
-                            subtitle = "Keep your daily Biology streak alive",
+                            subtitle = "Keep your daily Science streak alive",
                             checked = settings.streakNotificationsEnabled,
                             onCheckedChange = { viewModel.updateSettings(settings.copy(streakNotificationsEnabled = it)) }
                         )
@@ -666,14 +661,10 @@ private fun EqualRowChips(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(40.dp)
+                    .height(44.dp)
                     .tactileClickable { onSelect(value) }
                     .clip(RoundedCornerShape(999.dp))
-                    .background(if (selected) t.accentTint else t.elevated)
-                    .border(
-                        BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) t.accent else t.border),
-                        RoundedCornerShape(999.dp)
-                    ),
+                    .background(if (selected) t.accentTint else t.elevated),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
