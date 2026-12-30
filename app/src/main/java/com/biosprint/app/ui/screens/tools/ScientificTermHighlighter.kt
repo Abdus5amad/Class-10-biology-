@@ -1,5 +1,6 @@
 package com.biosprint.app.ui.screens.tools
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -8,82 +9,145 @@ import androidx.compose.ui.text.style.TextDecoration
 import com.biosprint.app.ui.theme.NotebookPaperTokens
 
 /**
- * Semantic annotator that applies natural handwritten underlines ONLY to verified
- * Class 10 Science terms (Biology, Chemistry & Physics — English & Hindi).
+ * 6-Colour Semantic Pastel Highlighter + Natural Underline Annotator
+ * for SciSprint Handwritten Notes (Biology, Chemistry & Physics — EN + HI).
  *
- * - Matches whole words/phrases longest-first (never underlines connecting words).
- * - Preserves natural word wrapping across multiple lines.
- * - Avoids underlining entire paragraphs.
+ * Colour meaning (consistent across every chapter and subject):
+ * - Yellow: Important definitions & key facts
+ * - Green:  Important scientific terms (organs, glands, structures, processes)
+ * - Pink:   Important concepts & exam-critical keywords
+ * - Blue:   Formulas, equations, laws & scientific rules
+ * - Orange: Warnings, exceptions, deficiencies & common mistakes
+ * - Purple: Important examples, chemical compounds & special notes
  */
 object ScientificTermHighlighter {
 
-    private val underlineStyle = SpanStyle(
+    private val styleGreen = SpanStyle(
+        background = Color(0x70BBF7D0),
+        textDecoration = TextDecoration.Underline,
+        fontWeight = FontWeight.Bold,
+        color = NotebookPaperTokens.inkTermUnderline
+    )
+    private val styleBlue = SpanStyle(
+        background = Color(0x75BAE6FD),
+        textDecoration = TextDecoration.Underline,
+        fontWeight = FontWeight.Bold,
+        color = Color(0xFF0C4A6E)
+    )
+    private val stylePink = SpanStyle(
+        background = Color(0x75FBCFE8),
+        fontWeight = FontWeight.Bold,
+        color = Color(0xFF831843)
+    )
+    private val styleOrange = SpanStyle(
+        background = Color(0x80FED7AA),
+        fontWeight = FontWeight.Bold,
+        color = Color(0xFF7C2D12)
+    )
+    private val stylePurple = SpanStyle(
+        background = Color(0x75E9D5FF),
+        fontWeight = FontWeight.Bold,
+        color = Color(0xFF4C1D95)
+    )
+    private val styleYellow = SpanStyle(
+        background = Color(0x80FEF08A),
         textDecoration = TextDecoration.Underline,
         fontWeight = FontWeight.Bold,
         color = NotebookPaperTokens.inkTermUnderline
     )
 
-    // Curated NCERT Class 10 scientific terminology (EN + Hindi Devanagari), sorted longest-first.
-    private val coreTerms: List<String> = listOf(
-        // Biology — Endocrine, Nervous, Life Processes, Reproduction, Heredity, Environment
-        "Bowman's capsule", "double circulation", "anaerobic respiration", "aerobic respiration",
-        "autotrophic nutrition", "heterotrophic nutrition", "reflex action", "reflex arc",
-        "adrenal gland", "thyroid gland", "pituitary gland", "growth hormone", "abscisic acid",
-        "collecting duct", "vegetative propagation", "binary fission", "multiple fission",
-        "cross-pollination", "self-pollination", "double fertilization", "monohybrid cross",
-        "dihybrid cross", "biological magnification", "ozone layer", "trophic level",
-        "endocrine glands", "endocrine gland", "blood glucose", "skeletal muscles",
-        "photosynthesis", "chlorophyll", "mitochondria", "haemoglobin", "hemoglobin",
-        "adrenaline", "thyroxine", "thyroxin", "insulin", "testosterone", "oestrogen", "estrogen",
-        "gibberellins", "gibberellin", "cytokinins", "cytokinin", "auxin", "pancreas",
-        "nephron", "glomerulus", "alveoli", "alveolus", "stomata", "guard cells",
-        "xylem", "phloem", "transpiration", "translocation", "peristalsis", "villi",
-        "neuron", "synapse", "cerebellum", "cerebrum", "medulla", "spinal cord",
-        "phototropism", "geotropism", "hydrotropism", "chemotropism", "goitre", "diabetes",
-        "dwarfism", "gigantism", "iodine", "placenta", "ovary", "ovaries", "testes",
-        "zygote", "embryo", "pollination", "fertilisation", "fertilization", "budding",
-        "regeneration", "fragmentation", "allele", "dominant", "recessive", "genotype",
-        "phenotype", "chromosome", "chromosomes", "ecosystem", "decomposers", "producers",
-        "enzymes", "enzyme", "pepsin", "trypsin", "lipase", "amylase", "bile juice",
-        "insulin", "glucose", "pyruvate", "lactic acid", "ethanol", "ATP", "DNA",
-        // Chemistry
-        "displacement reaction", "double displacement", "neutralization reaction",
-        "neutralisation reaction", "precipitation reaction", "exothermic reaction",
-        "endothermic reaction", "homologous series", "reactivity series", "functional group",
-        "covalent bond", "ionic bond", "electron dot", "electrolysis of water",
-        "oxidation", "reduction", "redox", "neutralization", "neutralisation",
-        "precipitation", "exothermic", "endothermic", "electrolysis", "corrosion",
-        "rancidity", "malleability", "ductility", "amalgam", "esterification",
-        "saponification", "hydrogenation", "catenation", "tetravalency", "micelle", "micelles",
-        "plaster of paris", "bleaching powder", "baking soda", "washing soda",
-        "universal indicator", "phenolphthalein", "methyl orange", "litmus",
-        // Physics
-        "potential difference", "electric current", "electric circuit", "electric power",
-        "electric motor", "electric generator", "electromagnetic induction",
-        "magnetic field lines", "magnetic field", "refractive index", "focal length",
-        "spherical mirror", "concave mirror", "convex mirror", "concave lens", "convex lens",
-        "total internal reflection", "atmospheric refraction", "tyndall effect",
-        "fleming's left-hand rule", "fleming's right-hand rule", "joule's law", "ohm's law",
-        "power of a lens", "dioptre", "resistance", "resistivity", "solenoid",
-        "electromagnet", "accommodation", "myopia", "hypermetropia", "presbyopia",
-        "dispersion", "scattering", "reflection", "refraction", "magnification",
-        // Hindi Devanagari terms
-        "एड्रीनल ग्रंथि", "एड्रीनलीन", "थाइरॉइड ग्रंथि", "थाइरॉक्सिन", "पीयूष ग्रंथि",
-        "वृद्धि हार्मोन", "अग्न्याशय", "इंसुलिन", "प्रकाश संश्लेषण", "क्लोरोफिल",
-        "माइटोकॉन्ड्रिया", "नेफ्रॉन", "ग्लोमेरुलस", "जाइलम", "फ्लोएम", "रंध्र",
-        "प्रतिवर्ती चाप", "न्यूरॉन", "सिनैप्स", "ऑक्सिन", "जिबरेलिन", "साइटोकाइनिन",
-        "एब्सिसिक अम्ल", "ओम का नियम", "विभवांतर", "विद्युत धारा", "प्रतिरोध",
-        "प्रतिरोधकता", "विद्युत शक्ति", "अपवर्तनांक", "परावर्तन", "अपवर्तन",
-        "चुंबकीय क्षेत्र", "सोलेनॉइड", "विद्युत चुंबक", "निकट दृष्टि दोष", "दूर दृष्टि दोष",
-        "ऑक्सीकरण", "अपचयन", "रेडॉक्स", "उदासीनीकरण", "संक्षारण", "विकृतगंधिता",
-        "समजातीय श्रेणी", "मिसेल", "सहसंयोजक बंध", "आयनिक बंध"
-    ).distinct().sortedByDescending { it.length }
+    private val categoryTerms: List<Pair<String, SpanStyle>> = buildList {
+        // Blue: Laws, formulas, equations & rules
+        listOf(
+            "Ohm's law", "Joule's law", "Fleming's left-hand rule", "Fleming's right-hand rule",
+            "power of a lens", "refractive index", "focal length", "potential difference",
+            "electric current", "electric power", "electromagnetic induction",
+            "displacement reaction", "double displacement", "neutralization reaction",
+            "neutralisation reaction", "precipitation reaction", "exothermic reaction",
+            "endothermic reaction", "electrolysis of water", "electrolysis",
+            "ओम का नियम", "विभवांतर", "विद्युत धारा", "विद्युत शक्ति", "अपवर्तनांक",
+            "उदासीनीकरण", "रेडॉक्स", "ऑक्सीकरण", "अपचयन"
+        ).forEach { add(it to styleBlue) }
+
+        // Orange: Warnings, deficiencies, disorders & common mistakes
+        listOf(
+            "deficiency", "goitre", "diabetes", "dwarfism", "gigantism", "myopia",
+            "hypermetropia", "presbyopia", "corrosion", "rancidity", "lactic acid",
+            "cramps", "abscisic acid", "inhibitor", "warning", "exception",
+            "निकट दृष्टि दोष", "दूर दृष्टि दोष", "संक्षारण", "विकृतगंधिता", "एब्सिसिक अम्ल"
+        ).forEach { add(it to styleOrange) }
+
+        // Purple: Key chemical compounds, molecules & notable examples
+        listOf(
+            "plaster of paris", "bleaching powder", "baking soda", "washing soda",
+            "universal indicator", "phenolphthalein", "methyl orange", "litmus",
+            "glucose", "pyruvate", "ethanol", "iodine", "haemoglobin", "hemoglobin",
+            "ATP", "DNA", "micelle", "micelles", "amalgam"
+        ).forEach { add(it to stylePurple) }
+
+        // Pink: High-yield concepts & exam keywords
+        listOf(
+            "double circulation", "anaerobic respiration", "aerobic respiration",
+            "autotrophic nutrition", "heterotrophic nutrition", "reflex action", "reflex arc",
+            "biological magnification", "ozone layer", "trophic level", "double fertilization",
+            "monohybrid cross", "dihybrid cross", "homologous series", "reactivity series",
+            "functional group", "covalent bond", "ionic bond", "catenation", "tetravalency",
+            "total internal reflection", "atmospheric refraction", "tyndall effect",
+            "magnetic field lines", "magnetic field", "dispersion", "scattering",
+            "प्रकाश संश्लेषण", "प्रतिवर्ती चाप", "समजातीय श्रेणी", "सहसंयोजक बंध",
+            "आयनिक बंध", "चुंबकीय क्षेत्र", "परावर्तन", "अपवर्तन"
+        ).forEach { add(it to stylePink) }
+
+        // Yellow: Core definitions / foundational concepts
+        listOf(
+            "photosynthesis", "transpiration", "translocation", "peristalsis",
+            "pollination", "fertilisation", "fertilization", "regeneration",
+            "fragmentation", "binary fission", "multiple fission", "vegetative propagation",
+            "oxidation", "reduction", "redox", "neutralization", "neutralisation",
+            "esterification", "saponification", "hydrogenation", "malleability", "ductility",
+            "resistance", "resistivity", "magnification", "accommodation",
+            "प्रतिरोध", "प्रतिरोधकता"
+        ).forEach { add(it to styleYellow) }
+
+        // Green: Biological organs, glands, hormones, structures & physics devices
+        listOf(
+            "Bowman's capsule", "adrenal gland", "thyroid gland", "pituitary gland",
+            "growth hormone", "collecting duct", "endocrine glands", "endocrine gland",
+            "blood glucose", "skeletal muscles", "chlorophyll", "mitochondria",
+            "adrenaline", "thyroxine", "insulin", "testosterone", "oestrogen", "estrogen",
+            "gibberellins", "gibberellin", "cytokinins", "cytokinin", "auxin", "pancreas",
+            "nephron", "glomerulus", "alveoli", "alveolus", "stomata", "guard cells",
+            "xylem", "phloem", "villi", "neuron", "synapse", "cerebellum", "cerebrum",
+            "medulla", "spinal cord", "phototropism", "geotropism", "hydrotropism",
+            "chemotropism", "placenta", "ovary", "ovaries", "testes", "zygote", "embryo",
+            "budding", "allele", "dominant", "recessive", "genotype", "phenotype",
+            "chromosome", "chromosomes", "ecosystem", "decomposers", "producers",
+            "enzymes", "enzyme", "pepsin", "trypsin", "lipase", "amylase", "bile juice",
+            "spherical mirror", "concave mirror", "convex mirror", "concave lens",
+            "convex lens", "electric motor", "electric generator", "electric circuit",
+            "solenoid", "electromagnet", "dioptre",
+            "एड्रीनल ग्रंथि", "एड्रीनलीन", "थाइरॉइड ग्रंथि", "थाइरॉक्सिन", "पीयूष ग्रंथि",
+            "वृद्धि हार्मोन", "अग्न्याशय", "इंसुलिन", "क्लोरोफिल", "माइटोकॉन्ड्रिया",
+            "नेफ्रॉन", "ग्लोमेरुलस", "जाइलम", "फ्लोएम", "रंध्र", "न्यूरॉन", "सिनैप्स",
+            "ऑक्सिन", "जिबरेलिन", "साइटोकाइनिन", "सोलेनॉइड", "विद्युत चुंबक", "मिसेल"
+        ).forEach { add(it to styleGreen) }
+    }
+
+    private val styleByLower: Map<String, SpanStyle> by lazy {
+        val m = mutableMapOf<String, SpanStyle>()
+        for ((term, style) in categoryTerms) {
+            m.putIfAbsent(term.lowercase(), style)
+        }
+        m
+    }
 
     private val pattern: Regex by lazy {
-        val escaped = coreTerms.joinToString("|") { term ->
-            val e = Regex.escape(term)
-            if (term.first().code < 128 && term.last().code < 128) "\\b$e\\b" else e
-        }
+        val escaped = styleByLower.keys
+            .sortedByDescending { it.length }
+            .joinToString("|") { term ->
+                val e = Regex.escape(term)
+                if (term.first().code < 128 && term.last().code < 128) "\\b$e\\b" else e
+            }
         Regex("(?i)($escaped)")
     }
 
@@ -113,7 +177,8 @@ object ScientificTermHighlighter {
                 val r = m.range
                 if (seen.none { it.first <= r.last && r.first <= it.last }) {
                     seen.add(r)
-                    addStyle(underlineStyle, r.first, r.last + 1)
+                    val style = styleByLower[m.value.lowercase()] ?: styleYellow
+                    addStyle(style, r.first, r.last + 1)
                 }
             }
         }

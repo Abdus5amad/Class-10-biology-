@@ -84,9 +84,11 @@ fun OmrPracticeScreen(
     // Setup state
     var phase by remember { mutableStateOf("SETUP") } // SETUP | ACTIVE | RESULT
     var selectedSubject by remember { mutableStateOf("COMBINED") } // BIOLOGY | CHEMISTRY | PHYSICS | COMBINED
+    var selectedSet by remember { mutableIntStateOf(1) } // 1..10 per subject (40 total sets)
     var questionCount by remember { mutableIntStateOf(20) }
     var difficulty by remember { mutableStateOf("MIXED") } // EASY | MEDIUM | HARD | MIXED
     var isTimed by remember { mutableStateOf(true) }
+    var attemptRevision by remember { mutableIntStateOf(0) } // refresh UI cards after submit
 
     // Active test state
     var questions by remember { mutableStateOf<List<PracticeQuestion>>(emptyList()) }
@@ -100,17 +102,20 @@ fun OmrPracticeScreen(
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
-    fun buildPool(): List<PracticeQuestion> {
+    fun subjectBasePool(subj: String = selectedSubject): List<PracticeQuestion> {
         val bio = viewModel.getAllQuestionsLocalized(isHindi).filter { it.options.size >= 4 }
         val chem = viewModel.chemistryRepository.getAllMcqs(isHindi).filter { it.options.size >= 4 }
         val phys = viewModel.physicsRepository.getAllMcqs(isHindi).filter { it.options.size >= 4 }
-        val base = when (selectedSubject) {
+        return when (subj) {
             "BIOLOGY" -> bio
             "CHEMISTRY" -> chem
             "PHYSICS" -> phys
             else -> (bio + chem + phys)
         }.distinctBy { it.id }
+    }
 
+    fun buildPool(setNum: Int = selectedSet): List<PracticeQuestion> {
+        val base = subjectBasePool()
         val filtered = when (difficulty) {
             "EASY" -> base.filter { it.difficulty.equals("Easy", true) }
             "MEDIUM" -> base.filter { it.difficulty.equals("Medium", true) || it.difficulty.equals("Moderate", true) }
@@ -118,11 +123,15 @@ fun OmrPracticeScreen(
             else -> base
         }
         val pool = if (filtered.size >= questionCount) filtered else (filtered + base.filter { it !in filtered })
-        return pool.shuffled().take(questionCount.coerceAtMost(pool.size))
+        val seed = selectedSubject.hashCode() * 31L + setNum * 1009L + difficulty.hashCode() * 17L
+        val shuffled = pool.shuffled(kotlin.random.Random(seed))
+        val target = questionCount.coerceAtMost(shuffled.size)
+        return shuffled.take(target)
     }
 
-    fun startTest(customQuestions: List<PracticeQuestion>? = null) {
-        val qList = customQuestions ?: buildPool()
+    fun startTest(customQuestions: List<PracticeQuestion>? = null, setNum: Int = selectedSet) {
+        selectedSet = setNum
+        val qList = customQuestions ?: buildPool(setNum)
         if (qList.isEmpty()) return
         questions = qList
         selectedAnswers.clear()
@@ -141,11 +150,24 @@ fun OmrPracticeScreen(
             val optIdx = selectedAnswers[idx] ?: return@count false
             questions[idx].options.getOrNull(optIdx) == questions[idx].answer
         }
+        val setKey = "${selectedSubject}_set_${selectedSet.toString().padStart(2, '0')}"
+        val pct = if (questions.isNotEmpty()) (correctCount * 100) / questions.size else 0
+        val prevBest = prefs.getInt("best_pct_$setKey", -1)
+        val prevAttempts = prefs.getInt("attempts_$setKey", 0)
+        val prevHistory = prefs.getString("history_$setKey", "").orEmpty()
+        val updatedHistory = if (prevHistory.isBlank()) "$correctCount/${questions.size}" else "$prevHistory,$correctCount/${questions.size}"
+
         prefs.edit()
             .putInt("last_score", correctCount)
             .putInt("last_total", questions.size)
             .putString("last_subject", selectedSubject)
+            .putInt("last_score_$setKey", correctCount)
+            .putInt("last_total_$setKey", questions.size)
+            .putInt("best_pct_$setKey", maxOf(prevBest, pct))
+            .putInt("attempts_$setKey", prevAttempts + 1)
+            .putString("history_$setKey", updatedHistory)
             .apply()
+        attemptRevision++
         phase = "RESULT"
     }
 
@@ -276,13 +298,122 @@ fun OmrPracticeScreen(
                 }
 
                 item {
+                    val poolSize = remember(selectedSubject, isHindi) { subjectBasePool(selectedSubject).size }
+                    val actualSetCount = questionCount.coerceAtMost(poolSize)
+                    val completedSets = remember(selectedSubject, attemptRevision) {
+                        (1..10).count { setNum ->
+                            prefs.getInt("attempts_${selectedSubject}_set_${setNum.toString().padStart(2, '0')}", 0) > 0
+                        }
+                    }
+                    BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    if (isHindi) "5. सेट चुनें (10 सेट)" else "5. Select Set (10 Sets)",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = t.textPrimary
+                                )
+                                BioBadge(
+                                    text = "$completedSets/10 done · $poolSize Q pool",
+                                    containerColor = t.accentTint,
+                                    contentColor = t.accentLink
+                                )
+                            }
+                            Text(
+                                if (poolSize < questionCount)
+                                    "Showing actual available $poolSize unique MCQs (no duplicate/fake questions)."
+                                else
+                                    "Each set loads its own deterministic $actualSetCount unique MCQs. Previous attempts are preserved.",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = t.textSecondary
+                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                for (rowIdx in 0 until 5) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        for (colIdx in 0 until 2) {
+                                            val setNum = rowIdx * 2 + colIdx + 1
+                                            val numStr = setNum.toString().padStart(2, '0')
+                                            val setKey = "${selectedSubject}_set_$numStr"
+                                            val attempts = prefs.getInt("attempts_$setKey", 0)
+                                            val lastSetScore = prefs.getInt("last_score_$setKey", -1)
+                                            val lastSetTotal = prefs.getInt("last_total_$setKey", 0)
+                                            val bestPct = prefs.getInt("best_pct_$setKey", -1)
+                                            val isSelected = selectedSet == setNum
+                                            val done = attempts > 0
+                                            Column(
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .clip(RoundedCornerShape(14.dp))
+                                                    .background(
+                                                        when {
+                                                            isSelected -> t.accentTint
+                                                            done -> t.elevated
+                                                            else -> t.canvas
+                                                        }
+                                                    )
+                                                    .border(
+                                                        BorderStroke(
+                                                            width = if (isSelected) 1.5.dp else 1.dp,
+                                                            color = if (isSelected) t.accent else if (done) t.accent.copy(alpha = 0.45f) else t.border
+                                                        ),
+                                                        RoundedCornerShape(14.dp)
+                                                    )
+                                                    .tactileClickable { selectedSet = setNum }
+                                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Text(
+                                                        "Set $numStr",
+                                                        style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = TabularNumsFeature),
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = if (isSelected || done) t.accentLink else t.textPrimary
+                                                    )
+                                                    Text(
+                                                        if (done) "Best $bestPct%" else "$actualSetCount Q",
+                                                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TabularNumsFeature),
+                                                        color = if (done) t.accentLink else t.textTertiary
+                                                    )
+                                                }
+                                                Text(
+                                                    if (done && lastSetScore >= 0 && lastSetTotal > 0)
+                                                        "Last: $lastSetScore/$lastSetTotal · ${attempts}x"
+                                                    else
+                                                        "${difficulty.lowercase().replaceFirstChar { it.uppercase() }} · Not tried",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = t.textSecondary,
+                                                    maxLines = 1
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                item {
                     Box(
-                        modifier = Modifier.fillMaxWidth().height(54.dp).tactileClickable { startTest() }
+                        modifier = Modifier.fillMaxWidth().height(54.dp).tactileClickable { startTest(setNum = selectedSet) }
                             .clip(RoundedCornerShape(999.dp)).background(t.accent),
                         contentAlignment = Alignment.Center
                     ) {
+                        val numStr = selectedSet.toString().padStart(2, '0')
                         Text(
-                            if (isHindi) "OMR शीट शुरू करें" else "Start OMR Sheet",
+                            if (isHindi) "सेट $numStr — OMR शुरू करें" else "Start Set $numStr OMR Sheet",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = if (t.isDark) Color.Black else Color.White
