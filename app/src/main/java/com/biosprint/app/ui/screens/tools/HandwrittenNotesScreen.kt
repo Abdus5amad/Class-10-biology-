@@ -75,6 +75,10 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.biosprint.app.BioSprintApplication
+import com.biosprint.app.monetization.ContentAccessManager
+import com.biosprint.app.ui.screens.pro.ProLockedContentCard
+import com.biosprint.app.ui.screens.pro.ProLockedGateScreen
 import com.biosprint.app.ui.components.BioBadge
 import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.ScientificDiagramCard
@@ -130,10 +134,13 @@ fun HandwrittenNotesScreen(
     viewModel: MainViewModel,
     onBack: () -> Unit,
     initialSubject: String? = null,
-    initialChapterId: String? = null
+    initialChapterId: String? = null,
+    onOpenPro: () -> Unit = {}
 ) {
     val t = BioSprintTokens.colors
     val context = LocalContext.current
+    val app = context.applicationContext as? BioSprintApplication
+    val isPro = app?.billingManager?.entitlement?.collectAsState()?.value?.isPro == true
     val prefs = remember { context.getSharedPreferences(HW_PREFS, Context.MODE_PRIVATE) }
     val settings by viewModel.settings.collectAsState()
     val isHindi = settings.language.contains("हिंदी") || settings.language.equals("Hindi", ignoreCase = true)
@@ -236,9 +243,20 @@ fun HandwrittenNotesScreen(
         }
     }
 
-    val activeChapter = openChapter ?: remember(chapters, initialChapterId) {
+    val isSubjectAllowed = ContentAccessManager.canAccessHandwrittenNotes(selectedSubject, isPro)
+    val activeChapter = if (!isSubjectAllowed) null else (openChapter ?: remember(chapters, initialChapterId) {
         if (initialChapterId.isNullOrBlank()) null
         else chapters.find { it.id.endsWith("_$initialChapterId") || it.id == initialChapterId }
+    })
+    if (!initialChapterId.isNullOrBlank() && !isSubjectAllowed) {
+        ProLockedGateScreen(
+            title = if (selectedSubject == "CHEMISTRY") "Chemistry Handwritten Notes" else "Physics Handwritten Notes",
+            subtitle = "All Biology Handwritten Notes are completely free. Upgrade to SciSprint Pro to unlock Chemistry & Physics Handwritten Notes.",
+            benefitLine = "Includes all chapters, diagrams & ad-free reading",
+            onBack = onBack,
+            onUnlock = onOpenPro
+        )
+        return
     }
     if (activeChapter != null) {
         NotebookChapterReader(
@@ -374,8 +392,22 @@ fun HandwrittenNotesScreen(
             }
         }
 
-        // Chapter List
-        LazyColumn(
+        // Chapter List (or Pro Lock card for locked Chemistry / Physics handwritten notes)
+        if (!isSubjectAllowed) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                ProLockedContentCard(
+                    title = if (selectedSubject == "CHEMISTRY") "Chemistry Handwritten Notes" else "Physics Handwritten Notes",
+                    subtitle = "All Biology Handwritten Notes are 100% free! Unlock Chemistry & Physics Handwritten Notes with SciSprint Pro.",
+                    benefitLine = "All Handwritten Notes · All Mock Tests & OMR · Ad-Free",
+                    onUnlock = onOpenPro
+                )
+            }
+        } else LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = navBarBottom + 36.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)

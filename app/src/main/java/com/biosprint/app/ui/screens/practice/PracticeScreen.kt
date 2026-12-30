@@ -43,6 +43,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.biosprint.app.BioSprintApplication
+import com.biosprint.app.monetization.ContentAccessManager
+import com.biosprint.app.ui.screens.pro.ProLockBadge
 import com.biosprint.app.ui.components.BioBadge
 import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.SectionHeader
@@ -66,8 +69,12 @@ fun PracticeScreen(
     onOpenChemBank: () -> Unit,
     onOpenPhysBank: () -> Unit,
     onOpenBioPyq: () -> Unit,
-    onOpenQuizPlayer: () -> Unit
+    onOpenQuizPlayer: () -> Unit,
+    onOpenPro: () -> Unit = {}
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val app = context.applicationContext as? BioSprintApplication
+    val isPro = app?.billingManager?.entitlement?.collectAsState()?.value?.isPro == true
     val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
     val t = BioSprintTokens.colors
@@ -96,9 +103,11 @@ fun PracticeScreen(
         "PHYSICS" -> if (t.isDark) Color(0xFF312E81) else Color(0xFF4338CA)
         else -> t.mockEnd
     }
-    val onHeroClick = when (subject) {
-        "CHEMISTRY" -> { { viewModel.startChemistryFullMockTest(); onOpenQuizPlayer() } }
-        "PHYSICS" -> { { viewModel.startPhysicsFullMockTest(); onOpenQuizPlayer() } }
+    val heroUnlocked = ContentAccessManager.canAccessMockTest(subject, 1, isPro)
+    val onHeroClick = when {
+        !heroUnlocked -> onOpenPro
+        subject == "CHEMISTRY" -> { { viewModel.startChemistryFullMockTest(); onOpenQuizPlayer() } }
+        subject == "PHYSICS" -> { { viewModel.startPhysicsFullMockTest(); onOpenQuizPlayer() } }
         else -> onStartFullMock
     }
 
@@ -160,12 +169,15 @@ fun PracticeScreen(
 
         // Balanced 2-col row: Question Bank / Booster + Retry Mistakes
         item {
+            val bankUnlocked = ContentAccessManager.canAccessPracticeQuestions(isPro)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 BioCard(
                     modifier = Modifier.weight(1f),
                     cornerRadius = 22.dp,
                     onClick = {
-                        when (subject) {
+                        if (!bankUnlocked) {
+                            onOpenPro()
+                        } else when (subject) {
                             "CHEMISTRY" -> onOpenChemBank()
                             "PHYSICS" -> onOpenPhysBank()
                             else -> onOpenBioPyq()
@@ -173,13 +185,20 @@ fun PracticeScreen(
                     }
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Box(modifier = Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(t.chapterVioletBg), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Outlined.AutoAwesome, null, tint = t.chapterViolet, modifier = Modifier.size(20.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(modifier = Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(t.chapterVioletBg), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Outlined.AutoAwesome, null, tint = t.chapterViolet, modifier = Modifier.size(20.dp))
+                            }
+                            if (!bankUnlocked) ProLockBadge()
                         }
                         Spacer(Modifier.height(12.dp))
                         Text(if (subject == "BIOLOGY") "PYQ & Exam Bank" else "500-Q Bank", style = MaterialTheme.typography.titleSmall, color = t.textPrimary, maxLines = 1)
                         Spacer(Modifier.height(2.dp))
-                        Text("500+ practice Qs", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Normal, color = t.textSecondary, maxLines = 1)
+                        Text(if (bankUnlocked) "500+ practice Qs" else "Unlock with Pro", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Normal, color = t.textSecondary, maxLines = 1)
                     }
                 }
 
@@ -215,12 +234,16 @@ fun PracticeScreen(
                         listOf(20, 40, 60).forEach { cnt ->
                             Box(
                                 modifier = Modifier.weight(1f).height(44.dp).tactileClickable {
-                                    viewModel.startCombinedScienceMock(cnt)
-                                    onOpenQuizPlayer()
+                                    if (isPro) {
+                                        viewModel.startCombinedScienceMock(cnt)
+                                        onOpenQuizPlayer()
+                                    } else {
+                                        onOpenPro()
+                                    }
                                 }.clip(RoundedCornerShape(999.dp)).background(t.accentTint),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(if (isHindi) "$cnt प्रश्न" else "$cnt Qs", style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = TabularNumsFeature), fontWeight = FontWeight.Bold, color = t.accentLink)
+                                Text(if (isHindi) "$cnt प्रश्न" else if (isPro) "$cnt Qs" else "$cnt Qs · PRO", style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = TabularNumsFeature), fontWeight = FontWeight.Bold, color = t.accentLink)
                             }
                         }
                     }
@@ -326,14 +349,19 @@ fun PracticeScreen(
                                     val testNum = rowIdx * 4 + colIdx + 1
                                     val best = viewModel.mockTestBestScore(subject, testNum)
                                     val done = best != null
+                                    val mockUnlocked = ContentAccessManager.canAccessMockTest(subject, testNum, isPro)
                                     Column(
                                         modifier = Modifier
                                             .weight(1f)
                                             .clip(RoundedCornerShape(14.dp))
-                                            .background(if (done) subjBg else t.elevated)
+                                            .background(if (!mockUnlocked) t.elevated.copy(alpha = 0.55f) else if (done) subjBg else t.elevated)
                                             .tactileClickable {
-                                                viewModel.startSubjectMockTest(subject, testNum, mockFilter)
-                                                onOpenQuizPlayer()
+                                                if (mockUnlocked) {
+                                                    viewModel.startSubjectMockTest(subject, testNum, mockFilter)
+                                                    onOpenQuizPlayer()
+                                                } else {
+                                                    onOpenPro()
+                                                }
                                             }
                                             .padding(vertical = 10.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally
@@ -342,12 +370,16 @@ fun PracticeScreen(
                                             "#${testNum.toString().padStart(2, '0')}",
                                             style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = TabularNumsFeature),
                                             fontWeight = FontWeight.Bold,
-                                            color = if (done) subjAccent else t.textPrimary
+                                            color = if (!mockUnlocked) t.textSecondary else if (done) subjAccent else t.textPrimary
                                         )
                                         Text(
-                                            if (done) "$best%" else "20 Q",
+                                            when {
+                                                !mockUnlocked -> "PRO"
+                                                done -> "$best%"
+                                                else -> "FREE"
+                                            },
                                             style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TabularNumsFeature),
-                                            color = if (done) subjAccent else t.textSecondary
+                                            color = if (!mockUnlocked) Color(0xFFD4A017) else subjAccent
                                         )
                                     }
                                 }

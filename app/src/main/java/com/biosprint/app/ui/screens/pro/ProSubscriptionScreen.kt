@@ -183,7 +183,7 @@ fun ProSubscriptionScreen(
                         }
                         Spacer(Modifier.height(16.dp))
                         Text(
-                            text = "Unlock SciSprint Pro",
+                            text = "Unlock All Premium Content",
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
@@ -191,7 +191,7 @@ fun ProSubscriptionScreen(
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            text = "Learn without interruptions.",
+                            text = "SciSprint Pro · Learn without interruptions.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color.White.copy(alpha = 0.88f),
                             textAlign = TextAlign.Center
@@ -215,26 +215,26 @@ fun ProSubscriptionScreen(
                         )
                         ProBenefitRow(
                             icon = Icons.Outlined.Block,
-                            title = "Completely Ad-Free Learning",
+                            title = "Ad-Free Learning",
                             subtitle = "Zero banners, zero interstitials, zero rewarded ads",
                             accent = proBlue
                         )
                         ProBenefitRow(
                             icon = Icons.Outlined.CenterFocusStrong,
-                            title = "Focus Without Distractions",
-                            subtitle = "Pure study flow across Notes, Flashcards & Mocks",
+                            title = "All Handwritten Notes",
+                            subtitle = "Biology, Chemistry & Physics handwritten chapters",
                             accent = proGold
                         )
                         ProBenefitRow(
                             icon = Icons.Outlined.AutoAwesome,
-                            title = "Premium Learning Experience",
-                            subtitle = "Pro badge on your profile & settings",
+                            title = "All Mock Tests and OMR Sets",
+                            subtitle = "120 mock tests & 40 board-style OMR practice sets",
                             accent = proBlue
                         )
                         ProBenefitRow(
                             icon = Icons.Outlined.Verified,
-                            title = "Uninterrupted Study Sessions",
-                            subtitle = "Restore seamlessly across devices with Google Play",
+                            title = "Practice Questions & Memory Tricks",
+                            subtitle = "Full question banks, PYQs & revision mnemonics",
                             accent = proGold
                         )
                     }

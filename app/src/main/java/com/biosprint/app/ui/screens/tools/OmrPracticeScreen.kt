@@ -56,6 +56,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.biosprint.app.data.model.PracticeQuestion
+import com.biosprint.app.BioSprintApplication
+import com.biosprint.app.monetization.ContentAccessManager
+import com.biosprint.app.ui.screens.pro.ProLockBadge
 import com.biosprint.app.ui.components.BioBadge
 import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.tactileClickable
@@ -70,10 +73,13 @@ private const val OMR_PREFS = "scisprint_omr_prefs"
 @Composable
 fun OmrPracticeScreen(
     viewModel: MainViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onOpenPro: () -> Unit = {}
 ) {
     val t = BioSprintTokens.colors
     val context = LocalContext.current
+    val app = context.applicationContext as? BioSprintApplication
+    val isPro = app?.billingManager?.entitlement?.collectAsState()?.value?.isPro == true
     val prefs = remember { context.getSharedPreferences(OMR_PREFS, Context.MODE_PRIVATE) }
     val settings by viewModel.settings.collectAsState()
     val isHindi = settings.language.contains("हिंदी") || settings.language.equals("Hindi", ignoreCase = true)
@@ -83,7 +89,7 @@ fun OmrPracticeScreen(
 
     // Setup state
     var phase by remember { mutableStateOf("SETUP") } // SETUP | ACTIVE | RESULT
-    var selectedSubject by remember { mutableStateOf("COMBINED") } // BIOLOGY | CHEMISTRY | PHYSICS | COMBINED
+    var selectedSubject by remember { mutableStateOf("BIOLOGY") } // BIOLOGY | CHEMISTRY | PHYSICS | COMBINED
     var selectedSet by remember { mutableIntStateOf(1) } // 1..10 per subject (40 total sets)
     var questionCount by remember { mutableIntStateOf(20) }
     var difficulty by remember { mutableStateOf("MIXED") } // EASY | MEDIUM | HARD | MIXED
@@ -348,12 +354,14 @@ fun OmrPracticeScreen(
                                             val bestPct = prefs.getInt("best_pct_$setKey", -1)
                                             val isSelected = selectedSet == setNum
                                             val done = attempts > 0
+                                            val setUnlocked = ContentAccessManager.canAccessOmrSet(selectedSubject, setNum, isPro)
                                             Column(
                                                 modifier = Modifier
                                                     .weight(1f)
                                                     .clip(RoundedCornerShape(14.dp))
                                                     .background(
                                                         when {
+                                                            !setUnlocked -> t.elevated.copy(alpha = 0.55f)
                                                             isSelected -> t.accentTint
                                                             done -> t.elevated
                                                             else -> t.canvas
@@ -361,12 +369,14 @@ fun OmrPracticeScreen(
                                                     )
                                                     .border(
                                                         BorderStroke(
-                                                            width = if (isSelected) 1.5.dp else 1.dp,
-                                                            color = if (isSelected) t.accent else if (done) t.accent.copy(alpha = 0.45f) else t.border
+                                                            width = if (isSelected && setUnlocked) 1.5.dp else 1.dp,
+                                                            color = if (isSelected && setUnlocked) t.accent else if (done) t.accent.copy(alpha = 0.45f) else t.border
                                                         ),
                                                         RoundedCornerShape(14.dp)
                                                     )
-                                                    .tactileClickable { selectedSet = setNum }
+                                                    .tactileClickable {
+                                                        if (setUnlocked) selectedSet = setNum else onOpenPro()
+                                                    }
                                                     .padding(horizontal = 12.dp, vertical = 10.dp),
                                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                                             ) {
@@ -379,13 +389,17 @@ fun OmrPracticeScreen(
                                                         "Set $numStr",
                                                         style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = TabularNumsFeature),
                                                         fontWeight = FontWeight.Bold,
-                                                        color = if (isSelected || done) t.accentLink else t.textPrimary
+                                                        color = if (!setUnlocked) t.textSecondary else if (isSelected || done) t.accentLink else t.textPrimary
                                                     )
-                                                    Text(
-                                                        if (done) "Best $bestPct%" else "$actualSetCount Q",
-                                                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TabularNumsFeature),
-                                                        color = if (done) t.accentLink else t.textTertiary
-                                                    )
+                                                    if (!setUnlocked) {
+                                                        ProLockBadge()
+                                                    } else {
+                                                        Text(
+                                                            if (done) "Best $bestPct%" else "FREE",
+                                                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TabularNumsFeature),
+                                                            color = t.accentLink
+                                                        )
+                                                    }
                                                 }
                                                 Text(
                                                     if (done && lastSetScore >= 0 && lastSetTotal > 0)
@@ -406,17 +420,21 @@ fun OmrPracticeScreen(
                 }
 
                 item {
+                    val activeSetUnlocked = ContentAccessManager.canAccessOmrSet(selectedSubject, selectedSet, isPro)
                     Box(
-                        modifier = Modifier.fillMaxWidth().height(54.dp).tactileClickable { startTest(setNum = selectedSet) }
-                            .clip(RoundedCornerShape(999.dp)).background(t.accent),
+                        modifier = Modifier.fillMaxWidth().height(54.dp).tactileClickable {
+                            if (activeSetUnlocked) startTest(setNum = selectedSet) else onOpenPro()
+                        }
+                            .clip(RoundedCornerShape(999.dp)).background(if (activeSetUnlocked) t.accent else Color(0xFF1D4ED8)),
                         contentAlignment = Alignment.Center
                     ) {
                         val numStr = selectedSet.toString().padStart(2, '0')
                         Text(
-                            if (isHindi) "सेट $numStr — OMR शुरू करें" else "Start Set $numStr OMR Sheet",
+                            if (!activeSetUnlocked) "Unlock Set $numStr with SciSprint Pro"
+                            else if (isHindi) "सेट $numStr — OMR शुरू करें" else "Start Set $numStr OMR Sheet",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (t.isDark) Color.Black else Color.White
+                            color = if (!activeSetUnlocked) Color.White else if (t.isDark) Color.Black else Color.White
                         )
                     }
                 }

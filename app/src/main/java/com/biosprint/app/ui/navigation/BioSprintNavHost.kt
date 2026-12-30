@@ -86,6 +86,8 @@ import com.biosprint.app.ui.screens.practice.QuizScreen
 import com.biosprint.app.ui.screens.profile.ProfileScreen
 import com.biosprint.app.ui.screens.pyq.PyqScreen
 import com.biosprint.app.BioSprintApplication
+import com.biosprint.app.monetization.ContentAccessManager
+import com.biosprint.app.ui.screens.pro.ProLockedGateScreen
 import com.biosprint.app.ui.screens.pro.ProSubscriptionScreen
 import com.biosprint.app.ui.screens.settings.AboutScreen
 import com.biosprint.app.ui.screens.settings.SettingsScreen
@@ -299,7 +301,8 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                     onOpenChemBank = { navController.navigate(Routes.CHEMISTRY_BANK) },
                     onOpenPhysBank = { navController.navigate(Routes.PHYSICS_BANK) },
                     onOpenBioPyq = { navController.navigate(Routes.PYQ_BANK) },
-                    onOpenQuizPlayer = { navController.navigate(Routes.QUIZ_PLAYER) }
+                    onOpenQuizPlayer = { navController.navigate(Routes.QUIZ_PLAYER) },
+                    onOpenPro = { navController.navigate(Routes.PRO) }
                 )
             }
 
@@ -354,10 +357,22 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
             }
 
             composable(Routes.PYQ_BANK) {
-                PyqScreen(
-                    viewModel = viewModel,
-                    onBack = { navController.popBackStack() }
-                )
+                val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as BioSprintApplication
+                val isPro = app.billingManager.entitlement.collectAsState().value.isPro
+                if (ContentAccessManager.canAccessPracticeQuestions(isPro)) {
+                    PyqScreen(
+                        viewModel = viewModel,
+                        onBack = { navController.popBackStack() }
+                    )
+                } else {
+                    ProLockedGateScreen(
+                        title = "Practice Questions Bank",
+                        subtitle = "Unlock the complete Practice Questions & PYQ bank for Biology, Chemistry and Physics with SciSprint Pro.",
+                        benefitLine = "All Handwritten Notes · All Mock Tests & OMR · Ad-Free",
+                        onBack = { navController.popBackStack() },
+                        onUnlock = { navController.navigate(Routes.PRO) }
+                    )
+                }
             }
 
             composable(Routes.DEFINITIONS) {
@@ -375,15 +390,28 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
             }
 
             composable(Routes.MEMORY_TRICKS) {
-                MemoryTricksScreen(
-                    onBack = { navController.popBackStack() }
-                )
+                val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as BioSprintApplication
+                val isPro = app.billingManager.entitlement.collectAsState().value.isPro
+                if (ContentAccessManager.canAccessMemoryTricks(isPro)) {
+                    MemoryTricksScreen(
+                        onBack = { navController.popBackStack() }
+                    )
+                } else {
+                    ProLockedGateScreen(
+                        title = "Memory Tricks",
+                        subtitle = "Unlock every Biology, Chemistry & Physics mnemonic and exam memory trick with SciSprint Pro.",
+                        benefitLine = "All Memory Tricks · Practice Questions · Ad-Free",
+                        onBack = { navController.popBackStack() },
+                        onUnlock = { navController.navigate(Routes.PRO) }
+                    )
+                }
             }
 
             composable(Routes.HANDWRITTEN_NOTES) {
                 HandwrittenNotesScreen(
                     viewModel = viewModel,
-                    onBack = { navController.popBackStack() }
+                    onBack = { navController.popBackStack() },
+                    onOpenPro = { navController.navigate(Routes.PRO) }
                 )
             }
 
@@ -400,14 +428,16 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                     viewModel = viewModel,
                     initialSubject = subj,
                     initialChapterId = chId,
-                    onBack = { navController.popBackStack() }
+                    onBack = { navController.popBackStack() },
+                    onOpenPro = { navController.navigate(Routes.PRO) }
                 )
             }
 
             composable(Routes.OMR_PRACTICE) {
                 OmrPracticeScreen(
                     viewModel = viewModel,
-                    onBack = { navController.popBackStack() }
+                    onBack = { navController.popBackStack() },
+                    onOpenPro = { navController.navigate(Routes.PRO) }
                 )
             }
 
@@ -490,7 +520,19 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
             }
 
             composable(Routes.CHEMISTRY_BANK) {
-                ChemistryBankScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+                val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as BioSprintApplication
+                val isPro = app.billingManager.entitlement.collectAsState().value.isPro
+                if (ContentAccessManager.canAccessPracticeQuestions(isPro)) {
+                    ChemistryBankScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+                } else {
+                    ProLockedGateScreen(
+                        title = "Chemistry Practice Questions",
+                        subtitle = "Unlock all 500+ Chemistry practice questions with SciSprint Pro.",
+                        benefitLine = "All Practice Questions · Handwritten Notes · Ad-Free",
+                        onBack = { navController.popBackStack() },
+                        onUnlock = { navController.navigate(Routes.PRO) }
+                    )
+                }
             }
 
             composable(Routes.CHEMISTRY_DEFINITIONS) {
@@ -498,7 +540,19 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
             }
 
             composable(Routes.CHEMISTRY_TRICKS) {
-                ChemistryTricksScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+                val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as BioSprintApplication
+                val isPro = app.billingManager.entitlement.collectAsState().value.isPro
+                if (ContentAccessManager.canAccessMemoryTricks(isPro)) {
+                    ChemistryTricksScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+                } else {
+                    ProLockedGateScreen(
+                        title = "Chemistry Memory Tricks",
+                        subtitle = "Unlock all Chemistry mnemonics and revision tricks with SciSprint Pro.",
+                        benefitLine = "All Memory Tricks · Practice Questions · Ad-Free",
+                        onBack = { navController.popBackStack() },
+                        onUnlock = { navController.navigate(Routes.PRO) }
+                    )
+                }
             }
 
             composable(Routes.CHEMISTRY_DIAGRAMS) {
@@ -572,7 +626,19 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
             }
 
             composable(Routes.PHYSICS_BANK) {
-                PhysicsBankScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+                val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as BioSprintApplication
+                val isPro = app.billingManager.entitlement.collectAsState().value.isPro
+                if (ContentAccessManager.canAccessPracticeQuestions(isPro)) {
+                    PhysicsBankScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+                } else {
+                    ProLockedGateScreen(
+                        title = "Physics Practice Questions",
+                        subtitle = "Unlock all 500+ Physics practice questions with SciSprint Pro.",
+                        benefitLine = "All Practice Questions · Handwritten Notes · Ad-Free",
+                        onBack = { navController.popBackStack() },
+                        onUnlock = { navController.navigate(Routes.PRO) }
+                    )
+                }
             }
 
             composable(Routes.PHYSICS_FORMULAS) {
@@ -588,7 +654,19 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
             }
 
             composable(Routes.PHYSICS_TRICKS) {
-                PhysicsTricksScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+                val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as BioSprintApplication
+                val isPro = app.billingManager.entitlement.collectAsState().value.isPro
+                if (ContentAccessManager.canAccessMemoryTricks(isPro)) {
+                    PhysicsTricksScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+                } else {
+                    ProLockedGateScreen(
+                        title = "Physics Memory Tricks",
+                        subtitle = "Unlock all Physics mnemonics and revision tricks with SciSprint Pro.",
+                        benefitLine = "All Memory Tricks · Practice Questions · Ad-Free",
+                        onBack = { navController.popBackStack() },
+                        onUnlock = { navController.navigate(Routes.PRO) }
+                    )
+                }
             }
 
             composable(Routes.PHYSICS_DIAGRAMS) {
