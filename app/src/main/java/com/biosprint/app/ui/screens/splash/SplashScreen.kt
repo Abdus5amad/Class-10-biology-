@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.biosprint.app.ui.components.BioSprintLogo
+import com.biosprint.app.ui.theme.subjectAccentColor
 import kotlinx.coroutines.delay
 
 @Composable
@@ -120,11 +121,11 @@ fun SplashScreen(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Biology", style = MaterialTheme.typography.labelMedium, color = Color(0xFF22C55E), fontWeight = FontWeight.SemiBold)
+            Text("Biology", style = MaterialTheme.typography.labelMedium, color = subjectAccentColor("BIOLOGY", isDark = true), fontWeight = FontWeight.SemiBold)
             Text("·", color = Color(0xFF4B5563))
-            Text("Chemistry", style = MaterialTheme.typography.labelMedium, color = Color(0xFF60A5FA), fontWeight = FontWeight.SemiBold)
+            Text("Chemistry", style = MaterialTheme.typography.labelMedium, color = subjectAccentColor("CHEMISTRY", isDark = true), fontWeight = FontWeight.SemiBold)
             Text("·", color = Color(0xFF4B5563))
-            Text("Physics", style = MaterialTheme.typography.labelMedium, color = Color(0xFFA78BFA), fontWeight = FontWeight.SemiBold)
+            Text("Physics", style = MaterialTheme.typography.labelMedium, color = subjectAccentColor("PHYSICS", isDark = true), fontWeight = FontWeight.SemiBold)
         }
     }
 }

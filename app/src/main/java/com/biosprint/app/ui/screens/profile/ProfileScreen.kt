@@ -149,7 +149,7 @@ fun ProfileScreen(
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            text = "Class 10 Biology · ${settings.selectedBoard}",
+                            text = "Class 10 Science · ${settings.selectedBoard}",
                             style = MaterialTheme.typography.bodySmall,
                             color = t.textSecondary,
                             maxLines = 1,
@@ -177,9 +177,12 @@ fun ProfileScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    val totalScienceTopics = viewModel.allTopics.size +
+                        viewModel.chemistryRepository.topics.size +
+                        viewModel.physicsRepository.topics.size
                     MetricCard(
                         label = "Topics Done",
-                        value = "${stats.completedTopicIds.size}/${viewModel.allTopics.size}",
+                        value = "${stats.completedTopicIds.size}/$totalScienceTopics",
                         icon = Icons.Outlined.CheckCircle,
                         accent = t.accent,
                         modifier = Modifier.weight(1f)
