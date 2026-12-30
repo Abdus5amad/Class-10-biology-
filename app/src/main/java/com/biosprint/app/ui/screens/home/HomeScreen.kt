@@ -136,7 +136,7 @@ fun HomeScreen(
             start = 20.dp,
             end = 20.dp,
             top = statusBarTop + 16.dp,
-            bottom = navBarBottom + 112.dp
+            bottom = navBarBottom + 128.dp
         ),
         verticalArrangement = Arrangement.spacedBy(22.dp)
     ) {
@@ -720,8 +720,9 @@ fun HomeScreen(
             }
         }
 
-        // Daily Revision Card
+        // Daily Revision Card — generous top breathing room below Exam Prep Tools
         item {
+            Spacer(Modifier.height(8.dp))
             BioCard(
                 modifier = Modifier.fillMaxWidth(),
                 cornerRadius = 24.dp,
@@ -793,7 +794,7 @@ private fun QuickAccessCard(
         cornerRadius = 22.dp,
         onClick = onClick
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(14.dp)) {
             Box(
                 modifier = Modifier
                     .size(40.dp)
@@ -808,17 +809,17 @@ private fun QuickAccessCard(
                     modifier = Modifier.size(20.dp)
                 )
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall.copy(
                     fontFeatureSettings = TabularNumsFeature
                 ),
                 color = t.textPrimary,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(3.dp))
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.labelMedium.copy(
@@ -826,7 +827,7 @@ private fun QuickAccessCard(
                 ),
                 fontWeight = FontWeight.Normal,
                 color = t.textSecondary,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
         }
