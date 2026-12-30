@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -84,6 +85,9 @@ fun QuizScreen(
     val entitlement = app?.billingManager?.entitlement?.collectAsState()?.value
     val isPro = entitlement?.isPro == true
     val canRequestAds = app?.consentManager?.canRequestAds?.collectAsState()?.value ?: false
+    val adLoading by AdsManager.rewardedLoading.collectAsState()
+    val adError by AdsManager.rewardedError.collectAsState()
+    val adReady by AdsManager.rewardedReady.collectAsState()
 
     val session by viewModel.activeQuiz.collectAsState()
     val stats by viewModel.stats.collectAsState()
@@ -587,41 +591,82 @@ fun QuizScreen(
                                     }
                                 }
                             } else if (entitlement != null && activity != null) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = 6.dp)
-                                        .heightIn(min = 46.dp)
-                                        .tactileClickable {
-                                            AdsManager.showRewardedAd(
-                                                activity = activity,
-                                                entitlement = entitlement,
-                                                canRequestAds = canRequestAds,
-                                                onRewardEarned = {
-                                                    if (q.id !in hintUnlockedIds) {
-                                                        hintUnlockedIds.add(q.id)
-                                                    }
-                                                    Toast.makeText(context, "Free hint unlocked!", Toast.LENGTH_SHORT).show()
-                                                },
-                                                onUnavailable = { reason ->
-                                                    Toast.makeText(context, reason, Toast.LENGTH_SHORT).show()
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 46.dp)
+                                            .tactileClickable(enabled = !adLoading) {
+                                                if (adReady) {
+                                                    AdsManager.showRewardedAd(
+                                                        activity = activity,
+                                                        entitlement = entitlement,
+                                                        canRequestAds = canRequestAds,
+                                                        onRewardEarned = {
+                                                            if (q.id !in hintUnlockedIds) {
+                                                                hintUnlockedIds.add(q.id)
+                                                            }
+                                                            Toast.makeText(context, "Free hint unlocked!", Toast.LENGTH_SHORT).show()
+                                                        },
+                                                        onUnavailable = { reason ->
+                                                            Toast.makeText(context, reason, Toast.LENGTH_SHORT).show()
+                                                        }
+                                                    )
+                                                } else {
+                                                    AdsManager.preloadRewardedIfAllowed(
+                                                        context = context,
+                                                        entitlement = entitlement,
+                                                        canRequestAds = canRequestAds,
+                                                        forceRetry = true
+                                                    )
+                                                    Toast.makeText(context, "Loading free hint ad...", Toast.LENGTH_SHORT).show()
                                                 }
+                                            }
+                                            .clip(RoundedCornerShape(999.dp))
+                                            .background(t.elevated)
+                                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.Center
+                                    ) {
+                                        if (adLoading) {
+                                            CircularProgressIndicator(
+                                                modifier = Modifier.size(16.dp),
+                                                strokeWidth = 2.dp,
+                                                color = t.chapterAmber
+                                            )
+                                            Spacer(Modifier.width(8.dp))
+                                            Text(
+                                                text = "Loading Free Hint Ad...",
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = t.textSecondary
+                                            )
+                                        } else {
+                                            Icon(Icons.Outlined.Lightbulb, null, tint = t.chapterAmber, modifier = Modifier.size(18.dp))
+                                            Spacer(Modifier.width(8.dp))
+                                            Text(
+                                                text = when {
+                                                    adReady -> "Watch an Ad to Get a Free Hint"
+                                                    adError != null -> "Ad Unavailable · Tap to Retry"
+                                                    else -> "Load Free Hint Ad"
+                                                },
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = t.textPrimary
                                             )
                                         }
-                                        .clip(RoundedCornerShape(999.dp))
-                                        .background(t.elevated)
-                                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.Center
-                                ) {
-                                    Icon(Icons.Outlined.Lightbulb, null, tint = t.chapterAmber, modifier = Modifier.size(18.dp))
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(
-                                        text = "Watch an Ad to Get a Free Hint",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = t.textPrimary
-                                    )
+                                    }
+                                    if (!adLoading && adError != null) {
+                                        Text(
+                                            text = adError.orEmpty(),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = t.textSecondary
+                                        )
+                                    }
                                 }
                             }
                         }

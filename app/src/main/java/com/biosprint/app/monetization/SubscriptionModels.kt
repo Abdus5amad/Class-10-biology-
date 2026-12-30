@@ -16,6 +16,15 @@ object SciSprintBillingConfig {
     const val TEST_BANNER_AD_UNIT_ID = "ca-app-pub-3940256099942544/6300978111"
     const val TEST_REWARDED_AD_UNIT_ID = "ca-app-pub-3940256099942544/5224354917"
 
+    /**
+     * True strictly while official Google AdMob sample/test IDs are configured.
+     * Prevents missing production UMP messages from silently blocking Google test ads
+     * while preserving strict UMP enforcement once production IDs are supplied.
+     */
+    val isUsingOfficialTestAds: Boolean
+        get() = TEST_REWARDED_AD_UNIT_ID.startsWith("ca-app-pub-3940256099942544/") &&
+            TEST_BANNER_AD_UNIT_ID.startsWith("ca-app-pub-3940256099942544/")
+
     fun manageSubscriptionUrl(productId: String = PRO_PRODUCT_ID): String =
         "https://play.google.com/store/account/subscriptions?sku=$productId&package=$APP_PACKAGE_NAME"
 }

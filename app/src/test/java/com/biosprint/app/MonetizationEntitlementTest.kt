@@ -126,6 +126,7 @@ class MonetizationEntitlementTest {
         assertEquals("3 Months", EntitlementEvaluator.formatBillingPeriod("P3M"))
         assertTrue(SciSprintBillingConfig.TEST_BANNER_AD_UNIT_ID.startsWith("ca-app-pub-3940256099942544/"))
         assertTrue(SciSprintBillingConfig.TEST_REWARDED_AD_UNIT_ID.startsWith("ca-app-pub-3940256099942544/"))
+        assertTrue(SciSprintBillingConfig.isUsingOfficialTestAds)
         assertTrue(SciSprintBillingConfig.manageSubscriptionUrl().contains("scisprint_pro"))
     }
 }
