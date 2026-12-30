@@ -218,7 +218,7 @@ fun QuizScreen(
                                 ResultStat("Wrong", "$wrong", t.error)
                                 val mm = elapsedSeconds / 60
                                 val ss = elapsedSeconds % 60
-                                ResultStat("Time", String.format("%d:%02d", mm, ss), t.textPrimary)
+                                ResultStat("Time", String.format(java.util.Locale.US, "%d:%02d", mm, ss), t.textPrimary)
                             }
                         }
                     }
@@ -419,7 +419,7 @@ fun QuizScreen(
                         )
                         Spacer(Modifier.width(4.dp))
                         Text(
-                            text = String.format("%02d:%02d", remaining / 60, remaining % 60),
+                            text = String.format(java.util.Locale.US, "%02d:%02d", remaining / 60, remaining % 60),
                             style = MaterialTheme.typography.labelMedium.copy(
                                 fontFeatureSettings = TabularNumsFeature
                             ),

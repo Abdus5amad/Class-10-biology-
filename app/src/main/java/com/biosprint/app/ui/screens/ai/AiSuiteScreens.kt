@@ -70,6 +70,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -957,7 +958,7 @@ fun AiAnswerEvaluatorScreen(onBack: () -> Unit) {
         Triple("State Ohm's Law.", listOf("potential difference", "current", "proportional", "temperature", "resistance"), "At constant temperature, V is directly proportional to I."),
         Triple("What is a neutralisation reaction?", listOf("acid", "base", "salt", "water"), "Acid reacts with a base to form salt and water.")
     )
-    var idx by remember { mutableStateOf(0) }
+    var idx by remember { mutableIntStateOf(0) }
     var text by remember { mutableStateOf("") }
     var eval by remember { mutableStateOf<AnswerEvaluation?>(null) }
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()

@@ -66,7 +66,6 @@ class MainActivity : ComponentActivity() {
      * without forcing unsupported modes.
      */
     private fun configurePreferredRefreshRate() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
         try {
             val activeDisplay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 display
