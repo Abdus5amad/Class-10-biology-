@@ -139,26 +139,59 @@ fun AboutScreen(
             }
 
             item {
+                val bioCh = viewModel.chapters.size
+                val chemCh = viewModel.chemistryRepository.chapters.size
+                val physCh = viewModel.physicsRepository.chapters.size
+                val totalChapters = bioCh + chemCh + physCh
+
+                val bioTopics = viewModel.allTopics.size
+                val chemTopics = viewModel.chemistryRepository.topics.size
+                val physTopics = viewModel.physicsRepository.topics.size
+                val totalTopics = bioTopics + chemTopics + physTopics
+
+                val totalUniqueQuestions = remember(viewModel) {
+                    (
+                        viewModel.allQuestions.map { it.id } +
+                            viewModel.chemistryRepository.getAllMcqs().map { it.id } +
+                            viewModel.physicsRepository.getAllMcqs().map { it.id }
+                        ).distinct().size
+                }
+                val totalFlashcards = remember(viewModel) {
+                    (
+                        viewModel.allFlashcards.map { it.id } +
+                            viewModel.chemistryRepository.flashcards.map { it.id } +
+                            viewModel.physicsRepository.flashcards.map { it.id }
+                        ).distinct().size
+                }
+
                 BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 24.dp) {
                     Column(modifier = Modifier.padding(20.dp)) {
                         AboutDetailRow("Developed by", "Abdus Samad")
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 14.dp), thickness = 1.dp, color = t.divider)
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 1.dp, color = t.divider)
                         AboutDetailRow("Development Studio", "BootScreen Labs")
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 14.dp), thickness = 1.dp, color = t.divider)
-                        AboutDetailRow("Curriculum", "CBSE NCERT Class 10 Biology")
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 14.dp), thickness = 1.dp, color = t.divider)
-                        AboutDetailRow("Offline Library", "${viewModel.chapters.size} Chapters · ${viewModel.allTopics.size} Topics")
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 14.dp), thickness = 1.dp, color = t.divider)
-                        AboutDetailRow("Practice Bank", "${viewModel.allQuestions.size} Unique Questions")
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 14.dp), thickness = 1.dp, color = t.divider)
-                        AboutDetailRow("Active Recall", "${viewModel.allFlashcards.size} Flashcards")
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 1.dp, color = t.divider)
+                        AboutDetailRow("Curriculum", "Class 10 Science (Bio, Chem, Phys)")
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 1.dp, color = t.divider)
+                        AboutDetailRow("Boards", "CBSE (NCERT) & Bihar Board (BSEB)")
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 1.dp, color = t.divider)
+                        AboutDetailRow("Offline Library", "$totalChapters Chapters · $totalTopics Topics")
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 1.dp, color = t.divider)
+                        AboutDetailRow("Practice Bank", "$totalUniqueQuestions Unique Questions")
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 1.dp, color = t.divider)
+                        AboutDetailRow("Active Recall", "$totalFlashcards Flashcards")
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 1.dp, color = t.divider)
+                        AboutDetailRow("Mock Tests & OMR", "120 Mocks · 40 OMR Sets")
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 1.dp, color = t.divider)
+                        AboutDetailRow("Notes Modes", "Normal + Handwritten (EN & HI)")
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 1.dp, color = t.divider)
+                        AboutDetailRow("AI Science Tutor", "Gemini via Secure HTTPS Proxy")
                     }
                 }
             }
 
             item {
                 Text(
-                    text = "Built natively with Kotlin, Jetpack Compose, Material 3, and offline-first SQLite.",
+                    text = "Built natively with Kotlin, Jetpack Compose, Material 3, offline-first SQLite, and secure Cloudflare Worker AI integration.",
                     style = MaterialTheme.typography.bodySmall,
                     color = t.textTertiary,
                     textAlign = TextAlign.Center,
@@ -180,7 +213,8 @@ private fun AboutDetailRow(label: String, value: String) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
-            color = t.textSecondary
+            color = t.textSecondary,
+            modifier = Modifier.padding(end = 12.dp)
         )
         Text(
             text = value,
@@ -188,7 +222,9 @@ private fun AboutDetailRow(label: String, value: String) {
                 fontFeatureSettings = TabularNumsFeature
             ),
             color = t.textPrimary,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f)
         )
     }
 }
