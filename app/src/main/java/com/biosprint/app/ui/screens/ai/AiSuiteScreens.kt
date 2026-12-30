@@ -44,23 +44,24 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.OfflinePin
 import androidx.compose.material.icons.outlined.Quiz
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
+import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -77,9 +78,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.core.content.ContextCompat
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -92,13 +90,16 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.biosprint.app.data.ai.AiTutorReply
 import com.biosprint.app.data.ai.AnswerEvaluation
 import com.biosprint.app.data.ai.BioSprintAiEngine
+import com.biosprint.app.data.ai.MatchConfidence
 import com.biosprint.app.data.ai.NumericalSolution
-import com.biosprint.app.data.ai.OnlineAiClient
+import com.biosprint.app.data.ai.OfflineTutorStorage
 import com.biosprint.app.data.ai.TutorConversationContext
 import com.biosprint.app.ui.components.BioBadge
 import com.biosprint.app.ui.components.BioCard
@@ -106,6 +107,9 @@ import com.biosprint.app.ui.components.tactileClickable
 import com.biosprint.app.ui.theme.BioSprintTokens
 import com.biosprint.app.ui.theme.TabularNumsFeature
 import com.biosprint.app.ui.viewmodel.MainViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun AiHubScreen(
@@ -118,11 +122,12 @@ fun AiHubScreen(
     onGenerateAiQuiz: () -> Unit
 ) {
     val t = BioSprintTokens.colors
+    val engine = remember(viewModel) { BioSprintAiEngine.getOfflineEngine(viewModel) }
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Column(modifier = Modifier.fillMaxSize().background(t.canvas)) {
-        AiHeader("AI Science Suite", "Secure Cloud AI Tutor (Gemini) + Smart Study Tools", statusBarTop, onBack)
+        AiHeader("Science Study Suite", "100% Offline — No Internet Required", statusBarTop, onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = navBarBottom + 36.dp),
@@ -130,23 +135,25 @@ fun AiHubScreen(
         ) {
             item {
                 BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp, containerColor = t.accentTint, borderColor = t.accent.copy(alpha = 0.28f)) {
-                    Text(
-                        text = if (OnlineAiClient.isConfigured) {
-                            "Online AI Tutor connected via SciSprint Secure Cloud Proxy (Gemini). Zero API keys are stored in this APK."
-                        } else {
-                            "Online AI backend URL is not configured in this build."
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = t.textPrimary,
-                        modifier = Modifier.padding(14.dp)
-                    )
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(Icons.Outlined.OfflinePin, null, tint = t.accentLink, modifier = Modifier.size(20.dp))
+                        Text(
+                            text = "100% Offline — ${engine.knowledgeEntryCount()} verified local Biology, Chemistry & Physics entries bundled on your device. No questions leave your phone.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = t.textPrimary
+                        )
+                    }
                 }
             }
-            item { AiHubTile("AI Science Tutor", "Biology, Chemistry & Physics · Greetings + Follow-ups + ELI10", Icons.Outlined.AutoAwesome, t.accent, t.accentTint, onOpenTutor) }
+            item { AiHubTile("Offline Science Tutor", "Biology, Chemistry & Physics · Search, Formulas, EN & HI", Icons.Outlined.AutoAwesome, t.accent, t.accentTint, onOpenTutor) }
             item { AiHubTile("Numerical Solver", "Deterministic step-by-step calculator (Ohm, Power, Mirror, Lens)", Icons.Outlined.Calculate, t.chapterSky, t.chapterSkyBg, onOpenSolver) }
             item { AiHubTile("Smart Study Planner", "Personalized daily plan from your real progress & mistakes", Icons.Outlined.CalendarToday, t.chapterAmber, t.chapterAmberBg, onOpenPlanner) }
             item { AiHubTile("Written-Answer Evaluator", "Instant NCERT keyword check & estimated feedback", Icons.Outlined.EditNote, t.chapterViolet, t.chapterVioletBg, onOpenEvaluator) }
-            item { AiHubTile("AI Practice Quiz", "Generate a fresh 20-question mixed Science practice quiz", Icons.Outlined.Quiz, t.accent, t.accentTint, onGenerateAiQuiz) }
+            item { AiHubTile("Practice Quiz Generator", "Generate a fresh 20-question mixed Science practice quiz", Icons.Outlined.Quiz, t.accent, t.accentTint, onGenerateAiQuiz) }
         }
     }
 }
@@ -176,11 +183,16 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val settings by viewModel.settings.collectAsState()
-    val isHindi = settings.language.contains("हिंदी") || settings.language.equals("Hindi", ignoreCase = true)
+    var isHindi by remember(settings.language) {
+        mutableStateOf(settings.language.contains("हिंदी") || settings.language.equals("Hindi", ignoreCase = true))
+    }
+
+    val engine = remember(viewModel) { BioSprintAiEngine.getOfflineEngine(viewModel) }
 
     var input by remember { mutableStateOf("") }
     var searchQuery by remember { mutableStateOf("") }
     var subject by remember { mutableStateOf("ALL") }
+    var chapterFilter by remember { mutableStateOf("ALL") }
     var responseMode by remember { mutableStateOf("SIMPLE") }
     var voiceLocale by remember(isHindi) {
         mutableStateOf(if (isHindi) VoiceLocale.HINDI else VoiceLocale.ENGLISH)
@@ -188,29 +200,22 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     var chatContext by remember { mutableStateOf(TutorConversationContext()) }
     val messages = remember { mutableStateListOf<Pair<String, AiTutorReply>>() }
     val recentSearches = remember { mutableStateListOf<String>() }
+    var bookmarkedKeys by remember { mutableStateOf(OfflineTutorStorage.loadBookmarkedTitles(context)) }
     val feedbackMap = remember { mutableStateMapOf<Int, Boolean>() }
     val listState = rememberLazyListState()
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
-    var activeJob by remember { mutableStateOf<Job?>(null) }
-    var isLoading by remember { mutableStateOf(false) }
-    var lastFailedInfo by remember { mutableStateOf<Triple<String, String, AiTutorReply>?>(null) }
-    // Honest connection state: CONNECTING | ONLINE | UNAVAILABLE | OFFLINE
-    var liveStatus by remember { mutableStateOf(if (OnlineAiClient.isConfigured) "CONNECTING" else "OFFLINE") }
 
-    fun refreshConnectionStatus() {
-        if (!OnlineAiClient.isConfigured) {
-            liveStatus = "OFFLINE"
-            return
+    // Load persisted local chat history & recent searches once (off UI blocking)
+    LaunchedEffect(Unit) {
+        val (savedHistory, savedRecent) = withContext(Dispatchers.IO) {
+            OfflineTutorStorage.loadHistory(context) to OfflineTutorStorage.loadRecentSearches(context)
         }
-        scope.launch {
-            liveStatus = "CONNECTING"
-            val health = OnlineAiClient.checkHealth()
-            liveStatus = when {
-                health.reachable -> "ONLINE"
-                health.message.startsWith("HTTP ") -> "UNAVAILABLE"
-                else -> "OFFLINE"
-            }
+        if (messages.isEmpty() && savedHistory.isNotEmpty()) {
+            messages.addAll(savedHistory)
+        }
+        if (recentSearches.isEmpty() && savedRecent.isNotEmpty()) {
+            recentSearches.addAll(savedRecent)
         }
     }
 
@@ -249,149 +254,130 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     }
 
     DisposableEffect(Unit) {
-        onDispose {
-            activeJob?.cancel()
-            voiceController.release()
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        refreshConnectionStatus()
+        onDispose { voiceController.release() }
     }
 
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    LaunchedEffect(messages.size, isLoading, lastFailedInfo) {
-        val extra = (if (isLoading) 1 else 0) + (if (lastFailedInfo != null) 1 else 0)
-        val targetIndex = messages.size - 1 + extra
-        if (targetIndex >= 0) {
-            listState.animateScrollToItem(targetIndex)
+    LaunchedEffect(messages.size) {
+        if (messages.isNotEmpty()) {
+            listState.animateScrollToItem(messages.lastIndex)
         }
     }
 
-    fun send(text: String, replaceIndex: Int? = null, fromSearch: Boolean = false) {
+    fun send(text: String, fromSearch: Boolean = false) {
         val clean = text.trim()
-        if (clean.isEmpty() || isLoading) return
+        if (clean.isEmpty()) return
         if (voiceController.isListening) voiceController.cancel()
-        lastFailedInfo = null
 
         if (clean.length >= 3 && !recentSearches.contains(clean)) {
             recentSearches.add(0, clean)
-            if (recentSearches.size > 6) recentSearches.removeAt(recentSearches.lastIndex)
+            if (recentSearches.size > 8) recentSearches.removeAt(recentSearches.lastIndex)
+            val snapshot = recentSearches.toList()
+            scope.launch(Dispatchers.IO) { OfflineTutorStorage.saveRecentSearches(context, snapshot) }
         }
-        val (offlineReply, nextCtx) = BioSprintAiEngine.askTutor(
-            query = clean,
-            preferredSubject = subject,
-            explainLikeIm10 = (responseMode == "ELI10"),
-            isHindi = isHindi,
-            viewModel = viewModel,
-            context = chatContext,
-            responseMode = responseMode
-        )
-        chatContext = nextCtx
         if (fromSearch) {
             searchQuery = ""
-        } else if (replaceIndex == null) {
+        } else {
             input = ""
         }
         focusManager.clearFocus()
 
-        if (!OnlineAiClient.isConfigured) {
-            liveStatus = "OFFLINE"
-            if (replaceIndex != null && replaceIndex in messages.indices) {
-                messages[replaceIndex] = clean to offlineReply
-            } else {
-                messages.add(clean to offlineReply)
+        scope.launch {
+            val (reply, nextCtx) = withContext(Dispatchers.Default) {
+                engine.ask(
+                    query = clean,
+                    preferredSubject = subject,
+                    chapterFilter = if (chapterFilter == "ALL") null else chapterFilter,
+                    responseMode = responseMode,
+                    isHindi = isHindi,
+                    context = chatContext
+                )
             }
-            return
-        }
-
-        val histSnapshot = (if (replaceIndex != null) messages.take(replaceIndex) else messages.toList())
-            .map { it.first to it.second.body }
-
-        isLoading = true
-        liveStatus = "CONNECTING"
-        activeJob?.cancel()
-        activeJob = scope.launch {
-            val onlineResult = OnlineAiClient.askOnlineTutor(
-                query = clean,
-                subject = subject,
-                board = settings.selectedBoard,
-                language = if (isHindi) "Hindi" else "English",
-                responseMode = responseMode,
-                retrievedContext = "${offlineReply.title}\n${offlineReply.body}",
-                history = histSnapshot
-            )
-            isLoading = false
-            onlineResult.fold(
-                onSuccess = { aiReply ->
-                    liveStatus = "ONLINE"
-                    if (replaceIndex != null && replaceIndex in messages.indices) {
-                        messages[replaceIndex] = clean to aiReply
-                    } else {
-                        messages.add(clean to aiReply)
-                    }
-                },
-                onFailure = { err ->
-                    val msg = err.message ?: "Connection error"
-                    liveStatus = if (msg.contains("unreachable", ignoreCase = true) || msg.contains("UnknownHost", ignoreCase = true)) {
-                        "OFFLINE"
-                    } else {
-                        "UNAVAILABLE"
-                    }
-                    // Never silently replace a failed online AI request with offline notes.
-                    // Preserve the student's question with Retry + optional explicit offline view.
-                    lastFailedInfo = Triple(clean, msg, offlineReply)
-                }
-            )
+            chatContext = nextCtx
+            messages.add(clean to reply)
+            val histSnapshot = messages.toList()
+            launch(Dispatchers.IO) { OfflineTutorStorage.saveHistory(context, histSnapshot) }
         }
     }
 
-    val liveSuggestions = remember(searchQuery, subject, isHindi) {
-        BioSprintAiEngine.searchTopics(searchQuery, subject, isHindi, viewModel, limit = 5)
-            .distinctBy { it.second.lowercase() }
+    val availableChapters = remember(subject) {
+        engine.chaptersForSubject(subject)
+    }
+
+    val liveSuggestions = remember(searchQuery, subject, chapterFilter, isHindi) {
+        engine.searchSuggestions(
+            query = searchQuery,
+            preferredSubject = subject,
+            chapterFilter = if (chapterFilter == "ALL") null else chapterFilter,
+            isHindi = isHindi,
+            limit = 6
+        )
     }
 
     Column(modifier = Modifier.fillMaxSize().background(t.canvas).imePadding()) {
-        // 1. Clean Header with honest connection status
+        // 1. Header — explicit 100% Offline badge + EN/HI toggle + Clear History
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = statusBarTop + 14.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                modifier = Modifier.size(40.dp).tactileClickable(onClick = onBack).clip(CircleShape).background(t.card).border(BorderStroke(1.dp, t.border), CircleShape),
+                modifier = Modifier.size(44.dp).tactileClickable(onClick = onBack).clip(CircleShape).background(t.card).border(BorderStroke(1.dp, t.border), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = t.textPrimary, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text("AI Science Tutor", style = MaterialTheme.typography.titleLarge, color = t.textPrimary)
-                val (badgeText, badgeBg, badgeFg) = when (liveStatus) {
-                    "ONLINE" -> Triple("ONLINE AI", t.accentTint, t.accentLink)
-                    "CONNECTING" -> Triple("CONNECTING...", t.elevated, t.textSecondary)
-                    "UNAVAILABLE" -> Triple("AI UNAVAILABLE · TAP TO RETRY", t.errorBg, t.error)
-                    else -> Triple("OFFLINE · TAP TO RETRY", t.elevated, t.textSecondary)
-                }
-                Box(modifier = Modifier.tactileClickable { if (liveStatus == "OFFLINE" || liveStatus == "UNAVAILABLE") refreshConnectionStatus() }) {
-                    BioBadge(text = badgeText, containerColor = badgeBg, contentColor = badgeFg)
-                }
+                Text(
+                    if (isHindi) "ऑफ़लाइन साइंस ट्यूटर" else "Science Tutor",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = t.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                BioBadge(
+                    text = if (isHindi) "100% ऑफ़लाइन — इंटरनेट की आवश्यकता नहीं" else "100% Offline — No Internet Required",
+                    containerColor = t.accentTint,
+                    contentColor = t.accentLink
+                )
             }
-            if (messages.isNotEmpty() || lastFailedInfo != null) {
+            Spacer(Modifier.width(8.dp))
+            // Language Toggle (EN / हिंदी)
+            Box(
+                modifier = Modifier
+                    .height(36.dp)
+                    .tactileClickable { isHindi = !isHindi }
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(t.elevated)
+                    .padding(horizontal = 12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    if (isHindi) "EN" else "हिंदी",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = t.accentLink
+                )
+            }
+            if (messages.isNotEmpty()) {
+                Spacer(Modifier.width(6.dp))
                 Box(
-                    modifier = Modifier.size(38.dp).tactileClickable {
-                        activeJob?.cancel()
-                        isLoading = false
+                    modifier = Modifier.size(40.dp).tactileClickable {
                         messages.clear()
                         feedbackMap.clear()
-                        lastFailedInfo = null
                         chatContext = TutorConversationContext()
-                        Toast.makeText(context, "Conversation cleared", Toast.LENGTH_SHORT).show()
-                    }.clip(CircleShape).background(t.card).border(BorderStroke(1.dp, t.border), CircleShape),
+                        scope.launch(Dispatchers.IO) { OfflineTutorStorage.clearHistory(context) }
+                        Toast.makeText(
+                            context,
+                            if (isHindi) "चैट इतिहास साफ़ कर दिया गया" else "Local chat history cleared",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }.clip(CircleShape).background(t.card),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Outlined.DeleteOutline, "Clear chat", tint = t.textSecondary, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Outlined.DeleteOutline, "Clear chat history", tint = t.textSecondary, modifier = Modifier.size(18.dp))
                 }
             }
         }
@@ -409,18 +395,55 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             ).forEach { (id, lbl) ->
                 val sel = subject == id
                 Box(
-                    modifier = Modifier.tactileClickable { subject = id }
+                    modifier = Modifier.tactileClickable {
+                        subject = id
+                        chapterFilter = "ALL"
+                    }
                         .clip(RoundedCornerShape(999.dp))
-                        .background(if (sel) t.accent else t.card)
-                        .border(BorderStroke(1.dp, if (sel) t.accent else t.border), RoundedCornerShape(999.dp))
-                        .padding(horizontal = 14.dp, vertical = 7.dp)
+                        .background(if (sel) t.accent else t.elevated)
+                        .padding(horizontal = 14.dp, vertical = 8.dp)
                 ) {
                     Text(lbl, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = if (sel) (if (t.isDark) Color.Black else Color.White) else t.textSecondary)
                 }
             }
         }
 
-        // 3. Learning Mode Chips (5 modes including NCERT & Board Answer)
+        // 3. Chapter Filter Chips (shown cleanly when a subject is selected)
+        AnimatedVisibility(visible = subject != "ALL" && availableChapters.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val allSel = chapterFilter == "ALL"
+                Box(
+                    modifier = Modifier.tactileClickable { chapterFilter = "ALL" }
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(if (allSel) t.accentTint else t.elevated)
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Text(if (isHindi) "सभी अध्याय" else "All Chapters", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = if (allSel) t.accentLink else t.textSecondary)
+                }
+                availableChapters.forEach { ch ->
+                    val sel = chapterFilter == ch.id
+                    Box(
+                        modifier = Modifier.tactileClickable { chapterFilter = ch.id }
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(if (sel) t.accentTint else t.elevated)
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            if (isHindi) ch.nameHi else ch.name,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
+                            color = if (sel) t.accentLink else t.textSecondary,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+        }
+
+        // 4. Answer Mode Chips
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -437,7 +460,6 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     modifier = Modifier.tactileClickable { responseMode = modeId }
                         .clip(RoundedCornerShape(999.dp))
                         .background(if (sel) t.accentTint else t.elevated)
-                        .border(BorderStroke(1.dp, if (sel) t.accent else t.border), RoundedCornerShape(999.dp))
                         .padding(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     Text(lbl, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = if (sel) t.accentLink else t.textSecondary)
@@ -445,7 +467,7 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             }
         }
 
-        // Topic Search Bar — placed cleanly BELOW subject & learning-mode chips (no duplicate ELI10 toggle)
+        // 5. Offline Search Bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -453,7 +475,6 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 .height(44.dp)
                 .clip(RoundedCornerShape(14.dp))
                 .background(t.elevated)
-                .border(BorderStroke(1.dp, t.border), RoundedCornerShape(14.dp))
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -462,7 +483,7 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 if (searchQuery.isEmpty()) {
                     Text(
-                        if (isHindi) "अध्याय या विषय खोजें..." else "Search chapters or topics...",
+                        if (isHindi) "ऑफ़लाइन विषय, सूत्र या परिभाषा खोजें..." else "Search offline topics, formulas or terms...",
                         style = MaterialTheme.typography.bodySmall,
                         color = t.textTertiary,
                         maxLines = 1
@@ -494,7 +515,7 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             }
         }
 
-        // Live Topic Suggestions (strictly filtered by selected subject, deduplicated)
+        // Instant Local Topic Suggestions
         AnimatedVisibility(visible = liveSuggestions.isNotEmpty(), enter = fadeIn(), exit = fadeOut()) {
             BioCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp), cornerRadius = 16.dp) {
                 Column(modifier = Modifier.padding(vertical = 4.dp)) {
@@ -515,41 +536,68 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
 
         HorizontalDivider(modifier = Modifier.padding(top = 4.dp), thickness = 1.dp, color = t.divider)
 
-        // 5. Chat Conversation Area
+        // 6. Conversation Area
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            if (messages.isEmpty() && !isLoading && lastFailedInfo == null) {
+            if (messages.isEmpty()) {
                 item(key = "empty_state") {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (recentSearches.isNotEmpty()) {
-                            Text(if (isHindi) "हाल की खोज:" else "Recent searches:", style = MaterialTheme.typography.labelLarge, color = t.textSecondary)
+                            Text(if (isHindi) "हाल के प्रश्न:" else "Recent questions:", style = MaterialTheme.typography.labelLarge, color = t.textSecondary)
                             Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 recentSearches.forEach { rs ->
-                                    Box(modifier = Modifier.tactileClickable { send(rs) }.clip(RoundedCornerShape(999.dp)).background(t.elevated).border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp)).padding(horizontal = 12.dp, vertical = 6.dp)) {
+                                    Box(modifier = Modifier.tactileClickable { send(rs) }.clip(RoundedCornerShape(999.dp)).background(t.elevated).padding(horizontal = 12.dp, vertical = 7.dp)) {
                                         Text(rs, style = MaterialTheme.typography.labelSmall, color = t.textPrimary)
                                     }
                                 }
                             }
                         }
-                        Text(if (isHindi) "पूछकर देखें (टाइप करें या बोलें):" else "Try asking (type or speak):", style = MaterialTheme.typography.labelLarge, color = t.textSecondary)
+                        Text(
+                            if (isHindi) "सुझाए गए प्रश्न (${engine.knowledgeEntryCount()} सत्यापित ऑफ़लाइन प्रविष्टियाँ):"
+                            else "Suggested questions (${engine.knowledgeEntryCount()} verified offline entries):",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = t.textSecondary
+                        )
                         val starters = if (isHindi) {
-                            listOf("प्रकाश संश्लेषण के संक्षिप्त नोट्स दो", "ओम का नियम क्या है?", "अम्ल और क्षारक समझाओ", "कार्बन यौगिक के संक्षिप्त नोट्स")
+                            listOf(
+                                "प्रकाश संश्लेषण क्या है?",
+                                "ओम का नियम क्या है?",
+                                "अम्ल और क्षारक समझाओ",
+                                "नेफ्रॉन क्या होता है?",
+                                "दर्पण सूत्र बताओ"
+                            )
                         } else {
-                            listOf("Short notes on photosynthesis", "What is Ohm's law?", "Explain acids and bases", "Give me short notes on carbon compounds")
+                            listOf(
+                                "What is photosynthesis?",
+                                "What is Ohm's law?",
+                                "Explain acids and bases",
+                                "Difference between arteries and veins",
+                                "Mirror formula"
+                            )
                         }
                         starters.forEach { prompt ->
                             BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 16.dp, onClick = { send(prompt) }) {
-                                Text(prompt, style = MaterialTheme.typography.bodyMedium, color = t.textPrimary, modifier = Modifier.padding(14.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(prompt, style = MaterialTheme.typography.bodyMedium, color = t.textPrimary, modifier = Modifier.weight(1f))
+                                    Icon(Icons.Outlined.ChevronRight, null, tint = t.textTertiary, modifier = Modifier.size(18.dp))
+                                }
                             }
                         }
                     }
                 }
             }
+
             itemsIndexed(messages, key = { idx, _ -> "msg_$idx" }) { idx, (question, reply) ->
+                val bookmarkKey = "${reply.subject}::${reply.title}"
+                val isBookmarked = bookmarkKey in bookmarkedKeys
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         Box(modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(t.accent).padding(horizontal = 14.dp, vertical = 10.dp)) {
@@ -559,21 +607,40 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                                     BioBadge(text = reply.subject, containerColor = t.accentTint, contentColor = t.accentLink)
-                                    val isLive = reply.modeLabel.contains("ONLINE", ignoreCase = true)
+                                    val badgeLabel = when (reply.confidence) {
+                                        MatchConfidence.VERIFIED -> if (isHindi) "सत्यापित" else "VERIFIED"
+                                        MatchConfidence.APPROXIMATE -> if (isHindi) "अनुमानित मिलान" else "APPROXIMATE"
+                                        MatchConfidence.LOW_CONFIDENCE -> if (isHindi) "नहीं मिला" else "NO MATCH"
+                                        MatchConfidence.INTENT -> "OFFLINE"
+                                    }
                                     BioBadge(
-                                        text = if (isLive) "LIVE AI" else "OFFLINE",
-                                        containerColor = if (isLive) t.accentTint else t.elevated,
-                                        contentColor = if (isLive) t.accentLink else t.textSecondary
+                                        text = badgeLabel,
+                                        containerColor = if (reply.confidence == MatchConfidence.LOW_CONFIDENCE) t.errorBg else t.elevated,
+                                        contentColor = if (reply.confidence == MatchConfidence.LOW_CONFIDENCE) t.error else t.textSecondary
                                     )
                                 }
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Outlined.BookmarkBorder,
+                                        contentDescription = "Bookmark answer",
+                                        tint = if (isBookmarked) t.accent else t.textTertiary,
+                                        modifier = Modifier.size(18.dp).tactileClickable {
+                                            bookmarkedKeys = OfflineTutorStorage.toggleBookmark(context, reply)
+                                            Toast.makeText(
+                                                context,
+                                                if (!isBookmarked) (if (isHindi) "उत्तर बुकमार्क किया गया" else "Answer bookmarked locally")
+                                                else (if (isHindi) "बुकमार्क हटाया गया" else "Bookmark removed"),
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                    )
                                     Icon(
                                         Icons.Outlined.ContentCopy, "Copy", tint = t.textTertiary,
                                         modifier = Modifier.size(18.dp).tactileClickable {
                                             clipboard.setText(AnnotatedString("${reply.title}\n${reply.body}"))
-                                            Toast.makeText(context, "Copied!", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, if (isHindi) "कॉपी हो गया!" else "Copied!", Toast.LENGTH_SHORT).show()
                                         }
                                     )
                                     Icon(
@@ -581,14 +648,10 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                                         modifier = Modifier.size(18.dp).tactileClickable {
                                             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                                 type = "text/plain"
-                                                putExtra(Intent.EXTRA_TEXT, "${reply.title}\n\n${reply.body}\n\n— SciSprint")
+                                                putExtra(Intent.EXTRA_TEXT, "${reply.title}\n\n${reply.body}\n\n— SciSprint (100% Offline)")
                                             }
                                             context.startActivity(Intent.createChooser(shareIntent, "Share Answer"))
                                         }
-                                    )
-                                    Icon(
-                                        Icons.Outlined.Refresh, "Regenerate", tint = t.textTertiary,
-                                        modifier = Modifier.size(18.dp).tactileClickable { send(question, replaceIndex = idx) }
                                     )
                                 }
                             }
@@ -596,10 +659,35 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                             Text(reply.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = t.textPrimary)
                             Spacer(Modifier.height(6.dp))
                             AiMarkdownText(rawText = reply.body)
-                            reply.formulaOrTip?.let {
-                                Spacer(Modifier.height(8.dp))
-                                Text("Key Tip / Formula: $it", style = MaterialTheme.typography.labelMedium, color = t.accentLink)
+
+                            // Related Questions (clickable!)
+                            if (reply.relatedQuestions.isNotEmpty()) {
+                                Spacer(Modifier.height(12.dp))
+                                Text(
+                                    if (isHindi) "संबंधित प्रश्न:" else "Related questions:",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = t.textSecondary
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    reply.relatedQuestions.forEach { rq ->
+                                        Box(
+                                            modifier = Modifier
+                                                .tactileClickable { send(rq) }
+                                                .clip(RoundedCornerShape(999.dp))
+                                                .background(t.elevated)
+                                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                                        ) {
+                                            Text(rq, style = MaterialTheme.typography.labelSmall, color = t.accentLink, maxLines = 1)
+                                        }
+                                    }
+                                }
                             }
+
                             Spacer(Modifier.height(8.dp))
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Text(reply.sourceNote, style = MaterialTheme.typography.labelSmall, color = t.textTertiary, modifier = Modifier.weight(1f))
@@ -622,94 +710,19 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     }
                 }
             }
-            if (isLoading) {
-                item(key = "loading_indicator") {
-                    BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = t.accent)
-                            Text(
-                                if (isHindi) "AI उत्तर तैयार हो रहा है..." else "Thinking with live AI...",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = t.textSecondary
-                            )
-                        }
-                    }
-                }
-            }
-            lastFailedInfo?.let { (failedQ, errReason, offlineFallback) ->
-                item(key = "failed_banner") {
-                    BioCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        cornerRadius = 18.dp,
-                        containerColor = t.errorBg,
-                        borderColor = t.error.copy(alpha = 0.35f)
-                    ) {
-                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Couldn't reach live Gemini AI", style = MaterialTheme.typography.titleSmall, color = t.error)
-                            Text(errReason, style = MaterialTheme.typography.bodySmall, color = t.textPrimary)
-                            Text("Your question: \"$failedQ\"", style = MaterialTheme.typography.labelSmall, color = t.textSecondary)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-                                Box(
-                                    modifier = Modifier.tactileClickable { send(failedQ) }
-                                        .clip(RoundedCornerShape(999.dp))
-                                        .background(t.accent)
-                                        .padding(horizontal = 14.dp, vertical = 6.dp)
-                                ) {
-                                    Text("Retry", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = if (t.isDark) Color.Black else Color.White)
-                                }
-                                Box(
-                                    modifier = Modifier.tactileClickable {
-                                        input = failedQ
-                                        lastFailedInfo = null
-                                    }
-                                        .clip(RoundedCornerShape(999.dp))
-                                        .background(t.card)
-                                        .border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp))
-                                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                                ) {
-                                    Text("Edit", style = MaterialTheme.typography.labelMedium, color = t.textPrimary)
-                                }
-                                Box(
-                                    modifier = Modifier.tactileClickable {
-                                        messages.add(
-                                            failedQ to offlineFallback.copy(
-                                                modeLabel = "OFFLINE NOTES",
-                                                sourceNote = "User-requested offline fallback · Not generated by Gemini"
-                                            )
-                                        )
-                                        lastFailedInfo = null
-                                    }
-                                        .clip(RoundedCornerShape(999.dp))
-                                        .background(t.elevated)
-                                        .border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp))
-                                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                                ) {
-                                    Text("Offline Notes", style = MaterialTheme.typography.labelMedium, color = t.textSecondary)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
         }
 
-        // 6. Voice Listening / Error Banner (only visible when mic active or error occurs)
+        // 7. Voice Listening Banner (optional local mic input)
         AnimatedVisibility(visible = voiceController.isListening || voiceController.errorMessage != null) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(t.card)
-                    .border(BorderStroke(1.dp, if (voiceController.isListening) t.accent.copy(alpha = 0.4f) else t.error.copy(alpha = 0.35f)))
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 if (voiceController.isListening) {
-                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = t.accent)
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             "Listening (${voiceLocale.displayLabel})...",
@@ -721,7 +734,6 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                             Text(voiceController.partialText, style = MaterialTheme.typography.bodySmall, color = t.textPrimary, maxLines = 2)
                         }
                     }
-                    // Cycle EN / HI / UR voice language
                     Box(
                         modifier = Modifier.tactileClickable {
                             val next = when (voiceLocale) {
@@ -761,7 +773,7 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             }
         }
 
-        // 7. Chat Composer with Microphone (never auto-sends) + Send button
+        // 8. Chat Composer (instant offline submit — no spinner, no fake AI typing!)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -776,13 +788,12 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     .height(48.dp)
                     .clip(RoundedCornerShape(999.dp))
                     .background(t.card)
-                    .border(BorderStroke(1.dp, t.border), RoundedCornerShape(999.dp))
                     .padding(horizontal = 16.dp),
                 contentAlignment = Alignment.CenterStart
             ) {
                 if (input.isEmpty()) {
                     Text(
-                        if (isHindi) "कोई भी विज्ञान प्रश्न पूछें..." else "Ask any Science question...",
+                        if (isHindi) "विज्ञान प्रश्न लिखें (ऑफ़लाइन)..." else "Ask a Science question (offline)...",
                         style = MaterialTheme.typography.bodyMedium,
                         color = t.textTertiary,
                         maxLines = 1
@@ -793,20 +804,18 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     onValueChange = { input = it },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                    keyboardActions = KeyboardActions(onSend = { if (input.isNotBlank() && !isLoading) send(input) }),
+                    keyboardActions = KeyboardActions(onSend = { if (input.isNotBlank()) send(input) }),
                     textStyle = MaterialTheme.typography.bodyMedium.copy(color = t.textPrimary),
                     cursorBrush = SolidColor(t.accent),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-            // Microphone button (English / Hindi / Urdu via SpeechRecognizer)
             Box(
                 modifier = Modifier
                     .size(46.dp)
                     .tactileClickable { triggerMic() }
                     .clip(CircleShape)
-                    .background(if (voiceController.isListening) t.errorBg else t.elevated)
-                    .border(BorderStroke(1.dp, if (voiceController.isListening) t.error else t.border), CircleShape),
+                    .background(if (voiceController.isListening) t.errorBg else t.elevated),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -816,25 +825,20 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     modifier = Modifier.size(20.dp)
                 )
             }
-            // Separate Send button
             Box(
                 modifier = Modifier
                     .size(46.dp)
-                    .tactileClickable { if (!isLoading && input.isNotBlank()) send(input) }
+                    .tactileClickable { if (input.isNotBlank()) send(input) }
                     .clip(CircleShape)
-                    .background(if (isLoading || input.isBlank()) t.elevated else t.accent),
+                    .background(if (input.isBlank()) t.elevated else t.accent),
                 contentAlignment = Alignment.Center
             ) {
-                if (isLoading) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = t.accent)
-                } else {
-                    Icon(
-                        Icons.AutoMirrored.Rounded.Send,
-                        "Send",
-                        tint = if (input.isBlank()) t.textTertiary else if (t.isDark) Color.Black else Color.White,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
+                Icon(
+                    Icons.AutoMirrored.Rounded.Send,
+                    "Send",
+                    tint = if (input.isBlank()) t.textTertiary else if (t.isDark) Color.Black else Color.White,
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
     }
@@ -843,7 +847,7 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
 @Composable
 fun AiNumericalSolverScreen(onBack: () -> Unit) {
     val t = BioSprintTokens.colors
-    val physAccent = if (t.isDark) Color(0xFF818CF8) else Color(0xFF4F46E5)
+    val physAccent = if (t.isDark) Color(0xFF8F98F5) else Color(0xFF3C46AE)
     var mode by remember { mutableStateOf("OHM_I") }
     var v1 by remember { mutableStateOf("12") }
     var v2 by remember { mutableStateOf("4") }
@@ -868,7 +872,7 @@ fun AiNumericalSolverScreen(onBack: () -> Unit) {
                 Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     modes.forEach { (key, label, _) ->
                         val active = mode == key
-                        Box(modifier = Modifier.height(36.dp).tactileClickable { mode = key; solution = BioSprintAiEngine.solveDeterministic(key, v1, v2) }.clip(RoundedCornerShape(999.dp)).background(if (active) physAccent else t.card).border(BorderStroke(1.dp, if (active) physAccent else t.border), RoundedCornerShape(999.dp)).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                        Box(modifier = Modifier.height(38.dp).tactileClickable { mode = key; solution = BioSprintAiEngine.solveDeterministic(key, v1, v2) }.clip(RoundedCornerShape(999.dp)).background(if (active) physAccent else t.elevated).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
                             Text(label, style = MaterialTheme.typography.labelMedium, color = if (active) (if (t.isDark) Color.Black else Color.White) else t.textSecondary)
                         }
                     }
@@ -913,7 +917,7 @@ private fun NumInputRow(label: String, value: String, onValueChange: (String) ->
     Column {
         Text(label, style = MaterialTheme.typography.labelMedium, color = t.textSecondary)
         Spacer(Modifier.height(4.dp))
-        Box(modifier = Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(14.dp)).background(t.elevated).border(BorderStroke(1.dp, t.border), RoundedCornerShape(14.dp)).padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
+        Box(modifier = Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(14.dp)).background(t.elevated).padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
             BasicTextField(value = value, onValueChange = onValueChange, singleLine = true, textStyle = MaterialTheme.typography.titleSmall.copy(color = t.textPrimary, fontFeatureSettings = TabularNumsFeature), cursorBrush = SolidColor(t.accent), modifier = Modifier.fillMaxWidth())
         }
     }
@@ -971,7 +975,7 @@ fun AiAnswerEvaluatorScreen(onBack: () -> Unit) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     samples.forEachIndexed { i, _ ->
                         val active = idx == i
-                        Box(modifier = Modifier.height(34.dp).tactileClickable { idx = i; text = ""; eval = null }.clip(RoundedCornerShape(999.dp)).background(if (active) t.accentTint else t.card).border(BorderStroke(1.dp, if (active) t.accent else t.border), RoundedCornerShape(999.dp)).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                        Box(modifier = Modifier.height(36.dp).tactileClickable { idx = i; text = ""; eval = null }.clip(RoundedCornerShape(999.dp)).background(if (active) t.accentTint else t.elevated).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
                             Text("Q${i + 1}", style = MaterialTheme.typography.labelMedium, color = if (active) t.accentLink else t.textSecondary)
                         }
                     }
@@ -982,7 +986,7 @@ fun AiAnswerEvaluatorScreen(onBack: () -> Unit) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(samples[idx].first, style = MaterialTheme.typography.titleMedium, color = t.textPrimary)
                         Spacer(Modifier.height(12.dp))
-                        Box(modifier = Modifier.fillMaxWidth().height(110.dp).clip(RoundedCornerShape(16.dp)).background(t.elevated).border(BorderStroke(1.dp, t.border), RoundedCornerShape(16.dp)).padding(14.dp)) {
+                        Box(modifier = Modifier.fillMaxWidth().height(110.dp).clip(RoundedCornerShape(16.dp)).background(t.elevated).padding(14.dp)) {
                             if (text.isEmpty()) Text("Write your answer here...", style = MaterialTheme.typography.bodyMedium, color = t.textTertiary)
                             BasicTextField(value = text, onValueChange = { text = it }, textStyle = MaterialTheme.typography.bodyMedium.copy(color = t.textPrimary), cursorBrush = SolidColor(t.accent), modifier = Modifier.fillMaxSize())
                         }
@@ -1015,7 +1019,7 @@ fun AiAnswerEvaluatorScreen(onBack: () -> Unit) {
 private fun AiHeader(title: String, subtitle: String, statusBarTop: Dp, onBack: () -> Unit) {
     val t = BioSprintTokens.colors
     Row(modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = statusBarTop + 14.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(modifier = Modifier.size(40.dp).tactileClickable(onClick = onBack).clip(CircleShape).background(t.card).border(BorderStroke(1.dp, t.border), CircleShape), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.size(44.dp).tactileClickable(onClick = onBack).clip(CircleShape).background(t.card).border(BorderStroke(1.dp, t.border), CircleShape), contentAlignment = Alignment.Center) {
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = t.textPrimary, modifier = Modifier.size(20.dp))
         }
         Spacer(Modifier.width(14.dp))

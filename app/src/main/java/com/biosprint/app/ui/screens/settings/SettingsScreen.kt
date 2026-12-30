@@ -522,10 +522,10 @@ fun SettingsScreen(
                         SettingsActionRow(
                             icon = Icons.Outlined.PrivacyTip,
                             title = "Privacy Policy",
-                            subtitle = "100% offline — zero personal data leaves your device",
+                            subtitle = "Tutor & study data processed 100% locally",
                             onClick = {
                                 infoDialogTitle = "Privacy Policy"
-                                infoDialogBody = "SciSprint stores your study data locally on your device. All study progress, bookmarks, flashcard mastery, quiz scores, and preferences are stored strictly locally on your device using SQLite and SharedPreferences. No personal data is collected, tracked, or transmitted to external servers."
+                                infoDialogBody = "SciSprint processes all Science Tutor questions locally on your device using bundled Class 10 Biology, Chemistry, and Physics educational content.\n\n• The Science Tutor does NOT send your questions to Gemini, Cloudflare, or any remote AI server.\n• Study progress, bookmarks, flashcard mastery, quiz scores, and Tutor chat history are stored locally on your device using SQLite and SharedPreferences.\n• Optional voice input uses your device's system SpeechRecognizer service when you tap the microphone.\n• External links (Telegram, support page) open only when you tap them."
                             }
                         )
                         HorizontalDivider(thickness = 1.dp, color = t.divider)

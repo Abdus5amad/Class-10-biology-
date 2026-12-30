@@ -184,14 +184,14 @@ fun AboutScreen(
                         HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 1.dp, color = t.divider)
                         AboutDetailRow("Notes Modes", "Normal + Handwritten (EN & HI)")
                         HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 1.dp, color = t.divider)
-                        AboutDetailRow("AI Science Tutor", "Gemini via Secure HTTPS Proxy")
+                        AboutDetailRow("Science Tutor", "100% Offline Local Engine")
                     }
                 }
             }
 
             item {
                 Text(
-                    text = "Built natively with Kotlin, Jetpack Compose, Material 3, offline-first SQLite, and secure Cloudflare Worker AI integration.",
+                    text = "Built natively with Kotlin, Jetpack Compose, Material 3, offline-first SQLite, and a 100% offline local Science Tutor.",
                     style = MaterialTheme.typography.bodySmall,
                     color = t.textTertiary,
                     textAlign = TextAlign.Center,
