@@ -1,5 +1,7 @@
 package com.biosprint.app.ui.screens.practice
 
+import android.app.Activity
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -28,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Check
@@ -44,6 +47,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,10 +56,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.biosprint.app.BioSprintApplication
 import com.biosprint.app.data.model.TestResultRecord
+import com.biosprint.app.monetization.AdsManager
 import com.biosprint.app.ui.components.BioBadge
 import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.CircularProgressRing
@@ -71,6 +78,13 @@ fun QuizScreen(
     viewModel: MainViewModel,
     onBack: () -> Unit
 ) {
+    val context = LocalContext.current
+    val activity = context as? Activity
+    val app = context.applicationContext as? BioSprintApplication
+    val entitlement = app?.billingManager?.entitlement?.collectAsState()?.value
+    val isPro = entitlement?.isPro == true
+    val canRequestAds = app?.consentManager?.canRequestAds?.collectAsState()?.value ?: false
+
     val session by viewModel.activeQuiz.collectAsState()
     val stats by viewModel.stats.collectAsState()
     val t = BioSprintTokens.colors
@@ -84,9 +98,16 @@ fun QuizScreen(
 
     var currentIndex by remember { mutableIntStateOf(0) }
     val answers = remember { mutableStateMapOf<String, String>() }
+    val hintUnlockedIds = remember { mutableStateListOf<String>() }
     var elapsedSeconds by remember { mutableIntStateOf(0) }
     var finished by remember { mutableStateOf(false) }
     var showExitConfirm by remember { mutableStateOf(false) }
+
+    LaunchedEffect(isPro, canRequestAds) {
+        if (entitlement != null && !isPro && canRequestAds) {
+            AdsManager.preloadRewardedIfAllowed(context, entitlement, canRequestAds)
+        }
+    }
 
     val invertedBg = if (t.isDark) Color.White else Color(0xFF18181B)
     val invertedFg = if (t.isDark) Color.Black else Color.White
@@ -263,6 +284,7 @@ fun QuizScreen(
                                         viewModel.startMistakeReviewQuiz()
                                         currentIndex = 0
                                         answers.clear()
+                                        hintUnlockedIds.clear()
                                         elapsedSeconds = 0
                                         finished = false
                                     }
@@ -529,6 +551,78 @@ fun QuizScreen(
                             } else if (isSel && !isAns) {
                                 Spacer(Modifier.width(8.dp))
                                 Icon(Icons.Rounded.Close, contentDescription = null, tint = t.error, modifier = Modifier.size(20.dp))
+                            }
+                        }
+                    }
+
+                    // Optional Rewarded Ad hint for FREE users ONLY (never shown to Pro users).
+                    // Grants 1 helpful concept clue strictly inside the verified SDK reward callback.
+                    val hintUnlocked = q.id in hintUnlockedIds
+                    if (!isPro && selected == null) {
+                        item(key = "rewarded_hint_${q.id}") {
+                            if (hintUnlocked) {
+                                val rawHint = q.topicTitle.takeIf { it.isNotBlank() }?.let { "Concept area: $it. " }.orEmpty() +
+                                    q.explanation.replace(q.answer, "_____", ignoreCase = true)
+                                        .substringBefore(".")
+                                        .trim()
+                                        .let { if (it.isNotBlank()) "$it." else "Focus on the core NCERT definition for this topic." }
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 6.dp)
+                                        .clip(RoundedCornerShape(18.dp))
+                                        .background(t.chapterAmberBg)
+                                        .padding(14.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.Top,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Icon(Icons.Outlined.Lightbulb, null, tint = t.chapterAmber, modifier = Modifier.size(18.dp))
+                                        Column {
+                                            Text("Free Hint Unlocked", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = t.chapterAmber)
+                                            Spacer(Modifier.height(2.dp))
+                                            Text(rawHint, style = MaterialTheme.typography.bodySmall, color = t.textPrimary)
+                                        }
+                                    }
+                                }
+                            } else if (entitlement != null && activity != null) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 6.dp)
+                                        .heightIn(min = 46.dp)
+                                        .tactileClickable {
+                                            AdsManager.showRewardedAd(
+                                                activity = activity,
+                                                entitlement = entitlement,
+                                                canRequestAds = canRequestAds,
+                                                onRewardEarned = {
+                                                    if (q.id !in hintUnlockedIds) {
+                                                        hintUnlockedIds.add(q.id)
+                                                    }
+                                                    Toast.makeText(context, "Free hint unlocked!", Toast.LENGTH_SHORT).show()
+                                                },
+                                                onUnavailable = { reason ->
+                                                    Toast.makeText(context, reason, Toast.LENGTH_SHORT).show()
+                                                }
+                                            )
+                                        }
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(t.elevated)
+                                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
+                                    Icon(Icons.Outlined.Lightbulb, null, tint = t.chapterAmber, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(
+                                        text = "Watch an Ad to Get a Free Hint",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = t.textPrimary
+                                    )
+                                }
                             }
                         }
                     }

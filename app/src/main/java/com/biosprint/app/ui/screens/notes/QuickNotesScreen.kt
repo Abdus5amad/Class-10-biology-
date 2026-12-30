@@ -64,6 +64,8 @@ import com.biosprint.app.ui.screens.pro.ProLockBadge
 import com.biosprint.app.ui.theme.BioSprintStrings
 import com.biosprint.app.ui.theme.BioSprintTokens
 import com.biosprint.app.ui.theme.TabularNumsFeature
+import com.biosprint.app.ui.theme.subjectAccentColor
+import com.biosprint.app.ui.theme.subjectTintColor
 import com.biosprint.app.ui.viewmodel.MainViewModel
 
 @Composable
@@ -92,10 +94,10 @@ fun QuickNotesScreen(
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    val chemAccent = if (t.isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
-    val chemBg = if (t.isDark) Color(0x1F38BDF8) else Color(0x1A0284C7)
-    val physAccent = if (t.isDark) Color(0xFF818CF8) else Color(0xFF4F46E5)
-    val physBg = if (t.isDark) Color(0x1F818CF8) else Color(0x1A4F46E5)
+    val chemAccent = subjectAccentColor("CHEMISTRY", t.isDark)
+    val chemBg = subjectTintColor("CHEMISTRY", t.isDark)
+    val physAccent = subjectAccentColor("PHYSICS", t.isDark)
+    val physBg = subjectTintColor("PHYSICS", t.isDark)
 
     val bioChapters = remember(isHindi) { viewModel.getChaptersLocalized(isHindi) }
     val bioAllTopics = remember(isHindi) { viewModel.getAllTopicsLocalized(isHindi) }

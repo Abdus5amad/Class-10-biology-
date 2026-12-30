@@ -96,6 +96,9 @@ object OfflineTutorStorage {
                         }
                     }
                 }
+                val confRaw = obj.optString("confidence", MatchConfidence.VERIFIED.name)
+                val confidence = runCatching { MatchConfidence.valueOf(confRaw) }
+                    .getOrDefault(MatchConfidence.VERIFIED)
                 add(
                     q to AiTutorReply(
                         subject = obj.optString("subject", "Class 10 Science"),
@@ -105,6 +108,7 @@ object OfflineTutorStorage {
                         modeLabel = obj.optString("modeLabel", "100% OFFLINE"),
                         sourceNote = obj.optString("sourceNote", "Saved locally on device"),
                         isGreeting = obj.optBoolean("isGreeting", false),
+                        confidence = confidence,
                         relatedQuestions = related
                     )
                 )
@@ -127,6 +131,7 @@ object OfflineTutorStorage {
                         .put("modeLabel", reply.modeLabel)
                         .put("sourceNote", reply.sourceNote)
                         .put("isGreeting", reply.isGreeting)
+                        .put("confidence", reply.confidence.name)
                         .put("related", rel)
                 )
             }

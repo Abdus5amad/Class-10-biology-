@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.biosprint.app.ui.theme.BioSprintTokens
+import com.biosprint.app.ui.theme.subjectAccentColor
 
 /**
  * Reusable, equal-width unified Subject Selector shared across all 3 subject dashboards.
@@ -34,8 +35,8 @@ fun SubjectSelector(
     modifier: Modifier = Modifier
 ) {
     val t = BioSprintTokens.colors
-    val chemAccent = if (t.isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
-    val physAccent = if (t.isDark) Color(0xFF818CF8) else Color(0xFF4F46E5)
+    val chemAccent = subjectAccentColor("CHEMISTRY", t.isDark)
+    val physAccent = subjectAccentColor("PHYSICS", t.isDark)
 
     val tabs = listOf(
         Triple("BIOLOGY", "Biology", t.accent),
