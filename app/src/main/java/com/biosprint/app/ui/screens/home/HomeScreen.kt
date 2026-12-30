@@ -60,6 +60,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.biosprint.app.BioSprintApplication
+import com.biosprint.app.monetization.AdMobBannerSlot
 import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.CircularProgressRing
 import com.biosprint.app.ui.components.ProgressBarLine
@@ -773,6 +775,20 @@ fun HomeScreen(
                         modifier = Modifier.size(20.dp)
                     )
                 }
+            }
+        }
+
+        // Non-intrusive Free-tier banner ad (0dp & zero ad requests for Pro users).
+        item {
+            val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as? BioSprintApplication
+            val entitlement = app?.billingManager?.entitlement?.collectAsState()?.value
+            val canRequestAds = app?.consentManager?.canRequestAds?.collectAsState()?.value ?: false
+            if (entitlement != null) {
+                AdMobBannerSlot(
+                    entitlement = entitlement,
+                    canRequestAds = canRequestAds,
+                    modifier = Modifier.padding(top = 6.dp)
+                )
             }
         }
     }

@@ -155,6 +155,9 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.billing.ktx)
+    implementation(libs.play.services.ads)
+    implementation(libs.google.ump)
     testImplementation(libs.junit)
     debugImplementation(libs.androidx.ui.tooling)
 }

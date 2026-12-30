@@ -16,6 +16,7 @@ object Routes {
     const val EXAM_BOOSTER = "exam_booster"
     const val SETTINGS = "settings"
     const val ABOUT = "about"
+    const val PRO = "pro"
     const val PYQ_BANK = "pyq_bank"
     const val DEFINITIONS = "definitions"
     const val DIAGRAMS = "diagrams"

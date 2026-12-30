@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.biosprint.app.monetization.AdsManager
 import com.biosprint.app.ui.navigation.BioSprintNavHost
 import com.biosprint.app.ui.theme.BioSprintTheme
 import com.biosprint.app.ui.theme.EnglishStrings
@@ -26,6 +27,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         configurePreferredRefreshRate()
+
+        val app = application as BioSprintApplication
+        app.consentManager.gatherConsent(this) {
+            val entitlement = app.billingManager.entitlement.value
+            val canRequest = app.consentManager.canRequestAds.value
+            AdsManager.initializeIfAllowed(this, entitlement, canRequest)
+        }
+
         setContent {
             val viewModel: MainViewModel = viewModel()
             val settings by viewModel.settings.collectAsState()
@@ -58,6 +67,19 @@ class MainActivity : ComponentActivity() {
                     BioSprintNavHost(viewModel = viewModel)
                 }
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val app = application as BioSprintApplication
+        app.billingManager.queryExistingPurchases(showUserFeedback = false)
+        val entitlement = app.billingManager.entitlement.value
+        val canRequest = app.consentManager.canRequestAds.value
+        if (entitlement.isPro) {
+            AdsManager.clearCachedAds()
+        } else {
+            AdsManager.initializeIfAllowed(this, entitlement, canRequest)
         }
     }
 

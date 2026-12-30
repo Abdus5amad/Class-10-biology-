@@ -47,6 +47,7 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Send
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Upload
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -71,6 +72,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.biosprint.app.BioSprintApplication
+import com.biosprint.app.monetization.SciSprintBillingConfig
 import com.biosprint.app.ui.components.BioBadge
 import com.biosprint.app.ui.components.BioCard
 import com.biosprint.app.ui.components.tactileClickable
@@ -85,11 +88,17 @@ import java.util.Locale
 fun SettingsScreen(
     viewModel: MainViewModel,
     onBack: () -> Unit,
-    onOpenAbout: () -> Unit
+    onOpenAbout: () -> Unit,
+    onOpenPro: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val app = context.applicationContext as? BioSprintApplication
     val settings by viewModel.settings.collectAsState()
     val stats by viewModel.stats.collectAsState()
+    val entitlement = app?.billingManager?.entitlement?.collectAsState()?.value
+    val plan = app?.billingManager?.planDetails?.collectAsState()?.value
+    val isPro = entitlement?.isPro == true
+    val privacyOptionsRequired = app?.consentManager?.privacyOptionsRequired?.collectAsState()?.value == true
     val t = BioSprintTokens.colors
 
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -159,6 +168,76 @@ fun SettingsScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
+            // SCISPRINT PRO
+            item {
+                SettingsSectionLabel("SCISPRINT PRO")
+                Spacer(Modifier.height(8.dp))
+                val proBlue = Color(0xFF1D4ED8)
+                val proGold = Color(0xFFD4A017)
+                BioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 24.dp) {
+                    Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp)) {
+                        SettingsActionRow(
+                            icon = Icons.Rounded.WorkspacePremium,
+                            title = if (isPro) "SciSprint Pro Active" else "Upgrade to SciSprint Pro",
+                            subtitle = if (isPro) {
+                                entitlement?.statusMessage ?: "Completely ad-free learning enabled"
+                            } else {
+                                "${plan?.formattedPrice ?: "₹299"} / ${plan?.billingPeriodLabel ?: "3 Months"} · Ad-free learning"
+                            },
+                            iconColor = if (isPro) proGold else proBlue,
+                            trailing = {
+                                BioBadge(
+                                    text = if (isPro) "PRO" else "UPGRADE",
+                                    containerColor = if (isPro) Color(0x28D4A017) else Color(0x1F1D4ED8),
+                                    contentColor = if (isPro) proGold else proBlue
+                                )
+                            },
+                            onClick = onOpenPro
+                        )
+                        if (isPro) {
+                            HorizontalDivider(thickness = 1.dp, color = t.divider)
+                            SettingsActionRow(
+                                icon = Icons.Outlined.Info,
+                                title = "Manage Subscription",
+                                subtitle = "View or cancel in Google Play Subscriptions",
+                                onClick = {
+                                    runCatching {
+                                        context.startActivity(
+                                            Intent(Intent.ACTION_VIEW, Uri.parse(SciSprintBillingConfig.manageSubscriptionUrl()))
+                                        )
+                                    }.onFailure {
+                                        Toast.makeText(context, "Unable to open Google Play Subscriptions", Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            )
+                        }
+                        HorizontalDivider(thickness = 1.dp, color = t.divider)
+                        SettingsActionRow(
+                            icon = Icons.Outlined.OfflinePin,
+                            title = "Restore Purchases",
+                            subtitle = "Verify an existing SciSprint Pro subscription",
+                            onClick = {
+                                app?.billingManager?.restorePurchases()
+                                Toast.makeText(context, "Checking Google Play for active subscriptions...", Toast.LENGTH_SHORT).show()
+                            }
+                        )
+                        if (privacyOptionsRequired) {
+                            HorizontalDivider(thickness = 1.dp, color = t.divider)
+                            SettingsActionRow(
+                                icon = Icons.Outlined.PrivacyTip,
+                                title = "Ad Privacy Choices",
+                                subtitle = "Update your advertising consent preferences",
+                                onClick = {
+                                    (context as? android.app.Activity)?.let { act ->
+                                        app.consentManager.showPrivacyOptionsForm(act)
+                                    }
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
             // A. GENERAL
             item {
                 SettingsSectionLabel("GENERAL")

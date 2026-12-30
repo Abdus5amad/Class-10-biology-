@@ -85,6 +85,8 @@ import com.biosprint.app.ui.screens.practice.PracticeScreen
 import com.biosprint.app.ui.screens.practice.QuizScreen
 import com.biosprint.app.ui.screens.profile.ProfileScreen
 import com.biosprint.app.ui.screens.pyq.PyqScreen
+import com.biosprint.app.BioSprintApplication
+import com.biosprint.app.ui.screens.pro.ProSubscriptionScreen
 import com.biosprint.app.ui.screens.settings.AboutScreen
 import com.biosprint.app.ui.screens.settings.SettingsScreen
 import com.biosprint.app.ui.screens.splash.SplashScreen
@@ -331,7 +333,16 @@ fun BioSprintNavHost(viewModel: MainViewModel) {
                 SettingsScreen(
                     viewModel = viewModel,
                     onBack = { navController.popBackStack() },
-                    onOpenAbout = { navController.navigate(Routes.ABOUT) }
+                    onOpenAbout = { navController.navigate(Routes.ABOUT) },
+                    onOpenPro = { navController.navigate(Routes.PRO) }
+                )
+            }
+
+            composable(Routes.PRO) {
+                val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as BioSprintApplication
+                ProSubscriptionScreen(
+                    billingManager = app.billingManager,
+                    onBack = { navController.popBackStack() }
                 )
             }
 
