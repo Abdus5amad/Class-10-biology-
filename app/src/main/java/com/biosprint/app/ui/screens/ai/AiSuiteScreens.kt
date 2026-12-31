@@ -338,7 +338,7 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     overflow = TextOverflow.Ellipsis
                 )
                 BioBadge(
-                    text = if (isHindi) "100% ऑफ़लाइन — इंटरनेट की आवश्यकता नहीं" else "100% Offline — No Internet Required",
+                    text = if (isHindi) "100% ऑफ़लाइन · स्थानीय" else "100% Offline · Local",
                     containerColor = t.accentTint,
                     contentColor = t.accentLink
                 )
@@ -777,8 +777,8 @@ fun AiTutorScreen(viewModel: MainViewModel, onBack: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(t.navBar)
-                .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = navBarBottom + 12.dp),
+                .background(t.canvas)
+                .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = navBarBottom + 96.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
